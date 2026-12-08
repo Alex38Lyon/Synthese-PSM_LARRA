@@ -283,7 +283,7 @@ Toutes les stations sont comptabilisées et raccordées
 | :---------------- | :--- |
 |       Fichier source | ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA.sql |
 |       Dossier destination | ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA_Stats |
-|       Date | 2026-11-20 18h24m11s |
-| Durée calcul |02 (m) 30 (s) sans erreur |
+|       Date | 2026-12-08 11h44m05s |
+| Durée calcul |02 (m) 27 (s) sans erreur |
 
 --------------
