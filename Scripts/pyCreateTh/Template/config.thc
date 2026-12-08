@@ -1,8 +1,7 @@
 encoding  utf-8
 ######################################################################################################################################
-# Version France/Chine By Alex 2026 11 18
+# Version France/Chine By Alex 2026 12 08
 ######################################################################################################################################
-
 
 ######################################################################################################################################
 # Licence
@@ -79,17 +78,21 @@ encoding  utf-8
 #		- anchor natural
 #		- block user (u:block)
 #		- blocks 
+#     - breakdown-choke
+#		- debris 
 #		- chauves-souris/bats (u:bats)
 #		- danger (u:danger)
 #		- extended view symbol/symbole de vue en coupe développée (u:symbol_extend)
 #		- gradient -->	geologic dip
+#     - grass --> (u:grass)
 #		- label
+#     - height
 #		- nid/nest (u:nest)
 #		- plan view symbol/symbole de vue en plan (u:symbol_plan)
 #		- pollution symbol (u:pollution)
 #		- shell/coquille fossile (u:shell)
 #		- stalactite boss (u:boss)
-#		- trash bas symbol (u:trash)
+#		- trash bag symbol (u:trash)
 #		- walking Caver/Spéléo qui marche (u:man_w)
 # 		- climbing caver/Spéléo qui grimpe (u:man_c)
 #  	- entrance 
@@ -98,7 +101,7 @@ encoding  utf-8
 
 ############## Existing user lines:
 #		- chauves-souris/bats (u:bats)
-#		- chimeney
+#		- chimney
 #		- coupole (u:coupole; option -clip off)
 #		- deviation (u:deviation)
 #		- dive line/fil d'Ariane (u:ariane)
@@ -120,6 +123,8 @@ encoding  utf-8
 #		- wall flowstone
 #		- wall presumed
 #		- wall unsurveyed
+#     - wall pepples
+#     - wall ice
 #  	- bush line (u:bush -attr bulgesize 1 -attr bulges 20 -clip off)
 #  	- treetrunk line (u:treetrunk  -clip off)
 #     - wall blocks 	
@@ -127,8 +132,8 @@ encoding  utf-8
 ############## Existing user areas:
 #		- Sol humidesec/wet floor (u:wetfloor)                // China style
 #		- Sol sec/dry floor (u:dryfloor)                      // China style
-#		- Tunnel initiation/Départ de galerie (u:galerie)
-#		- chauves-souris/bats (u:bats)
+#		- Tunnel initiation/Départ de galerie (u:galerie)       
+#		- Chauves-souris/bats (u:bats)                          
 #		- clay
 #		- feuilles/tree-leaves (u:feuilles)
 #		- flowstone                
@@ -140,6 +145,7 @@ encoding  utf-8
 #		- water
 # 		- boue/mud (u:boue)
 #  	- blocks
+#     - blocs (u:blocs  -attr scale 0.7)  echelle 0.7 - 1.5....
 #     - mudcrack
 #     - sand
 
@@ -196,6 +202,10 @@ text fr "point danger" "danger !"
 text en "point danger" "danger !"
 text es "point danger" "danger !"
 
+text fr "point u:danger" "danger !"
+text en "point u:danger" "danger !"
+text es "point u:danger" "danger !"
+
 text en "point masonry" "masonry"
 text fr "point masonry" "maçonnerie/murs"
 text es "point masonry" "albañilería/muros"
@@ -212,9 +222,25 @@ text en "point u:boss" "stalagmite boss"
 text fr "point u:boss" "stalagmite boss"
 text es "point u:boss" "stalagmite boss"
 
+text en "point u:blocs" "block"
+text fr "point u:blocs" "bloc"
+text es "point u:blocs" "bloque"
+
 text fr "area u:guano" "guano"
 text en "area u:guano" "guano"
 text es "area u:guano" "guano"
+
+text fr "point u:grass" "herbe"
+text en "point u:grass" "grass"
+text es "point u:grass" "hierba"
+
+text fr "area u:blocs" "blocks"
+text en "area u:blocs" "blocs"
+text es "area u:blocs" "bloques"
+
+text fr "point u:block" "block"
+text en "point u:block" "bloc"
+text es "point u:block" "bloque"
 
 text fr "area u:boue" "lac de boue"
 text en "area u:boue" "mud lake"
@@ -236,6 +262,10 @@ text en "point u:shell" "shell"
 text fr "point u:shell" "fossile"
 text es "point u:shell" "fosíl"
 
+text en "point u:nest" "nest"
+text fr "point u:nest" "nid"
+text es "point u:nest" "nido"
+
 text en "line u:Shot_Survey" "Shot"
 text fr "line u:Shot_Survey" "Visée"
 text es "line u:Shot_Survey" "Referido"
@@ -243,9 +273,11 @@ text es "line u:Shot_Survey" "Referido"
 # Correction texte espagnol
 text es "point air-draught" "corriente de aire"
 text es "line rock-border" "contorno de bloque"
+
 #text es "point water-flow" "curso de agua"
 #text es "line water-flow" "curso de agua"
 #text es "group water-flow" "curso de agua"
+
 text es "point water-flow:permanent" "riachuelo"
 text es "line water-flow:permanent" "riachuelo"
 text es "point water-flow:intermittent" "riachuelo intermitente"
@@ -308,6 +340,29 @@ text en "point u:pollution" "pollution"
 text fr "point u:pollution" "pollution"
 text es "point u:pollution" "contaminación"
 
+text en "line u:ariane" "breadcrumb trail"
+text fr "line u:ariane" "fil d'ariane"
+text es "line u:ariane" "ruta de navegación"
+
+text en "line u:deviation" "diversion"
+text fr "line u:deviation" "fil d'ariane"
+text es "line u:deviation" "desvío"
+
+text en "line u:frame" "frame"
+text fr "line u:frame" "cadre"
+text es "line u:frame" "marco"
+
+text en "line u:plan_walk" "walkway"
+text fr "line u:plan_walk" "allée piétonne"
+text es "line u:plan_walk" "sendero peatonal"
+
+text en "line u:rail" "rail"
+text fr "line u:rail" "rail"
+text es "line u:rail" "riel"
+
+text en "line u:surf" "outside"
+text fr "line u:surf" "surface"
+text es "line u:surf" "exterior"
 
 ######################################################################################################################################
 ### Layouts Languages/langues
@@ -362,8 +417,7 @@ layout langue-fr
 		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Profondeur explorée }
 		\newtoks\cavelengthtitle \cavelengthtitle{Développement }
 		\newtoks\cavedepthtitle \cavedepthtitle{dénivellation }
-		\newtoks\depthrangetitle \depthrangetitle{altitudes }
-		
+		\newtoks\depthrangetitle \depthrangetitle{altitudes }	
 	endcode
 	
 	code tex-atlas
@@ -400,7 +454,6 @@ layout langue-es
 	code tex-map
 		#% Definition of variables for the tuned headers :
 		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
 		\newtoks\thversiontitleA \thversiontitleA={Compilación }
 		\newtoks\datetitle \datetitle={el }
 		\newtoks\thproj \thproj={Proyección }
@@ -416,15 +469,12 @@ layout langue-es
 		\newtoks\thcoords \thcoords{Coordinadas GPS }
 		\newtoks\explolengthtitle \explolengthtitle{Longitud explorada }
 		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Profondidad explorada}
-		
 		\cartotitle={Dibujo}
-		
 	endcode
 	
 	code tex-atlas
 		#% Definition of variables for the tuned headers :
-		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
+		\newtoks\thversiontitleB \thversiontitleB={Therion }	
 		\newtoks\thversiontitleA \thversiontitleA={Compilación }
 		\newtoks\datetitle \datetitle={el }
 		\newtoks\thproj \thproj={Proyección }
@@ -439,10 +489,8 @@ layout langue-es
 		\newtoks\ththanksto \ththanksto{Nuestros agradecimientos }
 		\newtoks\thcoords \thcoords{Coordinadas GPS }
 		\newtoks\explolengthtitle \explolengthtitle{Longitud explorada }
-		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Profondidad explorada}
-		
+		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Profondidad explorada}	
 		\cartotitle={Dibujo}
-		
 	endcode
 	
 endlayout
@@ -455,8 +503,7 @@ layout langue-en
 	
 	code tex-map
 		#% Definition of variables for the tuned headers :
-		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
+		\newtoks\thversiontitleB \thversiontitleB={Therion }	
 		\newtoks\thversiontitleA \thversiontitleA={Compiled }
 		\newtoks\datetitle \datetitle={on }
 		\newtoks\thproj \thproj={Projection }
@@ -471,14 +518,12 @@ layout langue-en
 		\newtoks\ththanksto \ththanksto{Acknowledgments }
 		\newtoks\thcoords \thcoords{GPS coordinates }
 		\newtoks\explolengthtitle \explolengthtitle{Explored length }
-		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Explored depth}
-		
+		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Explored depth}	
 	endcode
 	
 	code tex-atlas
 		#% Definition of variables for the tuned headers :
-		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
+		\newtoks\thversiontitleB \thversiontitleB={Therion }	
 		\newtoks\thversiontitleA \thversiontitleA={Compiled }
 		\newtoks\datetitle \datetitle={on }
 		\newtoks\thproj \thproj={Projection }
@@ -493,8 +538,7 @@ layout langue-en
 		\newtoks\ththanksto \ththanksto{Acknowledgments }
 		\newtoks\thcoords \thcoords{GPS coordinates }
 		\newtoks\explolengthtitle \explolengthtitle{Explored length }
-		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Explored depth}
-		
+		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Explored depth}		
 	endcode
 	
 endlayout
@@ -508,8 +552,7 @@ layout langue-zh
 	
 	code tex-map
 		#% Definition of variables for the tuned headers :
-		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
+		\newtoks\thversiontitleB \thversiontitleB={Therion }		
 		\newtoks\thversiontitleA \thversiontitleA={Compiled }
 		\newtoks\datetitle \datetitle={on }
 		\newtoks\thproj \thproj={Projection }
@@ -525,13 +568,11 @@ layout langue-zh
 		\newtoks\thcoords \thcoords{GPS coordinates }
 		\newtoks\explolengthtitle \explolengthtitle{Explored length }
 		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Explored depth}
-		
 	endcode
 	
 	code tex-atlas
 		#% Definition of variables for the tuned headers :
 		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
 		\newtoks\thversiontitleA \thversiontitleA={Compiled }
 		\newtoks\datetitle \datetitle={on }
 		\newtoks\thproj \thproj={Projection }
@@ -547,7 +588,6 @@ layout langue-zh
 		\newtoks\thcoords \thcoords{GPS coordinates }
 		\newtoks\explolengthtitle \explolengthtitle{Explored length }
 		\newtoks\explodepthtitle \explodepthtitle{\thinspace{}---\thinspace{}\thinspace{}\thinspace{}\thinspace{}Explored depth}
-		
 	endcode
 	
 endlayout
@@ -567,9 +607,7 @@ layout drawingconfig
 	doc-author "Alexandre Pont"
 	
 	#<en> Set the symology you want to use: UIS, ASF (Australie) CCNP (Etats Units), SKB (tchecoslovakia)
-	#<fr> Définit la banque de symboles que nous voulons utiliser :
-	#         UIS, ASF (Australie) CCNP (Etats Units) ou SKB (tchecoslovakia)
-	# symbol-set UIS
+	#<fr> Définit la banque des symboles que nous voulons utiliser : UIS, ASF (Australie) CCNP (Etats Units) ou SKB (tchecoslovakia), UIS
 	#<en> Change the type or colors of specific symbols:
 	#<fr> Changer le type ou la couleur de symboles spécifiques:
 	
@@ -582,6 +620,7 @@ layout drawingconfig
 	
 	symbol-assign line pit AUT
 	symbol-assign line overhang AUT
+	# symbol-assign line wall:pebbles AUT
 	# symbol-assign line wall:blocks AUT
 	
 	symbol-assign point camp UIS
@@ -609,15 +648,18 @@ layout drawingconfig
 	symbol-color line flowstone [100 60 20]
 	symbol-color line floor-meander [34 21 3]    					# Marron : (87, 56, 8)
 	symbol-color line floor-step [34 21 3]    						# Marron : (87, 56, 8)
-	#symbol-color line map-connection [69 69 69]						# Gris acier (175, 175, 175)
+	symbol-color line moonmilk [52 33 6]
+	#symbol-color line map-connection [69 69 69]			   # Gris acier (175, 175, 175)
 	symbol-color line rimstone-dam [100 60 20]
 	symbol-color line rimstone-pool [100 60 20]
 	symbol-color line rock-border [34 21 3]    						# Marron : (87, 56, 8)
 	symbol-color line rock-edge [34 21 3]   						# Marron : (87, 56, 8)
 	symbol-color line slope [34 21 3]    							# Marron : (87, 56, 8)
 	symbol-color line rope [58 44 25]
+	symbol-color line u:deviation [58 44 25]
 	symbol-color line survey [46 46 46]							# Gris foncé (117, 117, 117) / acier (175, 175, 175)
 	symbol-color line wall:clay [52 33 6]							# Color to verify
+	symbol-color line wall:moonmilk [52 33 6]							
 	symbol-color line wall:flowstone [0 0 0]
 	symbol-color line wall:ice [0 0 100]
 	#symbol-color line wall:moonmilk [100 60 20]						# Change the color ?
@@ -643,6 +685,8 @@ layout drawingconfig
 	symbol-color point disk [100 60 20]
 	symbol-color point flowstone [100 60 20]
 	symbol-color point flowstone-choke [100 60 20]
+	symbol-color point gypsum [100 60 20]
+	symbol-color point gypsum-flower [100 60 20]
 	symbol-color point helictite [100 60 20]
 	symbol-color point helictites [100 60 20]
 	symbol-color point ice [0 0 100]
@@ -664,6 +708,7 @@ layout drawingconfig
 	symbol-color point snow [0 0 100]
 	symbol-color point soda-straw [100 60 20]
 	symbol-color point spring [17 46 100]
+	symbol-color point sink [17 46 100]
 	symbol-color point stalactite [100 60 20]
 	symbol-color point stalactite-stalagmite [100 60 20]
 	symbol-color point stalactite-stalagmite [100 60 20]
@@ -683,7 +728,6 @@ layout drawingconfig
 	symbol-color point water-flow [17 46 100]
 	symbol-color point water-flow:intermittent [17 46 100]
 	symbol-color point water-flow:paleo [17 46 100]
-	
 	
 	code tex-map				
 		####### Initiate variables #######
@@ -713,341 +757,34 @@ layout drawingconfig
 		\newtoks\ECoordinates \ECoordinates={}
 		\newtoks\legendtextlicencesize \legendtextlicencesize={\the\legendtextsize} 
 		\newtoks\thversiontitleB \thversiontitleB={Therion }
-		
 		\def\testpath{./Logos/Logo-ARSIP-Synthese-Topo.jpg}         % Fichier par défaut (non affiché) si vide NOK
 		\def\atlasheaderlogo{./Logos/Logo-ARSIP-Synthese-Topo.jpg}  % Fichier par défaut (non affiché) si vide NOK
 		\def\atlaslogo{./Logos/Logo-ARSIP-Synthese-Topo.jpg}        % Fichier par défaut (non affiché) si vide NOK
-		
 	endcode
 
 	##############################################################################################
-	###################################### Metapost-changes ######################################
+	############################ Metapost types points - changes #################################
 	##############################################################################################
-	code metapost		
-		#<en> Modify length/depth statistics to print
-		#<fr> Modifier l'aspect et les données des statistiques de longueur affichées si besoin
-		#code tex-map
-		#	\cavelength{1330\thinspace{}m}
-		#	+ 150\thinspace{}m estimes}
-		#	\cavedepth{243\thinspace{}m}
-		#endcode
-
+	code metapost		# Types points
+	   ########################################################
+		#<en> grass symbole from migovec-survey-data
+		#<fr> Symbole d'herbe d'après migovec-survey-data
 		########################################################
-		#<en> Change the ligne pit_AUT with l_overhang_SKBB
-		#<fr> Changer la ligne pit_AUT avec l_overhang_SKBB
-		########################################################		
-		let l_pit_AUT = l_overhang_SKBB;
-		
-		########################################################
-		#<en> Change the ligne wall:blocks (from l_wall_flowstone_AUT)
-		#<fr> Changer le symbole ligne wall:blocks (d'après l_wall_flowstone_AUT)
-		########################################################
-		def l_wall_flowstone (expr P) =
-		  T:=identity;
-		  laenge:= arclength P;
-		  symsize:=adjust_step(laenge,0.8u);
-		  circle_width:=symsize/2;
-		  cur:=(symsize-circle_width)/2;
-		  pickup PenC;
-		  forever:
-			 t1 := arctime (cur) of P;
-			 t2 := arctime (cur + circle_width) of P;
-			 thdraw (point t1 of P){dir (angle(thdir(P,t1)) + 90)} ..
-					  {dir (angle(thdir(P,t2)) - 90)}(point t2 of P) withcolor (1, 0.60, 0.20) ;
-			 thfill (point t1 of P){dir (angle(thdir(P,t1)) + 90)} ..
-					  {dir (angle(thdir(P,t2)) - 90)}(point t2 of P) --
-					  (point t1 of P)--cycle  withcolor (1, 0.60, 0.20) ;
-			 cur := cur + symsize;
-			 exitif cur > laenge + (symsize / 3); % for rounding errors
-		  endfor;
-		  pickup PenA;
-		  thdraw P withcolor black;
-		enddef;
-
-		########################################################
-		#<en> Change the ligne wall:blocks (from l_wall_blocks_AUT)
-		#<fr> Changer le symbole ligne wall:blocks (d'après l_wall_debris_AUT)
-		########################################################
-		def l_wall_blocks (expr P) =
-
-		  T:=identity;
-		  pickup PenB;
-		  laenge := arclength P;
-
-		  path block;
-		  path old_block;
-
-		  cur := 0;
-		  t:= arctime cur of P;
-
-		  % ---------- premier bloc ----------
-		  %old_block := ( (.7u,-.35u)--(.85u,0.01u)--(.4u,.5u)--(.1u,.3u)--(-.0u,-.0u) );
-		  old_block :=( (.8u,-.35u)--(.85u,0.01u)--(.6u,.4u)--(.1u,.1u)--(-.0u,-.3u) );
-		  block_width := (xpart urcorner old_block - xpart ulcorner old_block);
-		  old_block := old_block rotated angle( thdir(P,0) ) shifted point t of P;
-
-		  % couleur + alpha
-		  AlphaFactor1 := 0.5 + uniformdeviate 0.4;
-		  thclean (old_block--cycle);
-		  thfill (old_block--cycle)
-			 withcolor (0.341117, 0.219607, 0.031372)
-			 withalpha AlphaFactor1;
-		  thdraw old_block;
-
-		  cur := cur + block_width/2;
-		  t:= arctime cur of P;
-
-		  forever:
-			  % ---------- bloc intermédiaire ----------
-			  block := punked ( ( (.8u,-.35u)--(.85u,0.01u)--(.6u,.4u)--(.1u,.1u)--(-.0u,-.3u) )
-						  randomized (0.3u) )
-						  scaled (uniformdeviate(0.3)+.65)
-						  rotated (uniformdeviate(45)-15);
-
-			  % largeur du bloc
-			  block_width := (xpart urcorner block - xpart ulcorner block);
-
-			  exitif cur > (laenge- 3.5*block_width/2);
-
-			  % trouver une position sans intersection avec old_block
-			  forever:
-				  exitif xpart ( ((block--cycle)
-										rotated angle(direction t of P)
-										shifted point t of P)
-									  intersectiontimes old_block) < 0;
-				  cur := cur + 0.01u;
-				  t := arctime cur of P;
-				  exitif cur > (laenge- 3.5*block_width/2);
-			  endfor;
-			  exitif cur > (laenge- 3.5*block_width/2);
-
-			  old_block := block rotated angle(direction t of P) shifted point t of P;
-
-			  % couleur + alpha pour chaque bloc
-			  AlphaFactor1 := 0.5 + uniformdeviate 0.4;
-			  thclean (old_block--cycle);
-			  thfill (old_block--cycle)
-				 withcolor (0.341117, 0.219607, 0.031372)
-				 withalpha AlphaFactor1;
-			  thdraw old_block;
-
-			  cur := cur + block_width/2;
-			  t := arctime cur of P;
-		  endfor;
-
-		  % ---------- dernier bloc ----------
-		  t := arctime laenge-eps of P;
-		  block := ( (-.15u,-.35u)--(.0u,.0u)--(-.45u,.5u)--(-.75u,.3u)--(-.85u,-.0u) );
-		  block_width := (xpart urcorner block - xpart ulcorner block);
-
-		  % mise à l'échelle pour remplir le trou restant
-		  scale_factor := (laenge-cur)/block_width;
-		  forever:
-			 exitif scale_factor < 0;
-			 exitif xpart ( (block rotated angle(direction t of P)
-								  scaled scale_factor
-								  shifted point t of P)
-								 intersectiontimes old_block) < 0;
-			 scale_factor := scale_factor - 0.001;
-		  endfor;
-
-		  if scale_factor > 0:
-			 AlphaFactor1 := 0.5 + uniformdeviate 0.4;
-			 % on construit le chemin final une fois, pour thclean + thfill + thdraw
-			 path last_block;
-			 last_block := block rotated angle(direction t of P)
-										scaled scale_factor
-										shifted point t of P;
-
-			 thclean (last_block--cycle);
-			 thfill (last_block--cycle)
-				withcolor (0.341117, 0.219607, 0.031372)
-				withalpha AlphaFactor1;
-			 thdraw last_block;
-		  fi;
-
-		enddef;
-
-		########################################################
-		#<en> Change the ligne wall:debris (from l_wall_debris_AUT)
-		#<fr> Changer le symbole ligne wall:debris (d'après l_wall_debris_AUT)
-		########################################################
-		def l_wall_debris (expr P) =
-			T := identity;
-			pickup PenC;
-			laenge := arclength P;
-			path block;
-			path old_block;
-
-			cur := 0;
-			t := arctime cur of P;
-
-			% === Première brique fixe ===
-			old_block := ((-.0u,-.0u)--(.25u,-.15u)--(.45u,0.01u)--(.2u,.25u)--(.05u,.15u)--cycle);
-			block_width := (xpart urcorner old_block - xpart ulcorner old_block);
-			old_block := old_block rotated angle(thdir(P,0)) shifted point t of P;
-			thclean old_block;
-
-			% --- Couleur aléatoire ---
-			AlphaFactor1 := 0.5 + uniformdeviate 0.4;
-
-			fill old_block withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor1;
-			draw old_block withpen PenC; % contour noir
-
-			cur := cur + 0.9 * block_width;
-			t := arctime cur of P;
-
-			% === Boucle de blocs aléatoires ===
-			forever:
-				block := punked (((-.25u,-.25u)--(0.25u,-.25u)--(0.50u,0.01u)--(0.25u,.25u)--(-.25u,.25u)--cycle)
-						randomized (u/4))
-						scaled (uniformdeviate(0.3)+.4)
-						rotated uniformdeviate(360);
-				block_width := (xpart urcorner block - xpart ulcorner block);
-				exitif cur > (laenge - 2.5*block_width/2);
-
-				forever:
-					exitif xpart ( (block rotated angle(-direction t of P) shifted point t of P) intersectiontimes old_block) < 0;
-					cur := cur + 0.01u;
-					t := arctime cur of P;
-					exitif cur > (laenge - 2.5*block_width/2);
-				endfor;
-
-				exitif cur > (laenge - 2.5*block_width/2);
-
-				old_block := block rotated angle(-direction t of P) shifted point t of P;
-				thclean old_block;
-
-				% --- Couleur aléatoire ---
-				AlphaFactor1 := 0.5 + uniformdeviate 0.4;
-				fill old_block withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor1;
-				draw old_block withpen PenC;
-
-				cur := cur + block_width/2;
-				t := arctime cur of P;
-			endfor;
-
-			% === Dernier bloc ajusté ===
-			t := arctime laenge - eps of P;
-			block := ((-.0u,-.0u)--(.25u,-.15u)--(.45u,0.01u)--(.2u,.25u)--(.1u,.15u)--cycle);
-			block_width := (xpart urcorner block - xpart ulcorner block);
-			scale_factor := 1.5*(laenge - cur)/block_width;
-
-			forever:
-				exitif scale_factor < 0;
-				exitif xpart ((block rotated angle(-direction t of P) scaled scale_factor shifted point t of P) intersectiontimes old_block) < 0;
-				scale_factor := scale_factor - 0.01;
-			endfor;
-
-			if scale_factor > 0:
-				path last_block;
-				last_block := block rotated angle(-direction t of P) scaled scale_factor shifted point t of P;
-				thclean last_block;
-
-				% --- Couleur aléatoire ---
-				AlphaFactor1 := 0.5 + uniformdeviate 0.4;
-				fill last_block withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor1;
-				draw last_block withpen PenC;
-			fi;
-		enddef;
-
-		########################################################
-		#<en> the tree/trunk and bush symbole from Tarquin 2019 
-		#<fr> Symbole d'arbre d'arès Tarkin 2019
-		########################################################
-		def l_u_treetrunk(expr P)=
-			T:=identity;
-			pickup PenC;
-			draw P withcolor (0.31, 0.15, 0);
-		enddef;
-		
-		initsymbol("l_u_treetrunk");
-			
-		def l_u_treetrunk_legend =
-			l_u_treetrunk(((.4,.9) .. controls (.5,.8) and (.44,.2) .. (.3,0)) inscale);
-			l_u_treetrunk(((.6,0) .. controls (.55,.2) and (.5,.7) .. (.7,.9)) inscale);
-			l_u_treetrunk(((.65,.95) .. controls (.6,.8) and (.5,.7) .. (.45,.95)) inscale);
-		enddef;
-
-		def l_u_bush (expr P)=
-			begingroup;
-				save pathlength, bulges, bulgesper, bulgesize, newpoint, newdirection, bulgedpath, steps, pathfactor, slopefactor, extradirection, curincrement, samplepoint, sinefactor;
-				T:=identity;
-				pathlength:=arclength P;
-				if known ATTR_bulges:
-				bulges:=max(ceiling(scantokens(ATTR_bulges)),1);
-				else:
-				bulges:=10;
-				fi;
-				if known ATTR_bulgesper:
-				if ATTR_bulgesper = "tenu":
-					bulges:=ceiling(bulges*(pathlength/10u));
-				fi;
-				fi;
-				if known ATTR_bulgesize:
-				bulgesize:=scantokens(ATTR_bulgesize) * u;
-				else:
-				bulgesize:=u;
-				fi;
-				pair newpoint;
-				pair newdirection;
-				path bulgedpath;
-				steps:=3; % number of samples per bulge
-				% precompute various numbers to avoid arithmetic overflows with large numbers of bulges
-				pathfactor:=pathlength/(steps*bulges);
-				slopefactor:=pathlength/(bulges*3.14159);
-				extradirection:=angle(slopefactor,-bulgesize*cosd(180));
-				curincrement:=0;
-				forever:
-				samplepoint:=arctime (curincrement*pathfactor) of P;
-				sinefactor:=180 * (curincrement mod steps) / steps;
-				newpoint:=((point samplepoint of P) shifted (bulgesize * sind(sinefactor) * unitvector(thdir(P,samplepoint) rotated -90)));
-				newdirection:=thdir(P,samplepoint) rotated angle(slopefactor,-bulgesize*cosd(sinefactor));
-				% enable for debugging
-				%thdraw (point samplepoint of P) withcolor (100,0,0) withpen PenC;
-				%thdraw newpoint--(newpoint shifted (bulgesize*unitvector(newdirection))) withcolor (0,0,100) withpen PenC;
-				if known bulgedpath:
-					if ((curincrement mod steps) = 0):
-						% this is a corner where one bulge ends and another starts, two points are needed so that the direction vectors can control curves 
-						%thdraw newpoint--(newpoint shifted (bulgesize*unitvector(thdir(P,samplepoint) rotated extradirection))) withcolor (0,0,100) withpen PenC;
-						bulgedpath:=bulgedpath .. newpoint{thdir(P,samplepoint) rotated extradirection};
-						if curincrement <> steps * bulges:
-						% don't add one in the final increment, since --cycle then has two identical point vectors
-						bulgedpath:=bulgedpath -- newpoint{newdirection};
-						fi;
-					else:
-						bulgedpath:=bulgedpath .. newpoint{newdirection};
-					fi;
-				else:
-					% first point in the path
-					bulgedpath:=newpoint{newdirection};
-				fi;
-				exitif curincrement = steps * bulges;
-				curincrement:=curincrement + 1;
-				endfor;
-				if cycle P:
-				bulgedpath:=bulgedpath -- cycle;
-				fi;
-				thdraw bulgedpath withcolor green withpen PenC;
-			endgroup;
-		enddef;
-	
-		initsymbol("l_u_bush");
-	
-		def l_u_bush_legend =
-			begingroup;
-				save ATTR_bulgesize;
-				string ATTR_bulgesize;
-				ATTR_bulgesize:=".2";
-				l_u_bush(((.6,.1)..controls (.8,.3) and (.9,.7)..(.5,.9)..controls (.1,.7) and (.2,.3)..(.4,.1)) inscale);
-			endgroup;
-		enddef;
-
+	    def p_u_grass (expr P,R,S,A)=
+	      U:=(.2u,.2u);
+	      T:=identity aligned A rotated R scaled S shifted P;
+	      pickup PenC;
+	      thdraw (0.15u,0.1u)--(0,-0.2u)--(0,0.25u) withcolor (0.3,0.7,0.25);
+	      thdraw (0.13u,-0.2u)--(0,-0.2u)--(-0.17u,0.18u) withcolor (0.3,0.7,0.25);
+	    enddef;
+		 
+		 initsymbol("p_u_grass");
+		 
 		########################################################
 		#<en> Change the entrance symbole 
 		#<fr> Changer le symbole d'entrée 
 		########################################################
-		def p_entrance_MY (expr pos,theta,sc,al)=
+		def p_entrance (expr pos,theta,sc,al)=
 			U:=(0.0u,0.0u);
 			T:=identity aligned al rotated 0.0 scaled sc shifted pos;
 			path p;
@@ -1056,19 +793,9 @@ layout drawingconfig
 			thdraw unitsquare scaled 1.2u shifted (-0.6u,-0.6u) rotated 0.0 withpen PenD;
 		enddef;
 		
-		initsymbol("p_entrance_MY");
-		
-		########################################################
-		#<en> Define Shot_Survey (u:Shot_Survey) in thin red
-		#<fr> Définition de la ligne file d'Shot_Survey en rouge fin
-		########################################################
-		def l_u_Shot_Survey (expr Path) =
-			T:=identity;
-			pickup PenA;
-			draw Path withcolor black; 
-		enddef;
-		
-		########################################################
+		initsymbol("p_entrance");
+  
+  		########################################################
 		#<en> Change the point block symbole 
 		#<fr> Changer le symbole de point block
 		########################################################
@@ -1091,23 +818,42 @@ layout drawingconfig
 			thdraw (.0symbolsize,.0symbolsize)--(.0symbolsize,.5symbolsize)--(-1.5symbolsize,.5symbolsize)--(-1.5symbolsize,-0.5symbolsize)--(-0.5symbolsize,-0.5symbolsize)--cycle  withcolor (0.341117, 0.219607, 0.031372);
 		enddef;
 		
+		initsymbol("p_blocks");
+		
+		########################################################
+		#<en> Change the point breakdown choke symbole 
+		#<fr> Changer le symbole de point breakdown choke (effondrement)
+		########################################################
+		def p_breakdownchoke (expr pos,theta,sc,al)=
+			 U:=(.5u,.2u);
+			 T:=identity aligned al rotated theta scaled sc shifted pos;
+			 random_theta := uniformdeviate 360;
+			 AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+			 AlphaFactor2 := 0.5 + uniformdeviate 0.4;
+			 AlphaFactor3 := 0.5 + uniformdeviate 0.4;
+			 pickup PenC;
+			 thfill (-.5u,-.1u)--(-.15u,.05u)--(-.48u,.2u)--cycle  withcolor (0.341117, 0.219607, 0.031372)	withalpha AlphaFactor1;
+			 thfill (-.2u,-.2u)--(.15u,-.18u)--(-.08u,.14u)--cycle  withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor2;
+			 thfill (.1u,0)--(.4u,-.1u)--(.5u,.2u)--(.1u,.2u)--cycle withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor3;
+		enddef;
+
+		initsymbol("p_breakdownchoke");
+		
+		
 		########################################################
 		#<en> Change the point pebble symbole 
 		#<fr> Changer le symbole de point galets
 		########################################################
 		def p_pebbles (expr pos,theta,sc,al)=
 			 U:=(.45u,.35u);
-			 
 			 random_theta := uniformdeviate 360;
 			 Alpha_Factor1 := 0.4 + uniformdeviate 0.5;
 			 Alpha_Factor2 := 0.4 + uniformdeviate 0.5;
 			 Alpha_Factor3 := 0.4 + uniformdeviate 0.5;
 			 Alpha_Factor4 := 0.4 + uniformdeviate 0.5;
-			 
 			 T:=identity aligned al rotated random_theta scaled sc shifted pos;
 			 pickup PenC;
 			 p:=superellipse((.25u,0),(0,.15u),(-.25u,0),(0,.-.15u),.75);
-			 
 			 thdraw p rotated -20 shifted (-	.2,.2u);
 			 thfill p rotated -20 shifted (-.2,.2u) withcolor (0.341117, 0.219607, 0.031372) withalpha Alpha_Factor1;
 			 thdraw p rotated -37 shifted (.2u,-.2u);
@@ -1117,591 +863,69 @@ layout drawingconfig
 			 thdraw p rotated -15 shifted (.2u,.2u);
 			 thfill p rotated -15 shifted (.2u,.2u) withcolor (0.341117, 0.219607, 0.031372) withalpha Alpha_Factor4;
 		enddef;
-
-		########################################################
-		#<en> Change the rock bordersymbole 
-		#<fr> Changer le symbole des ligne rock border
-		########################################################
-		def l_rockborder (expr p) =
-			pickup PenC;
-			AlphaFactor := 0.3 + uniformdeviate 0.4;
-			fill p --cycle withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor;
-			draw p --cycle withcolor (0.341117, 0.219607, 0.031372);
-		enddef;
+		
+		initsymbol("p_pebbles");
 		
 		########################################################
+		#<en> Change the point debris symbole 
+		#<fr> Changer le symbole de point débris
+		#######################################################
+		def p_debris (expr pos,theta,sc,al)=
+			 U := (.4u,.4u);
+			 T := identity aligned al rotated theta scaled sc shifted pos;
+			 random_theta := uniformdeviate 360;
+			 Alpha_Factor1 := 0.4 + uniformdeviate 0.5;
+			 Alpha_Factor2 := 0.4 + uniformdeviate 0.5;
+			 Alpha_Factor3 := 0.4 + uniformdeviate 0.5;
+			 pickup PenC;
+			 thfill (-.3u,-.4u)--(0,-.22u)--(-.4u,-.1u)--cycle
+				  withcolor (0.341117, 0.219607, 0.031372)
+				  withalpha Alpha_Factor1;
+			 thfill (.2u,-.4u)--(.4u,-.1u)--(.1u,-.1u)--cycle
+				  withcolor (0.341117, 0.219607, 0.031372)
+				  withalpha Alpha_Factor2;
+			 thfill (-.1u,0)--(.2u,.3u)--(-.2u,.3u)--cycle
+				  withcolor (0.341117, 0.219607, 0.031372)
+				  withalpha Alpha_Factor3;
+			 pickup PenC;
+			 thdraw (-.3u,-.4u)--(0,-.22u)--(-.4u,-.1u)--cycle;
+			 thdraw (.2u,-.4u)--(.4u,-.1u)--(.1u,-.1u)--cycle;
+			 thdraw (-.1u,0)--(.2u,.3u)--(-.2u,.3u)--cycle;
+		enddef;
+
+		initsymbol("p_debris");
+
+  		########################################################
 		#<en> u:block definition  
-		#<fr>définition du bloc u:block
-		########################################################
+		#<fr> définition du bloc u:block
+		########################################################		
 		def p_u_block(expr pos,theta,sc,al) =
-			T:=identity aligned al rotated theta scaled sc shifted pos;
-			path p q;
-			p := (2.3u,0.9u)--(0.65u,1u)--(-0.9u,0.6u)--(-2.15u,-0.1u)--(-2.35u,-0.25u)--(-2.5u,-0.5u)--(-2u,-0.65u)--(-0.75u,-0.65u)--(0.6u,-0.7u)--(1.1u,-0.5u)--(2.1u,-0.15u)--cycle;
-			pickup PenB;
-			thdraw p;
-			% The following line uses the code from Colour Dependant Visualization of Symbols by Bruce Mutton
-			if known colour_block_bg: thfill p withcolor colour_block_bg; else: thfill p withcolor (0.75,0.75,0.75); fi;
-				q := (-2.5u,-0.5u)--(-2u,-0.65u)--(-0.75u,-0.65u)--(0.6u,-0.7u)--(1.1u,-0.5u)--(2.1u,-0.15u)--(2.3u,0.9u)--(2.5u,0.7u)--(2.5u,0.5u)--(2.25u,-0.9u)--(1.1u,-1.3u)--(0.5u,-1.5u)--(-0.75u,-1.4u)--(-2u,-1.15u)--(-2.35u,-0.65u)--cycle;
-				thdraw q;
-				thfill q withcolor(0.6,0.6,0.6);
-				pickup PenD;
-				path p; p := (-2u,-0.65u)--(-1.9u,-1u); thdraw p;
-				path p; p := (0.6u,-0.7u)--(0.5u,-1.3u); thdraw p;
-				path p; p := (2.1u,-0.15u)--(2.3u,-0.4u); thdraw p;
+			 T:=identity aligned al rotated theta scaled (sc/2) shifted pos;
+			 random_theta := uniformdeviate 360;
+			 Alpha_Factor1 := 0.4 + uniformdeviate 0.5;
+			 Alpha_Factor2 := 0.4 + uniformdeviate 0.5;
+			 path p q;
+			 p := (2.3u,0.9u)--(0.65u,1u)--(-0.9u,0.6u)--(-2.15u,-0.1u)--(-2.35u,-0.25u)--(-2.5u,-0.5u)--(-2u,-0.65u)--(-0.75u,-0.65u)--(0.6u,-0.7u)--(1.1u,-0.5u)--(2.1u,-0.15u)--cycle;
+			 pickup PenB;
+			 thfill p withcolor (0.341117, 0.219607, 0.031372) withalpha Alpha_Factor1;
+			 thdraw p withcolor (0.341117, 0.219607, 0.031372);
+			 q := (-2.5u,-0.5u)--(-2u,-0.65u)--(-0.75u,-0.65u)--(0.6u,-0.7u)--(1.1u,-0.5u)--(2.1u,-0.15u)--(2.3u,0.9u)--(2.5u,0.7u)--(2.5u,0.5u)--(2.25u,-0.9u)--(1.1u,-1.3u)--(0.5u,-1.5u)--(-0.75u,-1.4u)--(-2u,-1.15u)--(-2.35u,-0.65u)--cycle;
+			 thfill q withcolor (0.341117, 0.219607, 0.031372) withalpha Alpha_Factor2;
+			 thdraw q withcolor (0.341117, 0.219607, 0.031372);
+			 pickup PenD;
+			 path p;
+			 p := (-2u,-0.65u)--(-1.9u,-1u);
+			 thdraw p;
+			 path p;
+			 p := (0.6u,-0.7u)--(0.5u,-1.3u);
+			 thdraw p;
+			 path p;
+			 p := (2.1u,-0.15u)--(2.3u,-0.4u);
+			 thdraw p;
 		enddef;
-		
+
 		initsymbol("p_u_block");
-			
-		########################################################
-		#<en> Change the dashed line for the line map_connection
-		#<fr> Changer la ligne pointillée du symbole map_connection
-		########################################################		
-		#def l_mapconnection (expr P) =
-			#T:=identity;
-			#pickup PenB;
-			# Old definition
-			#thdraw P dashed evenly scaled (2*optical_zoom);
-			# New definition
-			#thdraw P dashed evenly scaled (.1u);
-		#enddef;
-
-		########################################################
-		#<en> Change the dashed line for the line wall:presumed
-		#<fr> Changer la ligne pointillée du symbole line wall:presumed
-		########################################################
-		def l_wall_presumed (expr P) =
-			T:=identity;
-			pickup PenA;
-			# Old definition
-			#thdraw P dashed evenly scaled (2*optical_zoom);
-			# New definition
-			thdraw P dashed evenly scaled (.1u);
-		enddef;
-		
-		########################################################
-		#<en> Change the dashed line for the line chimney
-		#<fr> Changer la ligne pointillée du symbole line chemney (cheminée)
-		########################################################
-		def l_chimney (expr P) =
-			T:=identity;
-			pickup PenC;
-			%thdraw P dashed evenly scaled optical_zoom;
-			thdraw P dashed evenly scaled (.05u);
-		enddef;
-		
-		########################################################
-		#<en> To change blocs size in the area blocks
-		#<fr> Pour modifier la taille des blocs dans l'aire blocks
-		########################################################
-		def a_blocks (expr p) =
-			T:=identity;
-			pickup PenC;
-			path q, qq; q = bbox p;
-			picture tmp_pic;
-			uu := max(u, (xpart urcorner q - xpart llcorner q)/100, (ypart urcorner q - ypart     llcorner q)/100);
-			tmp_pic := image(
-				for i = xpart llcorner q step 1.0uu until xpart urcorner q:
-					for j = ypart llcorner q step 1.0uu until ypart urcorner q:
-						qq := punked (((-.3uu,-.3uu)--(.3uu,-.3uu)--(.3uu,.3uu)--(-.3uu,.3uu)--cycle)
-						randomized (uu/2))
-						rotated uniformdeviate(360)
-						shifted ((i,j) randomized 1.0uu);
-						if xpart (p intersectiontimes qq) < 0:
-							thclean qq;
-							AlphaFactor := 0.5 + uniformdeviate 0.4;
-							thdraw qq --cycle withcolor (0.341117, 0.219607, 0.031372);
-							thfill qq --cycle withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor;
-						fi;
-					endfor;
-				endfor;
-			);
-			clip tmp_pic to p;
-			draw tmp_pic;
-		enddef;
-		
-		########################################################
-		#<en> To change sand AUT aspects
-		#<fr> Pour modifier les aspects du sable AUT dans l'aire associée
-		########################################################
-		# def a_sand_AUT (expr p) =
-			# T:=identity;
-			# pickup PenC;
-			# path q; q = bbox p;
-			# picture tmp_pic;
-			# tmp_pic := image(
-			# for i = xpart llcorner q step 0.01u until xpart urcorner q:
-			# for j = ypart llcorner q step 0.01u until ypart urcorner q:
-			# draw origin shifted ((i,j) randomized 0.01u) withpen PenC;
-			# endfor;
-			# endfor;
-			# );
-			# %# clip tmp_pic to p;
-			# draw tmp_pic;
-		# enddef;
 				
-		beginpattern(pattern_sand_AUT);
-			 pickup PenC;
-			 p:= origin -- (0.01u,0.01u);
-			 for i=0.0u step 0.2u until 2.4u:
-				  for j=0.0u step 0.2u until 2.4u:
-						draw p rotated uniformdeviate(360)
-							  shifted ((i,j) randomized 0.09u);
-				  endfor;
-			 endfor;
-			 if BaseScale<=2.5:
-				  my_step:=2.4u;
-			 else:
-				  my_step:=2.6u;
-			 fi;
-			 patternstep(my_step,my_step);
-		endpattern;
-
-		def a_sand_AUT (expr Path) =
-			 T:=identity;
-			 % Fond beige clair (20 % « sable »)
-			 thfill Path withcolor (0.95,0.9,0.75) withalpha 0.2;
-			 thfill Path withpattern pattern_sand_AUT ;
-		enddef;
-		
-		########################################################
-		#<en> To change snow AUT aspects
-		#<fr> Pour modifier le aspect de la neige AUT dans l'aire associée
-		########################################################
-		def a_snow_AUT (expr P) =
-		  numeric k;
-		  k := 0.6; % Coefficient de réduction des motifs
-
-		  T:=identity;
-		  pickup PenC;
-		  path q; q = bbox P;
-		  picture tmp_pic, tmp_sn;
-		  pair z;
-
-		  tmp_sn := image(
-			 pickup PenC;
-			 p := origin--(0,.2u*k);
-			 draw p; draw p rotated (60); draw p rotated (120);
-			 draw p rotated (180); draw p rotated (240); draw p rotated (300);
-			 p := ((0,.3u*k)--(0,.2u*k)--(.1u*k,.2u*k))
-				rotatedaround ((0,.2u*k),45);
-			 draw p; draw p rotated (60); draw p rotated (120);
-			 draw p rotated (180); draw p rotated (240);
-			 draw p rotated (300);
-		  );
-	  
-		  tmp_pic := image(
-			 for i = (xpart llcorner q - k*u)
-				step k*u until (xpart urcorner q + k*u):
-				for j = (ypart llcorner q - k*u)
-				  step k*u until (ypart urcorner q + k*u):
-				  z := (i,j);
-				  draw tmp_sn shifted z;
-				endfor;
-			 endfor;
-		  );
-
-		  fill P withcolor (0.97, 0.98, 1.0) withalpha 0.5;
-
-		  clip tmp_pic to P;
-		  draw tmp_pic;
-		  thdraw P;
-		
-		enddef;
-		
-		########################################################
-		#<en> To change mudcrack SBE aspects
-		#<fr> Pour modifier les aspects de l' mudcrack SBE dans l'aire associée
-		########################################################
-		def a_mudcrack_SBE (expr Path) =
-			 T:=identity;
-			 % Fond beige clair (20 % « sable »)
-			 thfill Path withcolor (0.49, 0.20, 0.00) withalpha 0.2;
-			 thfill Path withpattern pattern_mudcrack_SBE ;
-		enddef;
-		
-		########################################################
-		#<en> To change clay AUT aspects
-		#<fr> Pour modifier les aspects de l' argile AUT dans l'aire associée
-		########################################################
-		beginpattern(pattern_clay_AUT);
-			 pickup PenC;
-	
-			 p := origin -- (0.15u,0.15u);
-
-			 % Boucles avec densité réduite de 30%
-			 for i=0.0u step 0.40u until 2.4u:
-				  for j=0.0u step 0.40u until 2.4u:
-						draw p rotated -45
-							  shifted ((i,j) randomized 0.4u);
-				  endfor;
-			 endfor;
-
-			 if BaseScale<=2.5:
-				  my_step := 2.4u;
-			 else:
-				  my_step := 2.6u;
-			 fi;
-			 patternstep(my_step,my_step);
-		endpattern;
-
-		def a_clay_AUT (expr Path) =
-			 T:=identity;
-			 % Fond beige clair (20 % « sable »)
-			 thfill Path withcolor (0.49, 0.20, 0.00) withalpha 0.2;
-			 thfill Path withpattern pattern_clay_AUT;
-		enddef;
-		
-		########################################################
-		#<en> To change pebbles AUT aspects
-		#<fr> Pour modifier l'aspects de l'aire pebbles (galets)
-		########################################################		
-		beginpattern(pattern_pebbles_PERSO);
-			 pickup PenC;
-			 path qq;
-			 for i=0.0u step 0.3u until 5.1u:
-				  for j=0.0u step 0.3u until 5.1u:
-					 qq := (superellipse((.1u,0),(0,.05u),(-.1u,0),(0,.-.05u),.75))
-						 randomized (u/45)
-						 scaled (uniformdeviate(0.4)+.55)
-						 rotated uniformdeviate(360)
-						 shifted ((i,j) randomized 0.15u);
-					  fill qq;
-				  endfor;
-			 endfor;
-			 patternstep(5.1u,5.1u);
-		endpattern;
-		
-		def a_pebbles_AUT (expr Path) =
-			 T:=identity;
-			 thfill Path withcolor (0.49, 0.20, 0.00) withalpha 0.2;
-			 thfill Path withpattern pattern_pebbles_PERSO;
-		enddef;
-		
-		########################################################
-		#<en> To change slopes aspects
-		#<fr> Pour modifier la ligne aspects
-		########################################################
-		def l_slope (expr P,S)(text Q) =
-			%show Q;
-			T:=identity;
-			numeric dirs[];
-			numeric lengths[];
-			for i=Q:
-				dirs[redpart i]:=greenpart i;
-				lengths[redpart i]:=bluepart i;
-			endfor;
-			li:=length(P); % last
-			alw_perpendicular:=true;
-			for i=0 upto li:
-				if unknown dirs[i]: dirs[i]:=-1;
-				else:
-					if dirs[i]>-1:
-						dirs[i]:=((90-dirs[i]) - angle(thdir(P,i))) mod 360;
-						alw_perpendicular:=false;
-					fi;
-				fi;
-				if unknown lengths[i]: lengths[i]:=-1; fi;
-			endfor;
-			%for i=0 upto li: show dirs[i]; endfor;
-			ni:=0; % next
-			pi:=0; % previous
-			for i=0 upto li:
-				d:=dirs[i];
-				if d=-1:
-					if (i=0) or (i=li):
-						dirs[i] := angle(thdir(P,i) rotated 90) mod 360;
-						pi:=i;
-					else:
-						if ni<=i:
-							for j=i upto li:
-							ni:=j;
-							exitif dirs[j]>-1;
-							endfor;
-						fi;
-						w:=arclength(subpath(pi,i) of P) /
-						arclength(subpath(pi,ni) of P);
-						dirs[i]:=w[dirs[pi],dirs[ni]];
-						%if (dirs[i]-angle(thdir(P,i))) mod 360>180:
-						%dirs[i]:=w[dirs[ni],dirs[pi]];
-						%message("*******");
-						%fi;
-					fi;
-				else:
-					pi:=i;
-				fi;
-			endfor;
-			%for i=0 upto li: show dirs[i]; endfor;
-			ni:=0; % next
-			pi:=0; % previous
-			for i=0 upto li:
-				l:=lengths[i];
-				if l=-1:
-					if (i=0) or (i=li):
-						lengths[i] := 1cm; % should never happen!
-						thwarning("slope width at the end point not specified");
-						pi:=i;
-					else:
-						if ni<=i:
-							for j=i+1 upto li:
-								ni:=j;
-								exitif lengths[j]>-1;
-							endfor;
-						fi;
-						w:=arclength(subpath(pi,i) of P) /
-						arclength(subpath(pi,ni) of P);
-						lengths[i]:=w[lengths[pi],lengths[ni]];
-						pi:=i;
-					fi;
-				else:
-					pi:=i;
-				fi;
-			endfor;
-			%for i=0 upto li: show lengths[i]; endfor;
-			T:=identity;
-			boolean par;
-			cas := 0.3u;
-			krok := 0.7u;
-			dlzka := (arclength P);
-			if dlzka>3u: dlzka:=dlzka-0.6u fi;
-			mojkrok:=adjust_step(dlzka,1.4u) / 5;
-			pickup PenD;
-			par := false;
-			forever:
-				t := arctime cas of P;
-				if t mod 1>0:  % not a key point
-					w := (arclength(subpath(floor t,t) of P) /
-					arclength(subpath(floor t,ceiling t) of P));
-					if alw_perpendicular:
-						a := 90;
-					else:
-						a := w[dirs[floor t],dirs[ceiling t]];
-					fi;
-					l := w[lengths[floor t],lengths[ceiling t]];
-				else:
-					if alw_perpendicular:
-						a := 90;
-					else:
-						a:= dirs[t];
-					fi;
-					l:=lengths[t];
-				fi;
-				a := a + angle(thdir(P,t));
-				thdraw (point t of P) -- ((point t of P) + if par: 0.333 * fi l * unitvector(dir(a)));
-				cas := cas + mojkrok;
-				par := not par;
-				exitif cas > dlzka + .3u + (krok / 3);  % for rounding errors
-			endfor;
-			if S = 1: pickup PenC; draw P fi;
-			%pickup pencircle scaled 3pt;
-			%for i=0 upto li: draw point i of P; endfor;
-		enddef;
-			
-		########################################################	
-		#<en> To change color of Mud area
-		#<fr> Pour modifier la couleur de l'aire Boue
-		########################################################
-		def a_u_boue (expr p) =
-			T:=identity;
-			#thfill p withcolor (0.22, 0.22, 0.95);
-			#126, 51, 0
-			thfill p withcolor (0.49, 0.20, 0.00);
-		enddef;
-	
-		########################################################
-		#<en> To change color of Sump
-		#<fr> Pour modifier la couleur de l'aire siphon
-		########################################################
-		def a_sump (expr p) =
-			T:=identity;
-			#thfill p withcolor (0.22, 0.22, 0.95);
-			thfill p withcolor (0.06, 0.20, 0.65);
-		enddef;
-	
-		########################################################
-		#<en> To change color of guano
-		#<fr> Pour modifier la couleur de l'aire guano
-		########################################################
-		def a_u_guano (expr p) =
-			T:=identity;
-			thfill p withcolor (0.53, 0.26, 0.11) withalpha 0.25;
-		enddef;
-	
-		########################################################
-		#<en> To change color of a tree-trunk
-		#     I advise to use a line "border" to delimit the area
-		#	  If used with tree-leaves, add the option -place top
-		#<fr> Pour modifier la couleur de l'aire tronc
-		#	  Je suggère d'utiliser une ligne "border/bord" pour délimiter l'aire
-		#	  Si utilisé conjointement avec l'aire feuilles d'arbres, utiliser l'option -place top
-		########################################################
-		def a_u_tronc (expr p) =
-			T:=identity;
-			thfill p withcolor (0.62, 0.24, 0.05);
-		enddef;
-	
-		########################################################
-		#<en> To change color of a tree-leaves
-		#<fr> Pour modifier la couleur de l'aire feuilles d'arbre/feuillage
-		########################################################
-		def a_u_feuilles (expr p) =
-			T:=identity;
-			thfill p withcolor (0.0, 1.0, 0.0);
-		enddef;
-	
-		########################################################
-		#<en> To change color of Water area
-		#<fr> Pour modifier la couleur de l'aire eau
-		########################################################
-		def a_water (expr p) =
-			T:=identity;
-			#thfill p withcolor (0.60, 0.8, 1);
-			thfill p withcolor (0.17, 0.46, 1);
-		enddef;
-		
-		########################################################
-		#<en> To change color of flowstone
-		#<fr> Pour modifier la couleur de l'aire calcite
-		########################################################
-		def a_flowstone (expr p) =
-			T:=identity;
-			thfill p withcolor (1, 0.6, 0.2) withalpha 0.4;
-		enddef;
-
-		########################################################
-		#<en> Northarrow more funnier !
-		#<fr> Pour définir une nouvelle flèche du nord
-		########################################################
-		# def s_northarrow (expr rot) =
-		# 	begingroup
-		# 		interim defaultscale:=0.7; % scale your north arrow here
-		# 		#interim defaultscale:=0.5; % scale your north arrow here; 0.5 is the best value for atlas
-		# 		T:=identity scaled defaultscale rotated -rot;
-		# 		interim linecap:=squared;
-		# 		interim linejoin:=rounded;
-		# 		thfill (-.5cm,-.1cm)--(0,2.5cm)--(.5cm,-.1cm)--cycle;
-		# 		pickup pencircle scaled (0.08cm * defaultscale);
-		# 		thdraw (0,0)--(0,-2.5cm);
-		# 		pickup pencircle scaled (0.16cm * defaultscale);
-		# 		p:=(0.4cm,0.6cm);
-		# 		thdraw ((p--(p yscaled -1)--(p xscaled -1)--(p scaled -1)) shifted (0,-1.0cm));
-		# 		label.rt(thTEX("mg") scaled 1.6, (.6cm,-1.6cm)) transformed T;
-		# 	endgroup;
-		# enddef;
-
-		def s_northarrow (expr rot) =
-			begingroup
-				interim defaultscale:=0.8; % scale your north arrow here
-				T:=identity scaled defaultscale rotated -rot;
-				%noRotT:=identity scaled defaultscale 0;
-				pickup pencircle scaled (0.08cm * defaultscale);
-				
-				% Cercle du nord
-				p:=fullcircle scaled 1.6cm;
-				thclean p; 
-				thdraw p withcolor black;
-				p:=(0.95cm,0)--(0.65cm,0);
-				thdraw p  withcolor black; thdraw p xscaled -1 withcolor black;
-				
-				% Flèche
-				thdraw (-.6cm,-1.4cm)--(0,2.8cm)--(0cm, -1cm)--cycle withcolor black;
-				thfill (-.6cm,-1.4cm)--(0,2.8cm)--(0cm, -1cm)--cycle withcolor black withalpha 0.8;
-				thdraw (.6cm,-1.4cm)--(0,2.8cm)--(0cm, -1cm)--cycle withcolor black;
-				
-				% N du Nord
-				%pickup pencircle scaled (0.12cm * defaultscale);
-				%p:=(0.28cm,0.42cm);
-				%thdraw p--(p yscaled -1)--(p xscaled -1)--(p scaled -1)  transformed T withcolor red;
-				label.rt(thTEX("N") scaled 1.6, (-0.2cm,0cm)) withcolor red; % transformed T;
-			endgroup;
-		enddef;
-
-		########################################################
-		#		#<en> Change Scale bar type
-		#	 	#<fr> Pour modifier la barre d'échelle
-		########################################################
-		#		def s_scalebar (expr l, units, txt) =
-		#			begingroup
-		#				interim warningcheck:=0;
-		#				tmpl:=l / Scale * cm * units / 2;
-		#				tmpx:=l / Scale * cm * units / 5;
-		#				tmph:=5bp; % bar height
-		#			endgroup;
-		#			pickup PenC;
-		#			draw (-tmpl,0)--(tmpl,0)--(tmpl,-tmph)--(-tmpl,-tmph)--cycle;
-		#			p:=(0,0)--(tmpx,0)--(tmpx,-tmph)--(0,-tmph)--cycle;
-		#			for i:=-2.5 step 2 until 2:
-		#				fill p shifted (i * tmpx,0);
-		#			endfor;
-		#			begingroup
-		#				interim labeloffset:=3.5bp;
-		#				for i:=0 step (l/5) until (l-1):
-		#					tmpx:=tmpl * (i * 2 / l - 1);
-		#					label.bot(thTEX(decimal (i)),(tmpx,-tmph));
-		#				endfor;
-		#				label.bot(thTEX(decimal (l) & "\thinspace" & txt),(tmpl,-tmph));
-		#				%<en> To write the scale "1:scale" uncomment it the next line:
-		#				%<fr> Pour écrire l'échelle "1:scale" au dessus de la barre décommenter la ligne suivante :
-		#				%label.top(thTEX("Echelle 1 : " & decimal (Scale*100)),(0,0));
-		#			endgroup;
-		#		enddef;
-		
-		########################################################
-		#		#<en> Write the point depth (not functionning...)
-		#		#<fr> Définir un point qui écrit la côte/profondeur (Ne fonctionne pas actuellement...)
-		########################################################
-		#		def p_u_prof (expr pos) =
-		#			T:=identity shifted pos;
-		#			pickup PenD;
-		#			p:=(-.3u,0)--(.3u,0);
-		#			thdraw p; thdraw p rotated 90;
-		#			p:=fullcircle scaled .2u;
-		#			thclean p; thdraw p;
-		#		enddef;
-		#		vardef p_label@#(expr txt,pos,rot,mode) =
-		#			if mode=1:
-		#				thdrawoptions(withcolor .8red + .4blue);
-		#				p_u_prof(pos);
-		#				% append "m" to label
-		#				picture txtm;
-		#				% calcul profondeur
-		#				%numeric profondeur;
-		#				profondeur:=(\thaltitude-\cavemaxz);
-		#				picture txtprofondeur;
-		#				txtm:=image(
-		#					draw txt;
-		#					interim labeloffset:=0;
-		#					label.urt(btex \thaltitude m etex, lrcorner txt);
-		#					%label.urt(btex \thdepth m etex, lrcorner txt);
-		#				);
-		#				% give extra offset in case of l/r/t/b alignment
-		#				pair ctmp;
-		#				ctmp:=center thelabel@#("x", (0,0));
-		#				if (xpart ctmp * ypart ctmp)=0:
-		#					interim labeloffset:=(.4u);
-		#				else: % diagonal alignment
-		#					interim labeloffset:=(.2u);
-		#				fi;
-		#				% draw label
-		#				lab:=thelabel@#(txtm, pos);
-		#				draw lab _thop_; % use color
-		#				thdrawoptions();
-		#				bboxmargin:=0.8bp;
-		#				write_circ_bbox((bbox lab) smoothed 2);
-		#			else:
-		#				if mode=7: interim labeloffset:=(u/8) fi;
-		#				lab:=thelabel@#(txt, pos);
-		#				if mode>1: pickup PenD fi;
-		#				if mode=2: process_uplabel;
-		#				elseif mode=3: process_downlabel;
-		#				elseif mode=4: process_updownlabel;
-		#				elseif mode=5: process_circledlabel;
-		#				elseif mode=6: process_boxedlabel;
-		#				elseif mode=7: process_label(pos,rot);  % station name
-		#				elseif mode=8: process_filledlabel(pos, rot);
-		#				else: process_label(pos,rot); fi;
-		#    		fi;
-		#		enddef;
-	
 		########################################################
 		#<en> Change the altitude definition
 		#     This label requires to specify the position of text relative to point with
@@ -1720,6 +944,7 @@ layout drawingconfig
 			thclean p; thdraw p;
 		enddef;
 
+		########################################################
 		vardef p_label@#(expr txt,pos,rot,mode) =
 			if mode=1:
 				thdrawoptions(withcolor .8red + .4blue);
@@ -1748,7 +973,7 @@ layout drawingconfig
 				write_circ_bbox((bbox lab) smoothed 2);
 			else:
 				if mode=7: interim labeloffset:=(u/8) fi;
-					lab:=thelabel@#(txt, pos);
+				lab:=thelabel@#(txt, pos);
 				if mode>1: pickup PenD fi;
 					if mode=2: process_uplabel;
 					elseif mode=3: process_downlabel;
@@ -1760,7 +985,7 @@ layout drawingconfig
 					else: process_label(pos,rot); 
 				fi;
 			fi;
-			enddef;
+		enddef;
 		
 		########################################################
 		#<en> For point height with P or C prefixe
@@ -1828,148 +1053,63 @@ layout drawingconfig
 		# enddef;
 		
 		########################################################
-		#<en> Definition of new lines symbols
-		#<fr> Définition de nouveau symboles de lignes
-		#<en> Line symbol for strata for cross sections (u:strata). It works exactly as line section
-		#     symbol but you should use -clip off option:
-		#<fr> Symbole de ligne pour dessiner des strates (u:strata).
-		#     Cela fonctionne exactement comme les autres sections de ligne
-		#     mais vous devrez rajouter l'option -clip off:
+		#		#<en> Write the point depth (not functionning...)
+		#		#<fr> Définir un point qui écrit la côte/profondeur (Ne fonctionne pas actuellement...)
 		########################################################
-		def l_u_strata (expr P) =
-			T:=identity;
-			path Q; Q = punked P;
-			for t = 0 upto length P - 1:
-			pair zz[];
-			zz1 := point t of P;
-			zz2 := point t+1 of P;
-			zz3 := postcontrol t of P;
-			zz4 := precontrol t+1 of P;
-			linecap:=0;
-			if (length(zz3-1/3[zz1,zz2]) > 0.1pt) or (length(zz4-2/3[zz1,zz2]) > 0.1pt):
-				zz5 = whatever[zz1,zz2];
-				(zz3-zz5) = whatever * (zz1-zz2) rotated 90;
-				pickup pencircle scaled 1 mm;
-				draw zz1--zz5 dashed evenly;
-				pickup PenA;
-				draw zz1--zz5 withcolor background;
-				zz6 = whatever[zz1,zz2];
-				(zz4-zz6) = whatever * (zz1-zz2) rotated 90;
-				pickup pencircle scaled 1 mm;
-				draw zz2--zz6 dashed evenly;
-				pickup PenA;
-				draw zz2--zz6 withcolor background;
-			else:
-				pickup pencircle scaled 1 mm;
-				draw zz1--zz2 dashed evenly;
-				pickup PenA;
-				draw zz1--zz2 withcolor background;
-			fi;
-			endfor;
-		enddef;
+		#		def p_u_prof (expr pos) =
+		#			T:=identity shifted pos;
+		#			pickup PenD;
+		#			p:=(-.3u,0)--(.3u,0);
+		#			thdraw p; thdraw p rotated 90;
+		#			p:=fullcircle scaled .2u;
+		#			thclean p; thdraw p;
+		#		enddef;
+		#		vardef p_label@#(expr txt,pos,rot,mode) =
+		#			if mode=1:
+		#				thdrawoptions(withcolor .8red + .4blue);
+		#				p_u_prof(pos);
+		#				% append "m" to label
+		#				picture txtm;
+		#				% calcul profondeur
+		#				%numeric profondeur;
+		#				profondeur:=(\thaltitude-\cavemaxz);
+		#				picture txtprofondeur;
+		#				txtm:=image(
+		#					draw txt;
+		#					interim labeloffset:=0;
+		#					label.urt(btex \thaltitude m etex, lrcorner txt);
+		#					%label.urt(btex \thdepth m etex, lrcorner txt);
+		#				);
+		#				% give extra offset in case of l/r/t/b alignment
+		#				pair ctmp;
+		#				ctmp:=center thelabel@#("x", (0,0));
+		#				if (xpart ctmp * ypart ctmp)=0:
+		#					interim labeloffset:=(.4u);
+		#				else: % diagonal alignment
+		#					interim labeloffset:=(.2u);
+		#				fi;
+		#				% draw label
+		#				lab:=thelabel@#(txtm, pos);
+		#				draw lab _thop_; % use color
+		#				thdrawoptions();
+		#				bboxmargin:=0.8bp;
+		#				write_circ_bbox((bbox lab) smoothed 2);
+		#			else:
+		#				if mode=7: interim labeloffset:=(u/8) fi;
+		#				lab:=thelabel@#(txt, pos);
+		#				if mode>1: pickup PenD fi;
+		#				if mode=2: process_uplabel;
+		#				elseif mode=3: process_downlabel;
+		#				elseif mode=4: process_updownlabel;
+		#				elseif mode=5: process_circledlabel;
+		#				elseif mode=6: process_boxedlabel;
+		#				elseif mode=7: process_label(pos,rot);  % station name
+		#				elseif mode=8: process_filledlabel(pos, rot);
+		#				else: process_label(pos,rot); fi;
+		#    		fi;
+		#		enddef;
 		
 		########################################################
-		#<en> Line symbol for Coupoles (u:coupole). It works exactly as line section
-		#<fr> Symbole de ligne pour dessiner des coupoles de plafond.
-		#     Fonctionne comme les autres lignes
-		########################################################
-		def l_u_coupole (expr P) =
-			T:=identity;
-			cas := 0;                            % cursor to step along path
-			dlzka := arclength P;
-			mojkrok:=adjust_step(dlzka, 0.25u);  % symbol length nudged to be multiple of path length
-			q:= (0.10u,0.16u) -- (0.13u,0.17u);         % dot
-			
-			pickup PenC;  %2nd thinnest pen
-			forever:
-			t := arctime cas of P;
-			thdraw q rotated angle(thdir(P,t)) shifted (point t of P ); % draw dots
-			cas := cas + mojkrok;
-			exitif cas > dlzka + (mojkrok / 3); % for rounding errors
-			endfor;
-			pickup PenC;   %2nd thickest pen
-			thdraw P;      %continuous line
-		enddef;
-		
-		########################################################
-		#<en> Line symbol for fault.
-		#     It works exactly as line section symbol but you should use -clip off option:
-		#<fr> Symbole de ligne pour dessiner des failles (u:fault).
-		#     Cela fonctionne exactement comme les autres sections de ligne
-		#     mais vous devrez rajouter l'option -clip off:
-		########################################################
-		def l_u_fault (expr P) =
-			T:=identity;
-			path Q; Q = punked P;
-			pickup PenA;
-			for t = 0 upto length P - 1:
-			pair zz[];
-			zz1 := point t of P;
-			zz2 := point t+1 of P;
-			zz3 := postcontrol t of P;
-			zz4 := precontrol t+1 of P;
-			if (length(zz3-1/3[zz1,zz2]) > 0.1pt) or (length(zz4-2/3[zz1,zz2]) > 0.1pt):
-				zz5 = whatever[zz1,zz2];
-				(zz3-zz5) = whatever * (zz1-zz2) rotated 90;
-				draw zz1--zz5 dashed evenly;
-				zz6 = whatever[zz1,zz2];
-				(zz4-zz6) = whatever * (zz1-zz2) rotated 90;
-				draw zz2--zz6 dashed evenly;
-			else:
-				draw zz1--zz2 dashed evenly;
-			fi;
-			endfor;
-		enddef;
-		
-		########################################################
-		#<en> Line symbol for the surface.
-		#     It works exactly as line section symbol but you should use -clip off option:
-		#<fr> Symbole de ligne pour dessiner la surface (u:surf).
-		#     Cela fonctionne exactement comme les autres sections de ligne
-		#     mais vous devrez rajouter l'option -clip off:
-		########################################################
-		def l_u_surf (expr P) =
-			T:=identity;
-			path Q; Q = punked P;
-			pickup PenC;
-			draw Q dashed evenly withcolor (0.5, 0, 0);
-		enddef;
-		
-		########################################################
-		#<en> To add a doline line (u:doline); Do not forget the option -clip off !
-		#<fr> Symbole de ligne pour dessiner une ligne doline (u:doline).
-		#     Cela fonctionne exactement comme les autres sections de ligne
-		#     mais vous devrez rajouter l'option -clip off:
-		########################################################
-		def l_u_doline (expr P) =
-			T:=identity;
-			laenge:= arclength P;
-			symsize:=adjust_step(laenge,2u);
-			triangle_width:=symsize/10;
-			cur:=(symsize-triangle_width)/2;
-			pickup PenC;
-			forever:
-			t1 := arctime (cur) of P;
-			t  := arctime (cur + triangle_width/2) of P;
-			t2 := arctime (cur + triangle_width) of P;
-			thfill (subpath (t1,t2) of P) --
-			((point t of P) + symsize/2 * unitvector(thdir(P,t) rotated 90)) --
-			cycle;
-			thdraw (point t2 of P) --((point t of P) + symsize/2 * unitvector(thdir(P,t) rotated 90)) --
-			(point t1 of P) withcolor (0.5, 0, 0);
-			cur := cur + symsize;
-			exitif cur > laenge - (1*symsize/3); % for rounding errors
-			t1:=arctime (cur) of P;
-			endfor;
-		enddef;
-		
-		########################################################
-		#<en> Modify length/depth statistics to print
-		#<fr> Modifier l'aspect et les données des statistiques de longueur affichées si besoin
-		#code tex-map
-		#	\cavelength{1330\thinspace{}m}
-		#	+ 150\thinspace{}m estimes}
-		#	\cavedepth{243\thinspace{}m}
 		#<en> Defines the gradient as geologic dip
 		#<fr> Définit le gradient comme pendage géologique
 		########################################################
@@ -1980,111 +1120,9 @@ layout drawingconfig
 			thdraw (0u, 0u) -- (0u, .4u);
 			thdraw (-.4u, 0u) -- (.4u, 0u);
 		enddef;
+		
 		initsymbol ("p_gradient_XA");
-		# symbol-assign point gradient XA
-		
-		########################################################
-		#<en> Section to define the bat symbol (point, line, area)
-		#<fr> Section pour définir le symbole Chauve souris utilisé en point, ligne ou aire
-		########################################################
-		path bat_path_x;
-		bat_path_x := (160.43589,619.76148)
-			.. controls (200.83034,598.56215) and (225.01974,599.82632) .. (242.33709,601.15842)
-			.. controls (250.91988,585.02142) and (280.12279,545.7622) .. (328.92385,566.52372)
-			.. controls (343.18917,529.89929) and (387.77695,513.04018) .. (453.54702,518.36185)
-			.. controls (456.6654,525.97557) and (466.09064,533.43257) .. (471.27843,523.05007)
-			.. controls (463.85291,520.67657) and (466.71891,517.42483) .. (471.63814,522.23522)
-			.. controls (472.87859,519.83044) and (472.11254,517.25674) .. (467.00984,516.24193)
-			.. controls (498.08181,494.38071) and (518.37927,488.7935) .. (554.08261,484.34703)
-			.. controls (536.23968,468.87122) and (526.7451,451.32142) .. (536.0878,433.78585)
-			.. controls (539.04313,428.23891) and (549.65293,437.81051) .. (550.08905,431.99134)
-			.. controls (543.35122,428.68782) and (547.16851,429.31755) .. (550.93619,430.90592)
-			.. controls (555.01514,419.20795) and (542.29889,420.82043) .. (539.21019,422.32967)
-			.. controls (526.80565,412.03922) and (538.14174,362.22955) .. (562.04206,325.41289)
-			.. controls (560.70416,305.4475) and (552.94665,275.48765) .. (596.42383,240.15823)
-			.. controls (586.13796,214.86512) and (584.21841,176.344) .. (618.88684,158.99293)
-			.. controls (600.38363,161.42082) and (571.90452,163.00167) .. (555.87287,173.29962)
-			.. controls (533.80922,180.31406) and (511.7587,189.77279) .. (494.76462,217.75852)
-			.. controls (469.02274,260.15007) and (465.60841,280.08537) .. (466.27659,287.73284)
-			.. controls (467.27295,299.13663) and (456.20597,295.4343) .. (455.42733,284.84646)
-			.. controls (447.034,297.47822) and (465.71846,292.96944) .. (457.40227,311.17742)
-			.. controls (451.51715,333.88534) and (454.55183,344.68208) .. (455.22274,365.27634)
-			.. controls (445.59186,380.66207) and (438.52169,394.98144) .. (432.56329,406.97544)
-			.. controls (421.27321,411.75599) and (411.86904,413.85884) .. (403.92838,423.33244)
-			.. controls (391.19793,418.79449) and (380.875,414.46152) .. (373.6673,409.41976)
-			.. controls (365.11095,413.84661) and (372.76761,437.1554) .. (372.88328,437.30963)
-			-- (360.72573,447.88215)
-			.. controls (360.72573,447.88215) and (348.36583,439.38367) .. (342.32921,440.26049)
-			.. controls (340.52016,451.25937) and (343.58923,463.9528) .. (354.67087,475.2679)
-			.. controls (341.63825,482.57642) and (339.10347,494.24676) .. (313.80723,490.57484)
-			.. controls (304.61922,489.24114) and (282.31298,490.61764) .. (258.32359,496.84657)
-			.. controls (246.18809,499.99759) and (248.48311,482.8706) .. (236.36849,493.22467)
-			.. controls (239.32461,491.85429) and (242.55704,492.01948) .. (245.59044,495.64662)
-			.. controls (248.83726,499.52895) and (249.4495,502.08244) .. (244.59097,503.87878)
-			.. controls (221.93401,514.80409) and (190.83965,541.85436) .. (178.69512,574.11392)
-			.. controls (176.80431,577.00681) and (162.4873,600.33708) .. cycle;
-		path bat_path_bb;
-		bat_path_bb = bbox bat_path_x;
-		path bat_path;
-		bat_path = bat_path_x shifted (-(llcorner bat_path_bb) - (urcorner bat_path_bb - llcorner bat_path_bb) / 2.0) scaled (1u / ((xpart urcorner bat_path_bb) - (xpart llcorner bat_path_bb))) rotated 210;
-		
-		########################################################
-		#<en> Section of your layout define point u:bats symbol like this
-		#<fr> Pour définir le point chauve souris : u:bats
-		########################################################
-		def p_u_bats(expr pos, theta, sc, al) =
-			T := identity shifted pos;
-			thfill (bat_path scaled 1.5) withcolor black;
-		enddef;
-		
-		########################################################
-		#<en> similarly the line u:bat symbol
-		#<fr> Idem pour la ligne
-		########################################################
-		def l_u_bats(expr P) =
-			T:=identity;
-			cas := 0;
-			dlzka := arclength P;
-			mojkrok:=adjust_step(dlzka, 1.0u);
-			pickup PenD;
-			forever:
-			t := arctime cas of P;
-			thfill bat_path scaled 0.5 shifted (point t of P) withcolor black;
-			cas := cas + mojkrok;
-			exitif cas > dlzka + (mojkrok / 3); % for rounding errors
-			endfor;
-		enddef;
-		
-		########################################################
-		#<en> and finally the area u:bat symbol (pattern in this case)
-		#<fr> Et pour l'aire
-		########################################################
-		% bat pattern
-		beginpattern(pattern_bat);
-			fill bat_path withcolor black;
-		endpattern;
-		
-		% bat area symbol
-		def a_u_bats (expr Path) =
-			T:=identity;
-			thclean Path;
-			thfill Path withpattern pattern_bat;
-		enddef;
-		
-		########################################################
-		#<en> These symbols will be included also in the legend. To
-		#     change the way how they are drawn there just define appropriate
-		#     macro. Its name should be symbol macro name with <code>_legend</code>
-		#     suffix.
-		#<fr> Ces symbols seront inclus dans la légende. Pour modifier la façon dont ils
-		#     sont dessinés, juste, définissez la macro appropriée.
-		#     Son nom doit être le nom de la macro symbol approprié avec le suffixe
-		#     <code>_legend</code>.
-		########################################################
-		def l_u_bats_legend =
-			l_u_bats(((.2,.2) -- (.8,.8)) inscale)
-		enddef;
-		
+
 		########################################################
 		#<en> Definition of a stalagmite boss symbol
 		#<fr> Définition du point stalagmite boss
@@ -2108,6 +1146,8 @@ layout drawingconfig
 			%thdraw p withcolor;
 		enddef;
 		
+		initsymbol ("p_u_boss");
+		
 		########################################################
 		#<en> Definition of a shell limestone symbol
 		#<fr> Définition du point coquille fossile
@@ -2127,6 +1167,7 @@ layout drawingconfig
 			thdraw ss withcolor (0.3);
 			thdraw (cesta cutbefore ss) withcolor (0.6);
 		enddef;
+		
 		initsymbol ("p_u_shell");
 		
 		########################################################
@@ -2134,111 +1175,14 @@ layout drawingconfig
 		#<fr> Définition du point Danger
 		########################################################
 		def p_u_danger (expr P,R,S,A)=
-			T:=identity aligned A rotated R scaled S shifted P;
+			T:=identity aligned A rotated R scaled (S/2) shifted P;
 			thfill (0,-u)--(u,0)--(0,u)--(0,.9u)--(.9u,0)--(0,-.9u)--cycle;
 			thfill (0,-u)--(-u,0)--(0,u)--(0,.9u)--(-.9u,0)--(0,-.9u)--cycle;
-			thfill (.1u,-.45u)..(0,-.35u)..(-.1u,-.45u)..(0,-.55u)..cycle;
-			thfill (0,-.2u)..(.1u,-.1u)--(.2u,.4u)..(0,.6u)..(-.2u,.4u)--(-.1u,-.1u)..cycle;
+			thfill (.1u,-.45u)..(0,-.35u)..(-.1u,-.45u)..(0,-.55u)..cycle withcolor red;
+			thfill (0,-.2u)..(.1u,-.1u)--(.2u,.4u)..(0,.6u)..(-.2u,.4u)--(-.1u,-.1u)..cycle  withcolor red;
 		enddef;
 		
-		#initsymbol("p_entrance_MY");
-		#let p_entrance = p_entrance_MY;
-		
-		########################################################
-		#<en> Define dive line (u:ariane) in thin red
-		#<fr> Définition de la ligne file d'Ariane en rouge fin
-		########################################################
-		def l_u_ariane (expr Path) =
-			T:=identity;
-			pickup PenD;
-			draw Path withcolor (100, 0, 0);
-		enddef;
-		
-		########################################################
-		#<en> Definition of plankwalk
-		#<fr> Définition d'une ligne de main courante
-		########################################################
-		def l_u_plankwalk  (expr P) = T:=identity;
-			# by Dave Clucas
-			cas := 0;
-			dlzka := arclength P;
-			mojrok := adjust_step(dlzka, 0.5u);
-			pickup PenD;
-			forever:
-				t := arctime cas of P;
-				thdraw ((point t of P) + 0.5 * u * unitvector(thdir(P,t) rotated 90)) --
-				((point t of P) - 0.5 * u * unitvector(thdir(P,t) rotated 90) );
-				cas := cas + mojrok;
-				exitif cas > dlzka + (mojrok/3);  % for rounding errors
-			endfor;
-			pickup PenC;
-			%thdraw P;
-			%draw path withcolor (0.5, 0 ,0)
-		enddef;
-		
-		########################################################
-		#<en> Definition of a line rail
-		#<fr> Définition d'une ligne rail
-		########################################################
-		def l_u_rail (expr P) =
-			# by Andrew Aktinson
-			T:=identity;
-			cas := 0;
-			dlzka := arclength P;
-			mojkrok:=adjust_step(dlzka, 0.8u);
-			pickup PenC;
-			forever:
-				t0 := arctime (cas) of P;
-				t1 := arctime (cas + mojkrok*2/5) of P;
-				t  := arctime (cas + mojkrok/2) of P;
-				t4 := arctime (cas + mojkrok*3/5) of P;
-				t5 := arctime (cas + mojkrok) of P;
-				thdraw (subpath (t0,t1) of P);
-				thdraw (subpath (t4,t5) of P);
-				drawdot (point t of P);
-				#mark_ (P,t,0.02u);
-				#mark_ (P,t,-0.02u);
-				#f := (P,t,0.2u);
-				#draw f;
-				cas := cas + mojkrok;
-				exitif cas > dlzka - (2*mojkrok/3); % for rounding errors
-			endfor;
-		enddef;
-		
-		########################################################
-		#<en> Change fig Flowstone, increase the number of arcs
-		#<fr> Modifier le symbole flowstone en augmentant le nombre d'arc
-		########################################################
-		def l_flowstone (expr p) =
-			# draw p withpen PenC withcolor (0.0, 0.5, 1.0);
-			T:=identity;
-			cas := 0;
-			dlzka := arclength p;
-			mojkrok:=adjust_step(dlzka, .3u);
-			# povodne .7u
-			pickup PenC;
-			t1:=0;
-			forever:
-				t2 := arctime (cas + mojkrok) of p;
-				thdraw (point t1 of p){dir (angle(thdir(p,t1)) + 60)} ..
-				{dir (angle(thdir(p,t2)) - 60)}(point t2 of p);
-				cas := cas + mojkrok;
-				exitif cas > dlzka + (mojkrok / 3); % for rounding errors
-				t1:=t2;
-			endfor;
-		enddef;
-		
-		########################################################
-		#<en> Point that represent a bird nest
-		#<fr> Point pour représenter un nid d'oiseau
-		########################################################
-		def p_u_nid (expr pos,theta,sc,al)=
-			U:=(.4u,.2u);
-			T:=identity aligned al rotated theta scaled sc shifted pos;
-			pickup PenC;
-			#thdraw (-.4u,.2u){dir -70}..{dir 70}(.4u,.2u) withcolor (0.53, 0.26, 0.11);
-			thdraw (-.2u,.1u){dir -70}..{dir 70}(.2u,.1u) withcolor (0.53, 0.26, 0.11);
-		enddef;
+		initsymbol ("p_u_danger");
 		
 		########################################################
 		#<en> Artificial anchor point (From a post by Evaristo Quiroga)
@@ -2262,30 +1206,8 @@ layout drawingconfig
 		enddef;
 		
 		initsymbol ("p_u_anchor_natural");
-		
-		########################################################
-		#<en> Deviation line (by Tarquin 2019)
-		#<fr> Ligne pour dessiner une déviation (D'après Tarquin 2019)
-		########################################################
-		def l_u_deviation (expr P) =
-			begingroup;
-				save ellipse;
-				T:=identity;
-				pickup PenC;
-				path ellipse;
-				ellipse:=fullcircle xscaled (.5u) yscaled (.25u) shifted (point (length P) of P);
-				thdraw P cutafter ellipse;
-				draw ellipse;
-			endgroup;
-		enddef;
-		
-		initsymbol("l_u_deviation");
-	
-		def l_u_deviation_legend =
-			l_u_deviation(((.1,.5)--(.8,.5)) inscale);
-		enddef;
-	
-		########################################################
+
+  		########################################################
 		#<en> Climbing caver point (by Juraj Halama, 2020)
 		#	  Climbing one has center where the rope should go on the harness...
 		#<fr> Point pour dessiner un spéléo qui grimpe ou escalade (D'après Juraj Halama, 2020)
@@ -2347,11 +1269,25 @@ layout drawingconfig
 		def p_u_man_w_legend =
 			draw u_man_w_pic scaled (u / 175cm) shifted ((.5, .5) inscale);
 		enddef;
-	
+
+		########################################################
+		#<en> Point that represent a bird nest
+		#<fr> Point pour représenter un nid d'oiseau
+		########################################################
+		def p_u_nest (expr pos,theta,sc,al)=
+			U:=(.4u,.2u);
+			T:=identity aligned al rotated theta scaled sc shifted pos;
+			pickup PenC;
+			# thdraw (-.4u,.2u){dir -70}..{dir 70}(.4u,.2u) withcolor (0.53, 0.26, 0.11);
+			thdraw (-.2u,.1u){dir -70}..{dir 70}(.2u,.1u) withcolor (0.53, 0.26, 0.11);
+		enddef;
+		
+		initsymbol ("p_u_nest");
+
 		########################################################
 		#<en> Plan view symbol point (by Juraj Halama, 2020)
 		#<fr> Point dessinant un symbole de "vue en plan" (D'après Juraj Halama, 2020)
-		########################################################
+		########################################################		
 		def p_u_symbol_plan (expr pos,theta,sc,al) =
 			U := (-3.25u, 3.25u);
 			T := identity aligned al rotated theta scaled sc shifted pos;
@@ -2360,10 +1296,13 @@ layout drawingconfig
 			thfill q withcolor .85;
 			thdraw q;
 			q := ((-.175u, .5u) -- (0u, 0u) -- (.175u, .5u) .. (0u, .45u) .. cycle);
-			thfill q withcolor .5green;
-			thdraw q withcolor .5green;
-			thdraw (0u, 0u) -- (0u, 2.31u) withcolor .5green;
+			thfill q withcolor .5 green;
+			thdraw q withcolor .5 green;
+			thdraw (0u, 0u) -- (0u, 2.31u) withcolor .5 green; 
 		enddef;
+
+		initsymbol("p_u_symbol_plan");
+		
 		
 		########################################################
 		#<en> Extended view symbol point (by Juraj Halama, 2020)
@@ -2383,79 +1322,13 @@ layout drawingconfig
 			thfill q withcolor .85;
 			thdraw (.446u, -1.461u) -- (.446u, 1.965u) dashed evenly;
 			q := ((-.175u, .5u) -- (0u, 0u) -- (.175u, .5u) .. (0u, .45u) .. cycle) rotated -90;
-			thfill q withcolor .5green;
-			thdraw q withcolor .5green;
-			thdraw (0u, 0u) -- (2.31u, 0u) withcolor .5green;
+			thfill q withcolor .5 green;
+			thdraw q withcolor .5 green;
+			thdraw (0u, 0u) -- (2.31u, 0u) withcolor .5 green;
 		enddef;
-	
-		########################################################
-		#<en> Change rope line color
-		#<fr> Changer la couleur de la ligne rope (corde)
-		########################################################		
-		#symbol-colour line rope [58 44 25]
 		
-		########################################################
-		#<en> Area for galerie initiation
-		#     You will probably need to adapt the color to match the color of your galeries
-		#<fr> Aire pour matérialiser le départ d'une galerie
-		#     A adapter en fonction de la couleur de vos galeries
-		########################################################		
-		def a_u_galerie(expr P) =
-			T:=identity;
-			## jaune chamois (208, 192, 122)
-			##thfill P withcolor (0.82,0.75,0.48) withtransparency 0.5;
-			thfill P withcolor (0.82,0.75,0.48) withalpha 0.5;
-			
-			## Grey
-			##thfill P withcolor (0.73,0.72,0.75) withtransparency 0.5;
-			#thfill P withcolor (0.73,0.72,0.75) withalpha 0.5;
-			
-			## Jaune queue de vache (168, 152, 116)
-			##thfill P withcolor (0.66,0.60,0.45) withtransparency 0.5;
-			#thfill P withcolor (0.66,0.60,0.45) withalpha 0.5;
-			
-			## gris argile (239, 239, 239)
-			##thfill P withcolor (0.937,0.937,0.937) withtransparency 0.5;
-			#thfill P withcolor (0.937,0;937,0.937) withalpha 0.5;
-		enddef;
-	
-		########################################################
-		#<en> Make unsurveyed wall lines more light-weight and dashed
-		#<fr> Rendre les parois non topographiées plus légères et en pointillés
-		#Bruce Mutton 2010.06.20 for Therion 5.3.9
-		########################################################
-		def l_wall_unsurveyed (expr P) =
-			T:=identity;
-			pickup PenA;
-			thdraw P dashed evenly scaled (0.35*optical_zoom);
-		enddef;
-	
-		########################################################
-		#<en> thin grey cave splays, yellow duplicates and dashed approximate legs
-		#<fr> Pour modifier la couleur du squelette en fonction du type de visées
-		#     (splays, normal, duplicates, approximate...)
-		########################################################
-		def l_survey_cave (expr P) =
-			% always draws full centreline, rather than short stubs like default cave centrelines
-			T:=identity;
-			pickup PenC;
-			if ATTR__shotflag_splay:
-				drawoptions(withcolor(0.5,0.5,0.5) withpen PenD);
-				thdraw P; %  grey & thin
-				drawoptions();
-			else: % not splay but may have either or both duplicate and approx flags set
-				if ATTR__shotflag_duplicate:
-					drawoptions(withcolor (1,1,0)); % differentiate duplicate with colour yellow
-				fi;
-				if ATTR__shotflag_approx:
-					thdraw P dashed evenly scaled optical_zoom;	% differentiate approx with dashed
-				else:
-					thdraw P;
-				fi;
-				thdrawoptions();
-			fi;
-		enddef;
-				
+		initsymbol ("p_u_symbol_extend");
+  	
 		########################################################
 		#<en> Trash bag
 		#<fr> Sac poubelle
@@ -2673,6 +1546,1123 @@ layout drawingconfig
 		initsymbol ("p_u_pollution");
 		
 		########################################################
+		#<en> spring point
+		#<fr> point source
+		########################################################
+		def p_spring (expr pos,theta,sc,al)=
+			 U := (.3u,.2u);
+			 T := identity aligned al rotated theta scaled sc shifted pos;
+			 pickup PenC;
+			 save arc;
+		    path arc;
+		    arc := (-.3u,.1u)..(0,-.1u)..(.3u,.1u);
+		    thdraw arc shifted (0,-.6u);
+			 p_waterflow_permanent(pos, theta, sc, al);
+		enddef;
+
+		initsymbol("p_spring");
+	
+		########################################################
+		#<en> sink point
+		#<fr> point perte
+		########################################################	
+  		def p_sink (expr pos,theta,sc,al)=
+		  U:=(.3u,.2u);
+		  T:=identity aligned al rotated theta scaled sc shifted pos;
+		  pickup PenC;
+		  save arc;
+		  path arc;
+		  arc := (-.3u,.1u)..(0,-.1u)..(.3u,.1u);
+		  thdraw arc rotated 180 shifted (0,.6u);
+		  p_waterflow_permanent(pos, theta, sc, al);
+		enddef;
+		
+		initsymbol("p_sink");
+  
+  endcode
+
+	##############################################################################################
+	################################# Metapost - lines changes ###################################
+	##############################################################################################
+	code metapost		
+		#<en> Modify length/depth statistics to print
+		#<fr> Modifier l'aspect et les données des statistiques de longueur affichées si besoin
+		#code tex-map
+		#	\cavelength{1330\thinspace{}m}
+		#	+ 150\thinspace{}m estimes}
+		#	\cavedepth{243\thinspace{}m}
+		#endcode
+
+		########################################################
+		#<en> Change the ligne pit_AUT with l_overhang_SKBB
+		#<fr> Changer la ligne pit_AUT avec l_overhang_SKBB
+		########################################################		
+		let l_pit_AUT = l_overhang_SKBB;
+		
+		########################################################
+		#<en> Change the ligne wall:blocks (from l_wall_flowstone_AUT)
+		#<fr> Changer le symbole ligne wall:blocks (d'après l_wall_flowstone_AUT)
+		########################################################
+		def l_wall_flowstone (expr P) =
+		  T:=identity;
+		  laenge:= arclength P;
+		  symsize:=adjust_step(laenge,0.8u);
+		  circle_width:=symsize/2;
+		  cur:=(symsize-circle_width)/2;
+		  pickup PenC;
+		  forever:
+			 t1 := arctime (cur) of P;
+			 t2 := arctime (cur + circle_width) of P;
+			 thdraw (point t1 of P){dir (angle(thdir(P,t1)) + 90)} ..
+					  {dir (angle(thdir(P,t2)) - 90)}(point t2 of P) withcolor (1, 0.60, 0.20) ;
+			 thfill (point t1 of P){dir (angle(thdir(P,t1)) + 90)} ..
+					  {dir (angle(thdir(P,t2)) - 90)}(point t2 of P) --
+					  (point t1 of P)--cycle  withcolor (1, 0.60, 0.20) ;
+			 cur := cur + symsize;
+			 exitif cur > laenge + (symsize / 3); % for rounding errors
+		  endfor;
+		  pickup PenA;
+		  thdraw P withcolor black;
+		enddef;
+		
+		initsymbol("l_wall_flowstone");
+
+		########################################################
+		#<en> Change the ligne wall:blocks (from l_wall_blocks_AUT)
+		#<fr> Changer le symbole ligne wall:blocks (d'après l_wall_debris_AUT)
+		########################################################
+		def l_wall_blocks (expr P) =
+
+		  T:=identity;
+		  pickup PenB;
+		  laenge := arclength P;
+
+		  path block;
+		  path old_block;
+
+		  cur := 0;
+		  t:= arctime cur of P;
+
+		  % ---------- premier bloc ----------
+		  %old_block := ( (.7u,-.35u)--(.85u,0.01u)--(.4u,.5u)--(.1u,.3u)--(-.0u,-.0u) );
+		  old_block :=( (.8u,-.35u)--(.85u,0.01u)--(.6u,.4u)--(.1u,.1u)--(-.0u,-.3u) );
+		  block_width := (xpart urcorner old_block - xpart ulcorner old_block);
+		  old_block := old_block rotated angle( thdir(P,0) ) shifted point t of P;
+
+		  % couleur + alpha
+		  AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+		  thclean (old_block--cycle);
+		  thfill (old_block--cycle)
+			 withcolor (0.341117, 0.219607, 0.031372)
+			 withalpha AlphaFactor1;
+		  thdraw old_block;
+
+		  cur := cur + block_width/2;
+		  t:= arctime cur of P;
+
+		  forever:
+			  % ---------- bloc intermédiaire ----------
+			  block := punked ( ( (.8u,-.35u)--(.85u,0.01u)--(.6u,.4u)--(.1u,.1u)--(-.0u,-.3u) )
+						  randomized (0.3u) )
+						  scaled (uniformdeviate(0.3)+.65)
+						  rotated (uniformdeviate(45)-15);
+
+			  % largeur du bloc
+			  block_width := (xpart urcorner block - xpart ulcorner block);
+
+			  exitif cur > (laenge- 3.5*block_width/2);
+
+			  % trouver une position sans intersection avec old_block
+			  forever:
+				  exitif xpart ( ((block--cycle)
+										rotated angle(direction t of P)
+										shifted point t of P)
+									  intersectiontimes old_block) < 0;
+				  cur := cur + 0.01u;
+				  t := arctime cur of P;
+				  exitif cur > (laenge- 3.5*block_width/2);
+			  endfor;
+			  exitif cur > (laenge- 3.5*block_width/2);
+
+			  old_block := block rotated angle(direction t of P) shifted point t of P;
+
+			  % couleur + alpha pour chaque bloc
+			  AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+			  thclean (old_block--cycle);
+			  thfill (old_block--cycle)
+				 withcolor (0.341117, 0.219607, 0.031372)
+				 withalpha AlphaFactor1;
+			  thdraw old_block;
+
+			  cur := cur + block_width/2;
+			  t := arctime cur of P;
+		  endfor;
+
+		  % ---------- dernier bloc ----------
+		  t := arctime laenge-eps of P;
+		  block := ( (-.15u,-.35u)--(.0u,.0u)--(-.45u,.5u)--(-.75u,.3u)--(-.85u,-.0u) );
+		  block_width := (xpart urcorner block - xpart ulcorner block);
+
+		  % mise à l'échelle pour remplir le trou restant
+		  scale_factor := (laenge-cur)/block_width;
+		  forever:
+			 exitif scale_factor < 0;
+			 exitif xpart ( (block rotated angle(direction t of P)
+								  scaled scale_factor
+								  shifted point t of P)
+								 intersectiontimes old_block) < 0;
+			 scale_factor := scale_factor - 0.001;
+		  endfor;
+
+		  if scale_factor > 0:
+			 AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+			 % on construit le chemin final une fois, pour thclean + thfill + thdraw
+			 path last_block;
+			 last_block := block rotated angle(direction t of P)
+										scaled scale_factor
+										shifted point t of P;
+
+			 thclean (last_block--cycle);
+			 thfill (last_block--cycle)
+				withcolor (0.341117, 0.219607, 0.031372)
+				withalpha AlphaFactor1;
+			 thdraw last_block;
+		  fi;
+
+		enddef;
+
+		initsymbol("l_wall_blocks");
+
+		########################################################
+		#<en> Change the ligne wall:debris (from l_wall_debris_AUT)
+		#<fr> Changer le symbole ligne wall:debris (d'après l_wall_debris_AUT)
+		########################################################
+		def l_wall_debris (expr P) =
+			T := identity;
+			pickup PenC;
+			laenge := arclength P;
+			path block;
+			path old_block;
+
+			cur := 0;
+			t := arctime cur of P;
+
+			% === Première brique fixe ===
+			old_block := ((-.0u,-.0u)--(.25u,-.15u)--(.45u,0.01u)--(.2u,.25u)--(.05u,.15u)--cycle);
+			block_width := (xpart urcorner old_block - xpart ulcorner old_block);
+			old_block := old_block rotated angle(thdir(P,0)) shifted point t of P;
+			thclean old_block;
+
+			% --- Couleur aléatoire ---
+			AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+
+			fill old_block withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor1;
+			draw old_block withpen PenC; % contour noir
+
+			cur := cur + 0.9 * block_width;
+			t := arctime cur of P;
+
+			% === Boucle de blocs aléatoires ===
+			forever:
+				block := punked (((-.25u,-.25u)--(0.25u,-.25u)--(0.50u,0.01u)--(0.25u,.25u)--(-.25u,.25u)--cycle)
+						randomized (u/4))
+						scaled (uniformdeviate(0.3)+.4)
+						rotated uniformdeviate(360);
+				block_width := (xpart urcorner block - xpart ulcorner block);
+				exitif cur > (laenge - 2.5*block_width/2);
+
+				forever:
+					exitif xpart ( (block rotated angle(-direction t of P) shifted point t of P) intersectiontimes old_block) < 0;
+					cur := cur + 0.01u;
+					t := arctime cur of P;
+					exitif cur > (laenge - 2.5*block_width/2);
+				endfor;
+
+				exitif cur > (laenge - 2.5*block_width/2);
+
+				old_block := block rotated angle(-direction t of P) shifted point t of P;
+				thclean old_block;
+
+				% --- Couleur aléatoire ---
+				AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+				fill old_block withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor1;
+				draw old_block withpen PenC;
+
+				cur := cur + block_width/2;
+				t := arctime cur of P;
+			endfor;
+
+			% === Dernier bloc ajusté ===
+			t := arctime laenge - eps of P;
+			block := ((-.0u,-.0u)--(.25u,-.15u)--(.45u,0.01u)--(.2u,.25u)--(.1u,.15u)--cycle);
+			block_width := (xpart urcorner block - xpart ulcorner block);
+			scale_factor := 1.5*(laenge - cur)/block_width;
+
+			forever:
+				exitif scale_factor < 0;
+				exitif xpart ((block rotated angle(-direction t of P) scaled scale_factor shifted point t of P) intersectiontimes old_block) < 0;
+				scale_factor := scale_factor - 0.01;
+			endfor;
+
+			if scale_factor > 0:
+				path last_block;
+				last_block := block rotated angle(-direction t of P) scaled scale_factor shifted point t of P;
+				thclean last_block;
+
+				% --- Couleur aléatoire ---
+				AlphaFactor1 := 0.5 + uniformdeviate 0.4;
+				fill last_block withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor1;
+				draw last_block withpen PenC;
+			fi;
+		enddef;
+
+		initsymbol("l_wall_debris");
+		
+		########################################################
+		#<en> the tree/trunk and bush symbole from Tarquin 2019 
+		#<fr> Symbole d'arbre d'arès Tarkin 2019
+		########################################################
+		def l_u_treetrunk(expr P)=
+			T:=identity;
+			pickup PenC;
+			draw P withcolor (0.31, 0.15, 0);
+		enddef;
+		
+		initsymbol("l_u_treetrunk");
+			
+		def l_u_treetrunk_legend =
+			l_u_treetrunk(((.4,.9) .. controls (.5,.8) and (.44,.2) .. (.3,0)) inscale);
+			l_u_treetrunk(((.6,0) .. controls (.55,.2) and (.5,.7) .. (.7,.9)) inscale);
+			l_u_treetrunk(((.65,.95) .. controls (.6,.8) and (.5,.7) .. (.45,.95)) inscale);
+		enddef;
+
+		def l_u_bush (expr P)=
+			begingroup;
+				save pathlength, bulges, bulgesper, bulgesize, newpoint, newdirection, bulgedpath, steps, pathfactor, slopefactor, extradirection, curincrement, samplepoint, sinefactor;
+				T:=identity;
+				pathlength:=arclength P;
+				if known ATTR_bulges:
+				bulges:=max(ceiling(scantokens(ATTR_bulges)),1);
+				else:
+				bulges:=10;
+				fi;
+				if known ATTR_bulgesper:
+				if ATTR_bulgesper = "tenu":
+					bulges:=ceiling(bulges*(pathlength/10u));
+				fi;
+				fi;
+				if known ATTR_bulgesize:
+				bulgesize:=scantokens(ATTR_bulgesize) * u;
+				else:
+				bulgesize:=u;
+				fi;
+				pair newpoint;
+				pair newdirection;
+				path bulgedpath;
+				steps:=3; % number of samples per bulge
+				% precompute various numbers to avoid arithmetic overflows with large numbers of bulges
+				pathfactor:=pathlength/(steps*bulges);
+				slopefactor:=pathlength/(bulges*3.14159);
+				extradirection:=angle(slopefactor,-bulgesize*cosd(180));
+				curincrement:=0;
+				forever:
+				samplepoint:=arctime (curincrement*pathfactor) of P;
+				sinefactor:=180 * (curincrement mod steps) / steps;
+				newpoint:=((point samplepoint of P) shifted (bulgesize * sind(sinefactor) * unitvector(thdir(P,samplepoint) rotated -90)));
+				newdirection:=thdir(P,samplepoint) rotated angle(slopefactor,-bulgesize*cosd(sinefactor));
+				% enable for debugging
+				%thdraw (point samplepoint of P) withcolor (100,0,0) withpen PenC;
+				%thdraw newpoint--(newpoint shifted (bulgesize*unitvector(newdirection))) withcolor (0,0,100) withpen PenC;
+				if known bulgedpath:
+					if ((curincrement mod steps) = 0):
+						% this is a corner where one bulge ends and another starts, two points are needed so that the direction vectors can control curves 
+						%thdraw newpoint--(newpoint shifted (bulgesize*unitvector(thdir(P,samplepoint) rotated extradirection))) withcolor (0,0,100) withpen PenC;
+						bulgedpath:=bulgedpath .. newpoint{thdir(P,samplepoint) rotated extradirection};
+						if curincrement <> steps * bulges:
+						% don't add one in the final increment, since --cycle then has two identical point vectors
+						bulgedpath:=bulgedpath -- newpoint{newdirection};
+						fi;
+					else:
+						bulgedpath:=bulgedpath .. newpoint{newdirection};
+					fi;
+				else:
+					% first point in the path
+					bulgedpath:=newpoint{newdirection};
+				fi;
+				exitif curincrement = steps * bulges;
+				curincrement:=curincrement + 1;
+				endfor;
+				if cycle P:
+				bulgedpath:=bulgedpath -- cycle;
+				fi;
+				thdraw bulgedpath withcolor green withpen PenC;
+			endgroup;
+		enddef;
+	
+		initsymbol("l_u_bush");
+	
+		def l_u_bush_legend =
+			begingroup;
+				save ATTR_bulgesize;
+				string ATTR_bulgesize;
+				ATTR_bulgesize:=".2";
+				l_u_bush(((.6,.1)..controls (.8,.3) and (.9,.7)..(.5,.9)..controls (.1,.7) and (.2,.3)..(.4,.1)) inscale);
+			endgroup;
+		enddef;
+
+		########################################################
+		#<en> Define Shot_Survey (u:Shot_Survey) in thin red
+		#<fr> Définition de la ligne file d'Shot_Survey en rouge fin
+		########################################################
+		def l_u_Shot_Survey (expr Path) =
+			T:=identity;
+			pickup PenA;
+			draw Path withcolor black; 
+		enddef;
+		
+		initsymbol("l_u_Shot_Survey");
+		
+		########################################################
+		#<en> Change the rock bordersymbole 
+		#<fr> Changer le symbole des ligne rock border
+		########################################################
+		def l_rockborder (expr p) =
+			pickup PenC;
+			AlphaFactor := 0.3 + uniformdeviate 0.4;
+			fill p --cycle withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor;
+			draw p --cycle withcolor (0.341117, 0.219607, 0.031372);
+		enddef;
+		
+		initsymbol("l_rockborder");
+		
+		########################################################
+		#<en> Change the wall pebbles symbole 
+		#<fr> Changer le symbole des ligne wall pebbles 
+		########################################################
+		def l_wall_pebbles (expr P) =
+			 T:=identity;
+			 cas := 0;
+			 dlzka := arclength P;
+			 mojkrok:=adjust_step(dlzka, .09u);
+			 pickup PenC;
+			 q:=superellipse((.1u,0),(0,.05u),(-.1u,0),(0,-.05u),.75);
+			 forever:
+				  t := arctime (cas + mojkrok/2) of P;
+				  AlphaFactor := 0.5 + uniformdeviate 0.4;
+				  thfill q randomized (u/45)
+						rotated (angle(thdir(P,t)) + (normaldeviate*40))
+						shifted point t of P
+						withcolor (0.341117, 0.219607, 0.031372)
+						withalpha AlphaFactor;
+				  cas := cas + mojkrok;
+				  exitif cas > dlzka - (2*mojkrok/3);
+			 endfor;
+		enddef;
+
+		initsymbol("l_wall_pebbles");
+					
+		########################################################
+		#<en> Change the wall clay symbole 
+		#<fr> Changer le symbole des ligne wall pebbles 
+		########################################################
+		def l_wall_clay (expr P) =
+			 T:=identity;
+			 cas := 0;
+			 dlzka := arclength P;
+			 mojkrok:=adjust_step(dlzka, .5u);
+			 pickup PenC;
+			 q := (-0.15u,0){up}..{down}origin..{up}(0.15u,0);
+			 forever:
+				  t := arctime (cas + mojkrok/2) of P;
+				  thdraw q shifted (point t of P + .25u * unitvector(thdir(P,t) rotated 90));
+				  cas := cas + mojkrok;
+				  exitif cas > dlzka - (2*mojkrok/3);
+			 endfor;
+			 pickup PenA;
+			 thdraw P withcolor (0,0,0);
+		enddef;
+
+		initsymbol("l_wall_clay");
+		
+		########################################################
+		#<en> Change the wall ice symbole 
+		#<fr> Changer le symbole des ligne wall ice 
+		########################################################
+		def l_wall_ice (expr P) =
+			 T:=identity;
+			 cas := 0;
+			 dlzka := arclength P;
+			 mojkrok:=adjust_step(dlzka, .5u);
+			 pickup PenC;
+			 p := (-.1u,0)--(.1u,0);
+			 q := (0,-.1u)--(0,.1u);
+			 forever:
+				  t := arctime (cas + mojkrok/2) of P;
+				  thdraw p shifted (point t of P + .25u * unitvector(thdir(P,t) rotated 90));
+				  thdraw q shifted (point t of P + .25u * unitvector(thdir(P,t) rotated 90));
+				  cas := cas + mojkrok;
+				  exitif cas > dlzka - (2*mojkrok/3);
+			 endfor;
+			 pickup PenA;
+			 thdraw P withcolor (0,0,0);
+		enddef;
+
+		initsymbol("l_wall_ice");
+		
+		########################################################
+		#<en> Change the dashed line for the line map_connection
+		#<fr> Changer la ligne pointillée du symbole map_connection
+		########################################################
+		#def l_mapconnection (expr P) =
+			#T:=identity;
+			#pickup PenB;
+			# Old definition
+			#thdraw P dashed evenly scaled (2*optical_zoom);
+			# New definition
+			#thdraw P dashed evenly scaled (.1u);
+		#enddef;
+		
+		# initsymbol("l_mapconnection");
+
+		########################################################
+		#<en> Change the dashed line for the line wall:presumed
+		#<fr> Changer la ligne pointillée du symbole line wall:presumed
+		########################################################
+		def l_wall_presumed (expr P) =
+			T:=identity;
+			pickup PenA;
+			# Old definition
+			#thdraw P dashed evenly scaled (2*optical_zoom);
+			# New definition
+			thdraw P dashed evenly scaled (.1u);
+		enddef;
+		
+		initsymbol("l_wall_presumed");
+		
+		########################################################
+		#<en> Change the dashed line for the line chimney
+		#<fr> Changer la ligne pointillée du symbole line chemney (cheminée)
+		########################################################
+		def l_chimney (expr P) =
+			T:=identity;
+			pickup PenC;
+			%thdraw P dashed evenly scaled optical_zoom;
+			thdraw P dashed evenly scaled (.05u);
+		enddef;
+		
+		initsymbol("l_chimney");
+		
+		########################################################
+		#<en> To change slopes aspects
+		#<fr> Pour modifier la ligne aspects
+		########################################################
+		def l_slope (expr P,S)(text Q) =
+			%show Q;
+			T:=identity;
+			numeric dirs[];
+			numeric lengths[];
+			for i=Q:
+				dirs[redpart i]:=greenpart i;
+				lengths[redpart i]:=bluepart i;
+			endfor;
+			li:=length(P); % last
+			alw_perpendicular:=true;
+			for i=0 upto li:
+				if unknown dirs[i]: dirs[i]:=-1;
+				else:
+					if dirs[i]>-1:
+						dirs[i]:=((90-dirs[i]) - angle(thdir(P,i))) mod 360;
+						alw_perpendicular:=false;
+					fi;
+				fi;
+				if unknown lengths[i]: lengths[i]:=-1; fi;
+			endfor;
+			%for i=0 upto li: show dirs[i]; endfor;
+			ni:=0; % next
+			pi:=0; % previous
+			for i=0 upto li:
+				d:=dirs[i];
+				if d=-1:
+					if (i=0) or (i=li):
+						dirs[i] := angle(thdir(P,i) rotated 90) mod 360;
+						pi:=i;
+					else:
+						if ni<=i:
+							for j=i upto li:
+							ni:=j;
+							exitif dirs[j]>-1;
+							endfor;
+						fi;
+						w:=arclength(subpath(pi,i) of P) /
+						arclength(subpath(pi,ni) of P);
+						dirs[i]:=w[dirs[pi],dirs[ni]];
+						%if (dirs[i]-angle(thdir(P,i))) mod 360>180:
+						%dirs[i]:=w[dirs[ni],dirs[pi]];
+						%message("*******");
+						%fi;
+					fi;
+				else:
+					pi:=i;
+				fi;
+			endfor;
+			%for i=0 upto li: show dirs[i]; endfor;
+			ni:=0; % next
+			pi:=0; % previous
+			for i=0 upto li:
+				l:=lengths[i];
+				if l=-1:
+					if (i=0) or (i=li):
+						lengths[i] := 1cm; % should never happen!
+						thwarning("slope width at the end point not specified");
+						pi:=i;
+					else:
+						if ni<=i:
+							for j=i+1 upto li:
+								ni:=j;
+								exitif lengths[j]>-1;
+							endfor;
+						fi;
+						w:=arclength(subpath(pi,i) of P) /
+						arclength(subpath(pi,ni) of P);
+						lengths[i]:=w[lengths[pi],lengths[ni]];
+						pi:=i;
+					fi;
+				else:
+					pi:=i;
+				fi;
+			endfor;
+			%for i=0 upto li: show lengths[i]; endfor;
+			T:=identity;
+			boolean par;
+			cas := 0.3u;
+			krok := 0.7u;
+			dlzka := (arclength P);
+			if dlzka>3u: dlzka:=dlzka-0.6u fi;
+			mojkrok:=adjust_step(dlzka,1.4u) / 5;
+			pickup PenD;
+			par := false;
+			forever:
+				t := arctime cas of P;
+				if t mod 1>0:  % not a key point
+					w := (arclength(subpath(floor t,t) of P) /
+					arclength(subpath(floor t,ceiling t) of P));
+					if alw_perpendicular:
+						a := 90;
+					else:
+						a := w[dirs[floor t],dirs[ceiling t]];
+					fi;
+					l := w[lengths[floor t],lengths[ceiling t]];
+				else:
+					if alw_perpendicular:
+						a := 90;
+					else:
+						a:= dirs[t];
+					fi;
+					l:=lengths[t];
+				fi;
+				a := a + angle(thdir(P,t));
+				thdraw (point t of P) -- ((point t of P) + if par: 0.333 * fi l * unitvector(dir(a)));
+				cas := cas + mojkrok;
+				par := not par;
+				exitif cas > dlzka + .3u + (krok / 3);  % for rounding errors
+			endfor;
+			if S = 1: pickup PenC; draw P fi;
+			%pickup pencircle scaled 3pt;
+			%for i=0 upto li: draw point i of P; endfor;
+		enddef;
+			
+		initsymbol("l_slope");
+
+		########################################################
+		#<en> Northarrow more funnier !
+		#<fr> Pour définir une nouvelle flèche du nord
+		########################################################
+		# def s_northarrow (expr rot) =
+		# 	begingroup
+		# 		interim defaultscale:=0.7; % scale your north arrow here
+		# 		#interim defaultscale:=0.5; % scale your north arrow here; 0.5 is the best value for atlas
+		# 		T:=identity scaled defaultscale rotated -rot;
+		# 		interim linecap:=squared;
+		# 		interim linejoin:=rounded;
+		# 		thfill (-.5cm,-.1cm)--(0,2.5cm)--(.5cm,-.1cm)--cycle;
+		# 		pickup pencircle scaled (0.08cm * defaultscale);
+		# 		thdraw (0,0)--(0,-2.5cm);
+		# 		pickup pencircle scaled (0.16cm * defaultscale);
+		# 		p:=(0.4cm,0.6cm);
+		# 		thdraw ((p--(p yscaled -1)--(p xscaled -1)--(p scaled -1)) shifted (0,-1.0cm));
+		# 		label.rt(thTEX("mg") scaled 1.6, (.6cm,-1.6cm)) transformed T;
+		# 	endgroup;
+		# enddef;
+
+		def s_northarrow (expr rot) =
+			begingroup
+				interim defaultscale:=0.8; % scale your north arrow here
+				T:=identity scaled defaultscale rotated -rot;
+				%noRotT:=identity scaled defaultscale 0;
+				pickup pencircle scaled (0.08cm * defaultscale);
+				
+				% Cercle du nord
+				p:=fullcircle scaled 1.6cm;
+				thclean p; 
+				thdraw p withcolor black;
+				p:=(0.95cm,0)--(0.65cm,0);
+				thdraw p  withcolor black; thdraw p xscaled -1 withcolor black;
+				
+				% Flèche
+				thdraw (-.6cm,-1.4cm)--(0,2.8cm)--(0cm, -1cm)--cycle withcolor black;
+				thfill (-.6cm,-1.4cm)--(0,2.8cm)--(0cm, -1cm)--cycle withcolor black withalpha 0.8;
+				thdraw (.6cm,-1.4cm)--(0,2.8cm)--(0cm, -1cm)--cycle withcolor black;
+				
+				% N du Nord
+				%pickup pencircle scaled (0.12cm * defaultscale);
+				%p:=(0.28cm,0.42cm);
+				%thdraw p--(p yscaled -1)--(p xscaled -1)--(p scaled -1)  transformed T withcolor red;
+				label.rt(thTEX("N") scaled 1.6, (-0.2cm,0cm)) withcolor red; % transformed T;
+			endgroup;
+		enddef;
+
+		########################################################
+		#		#<en> Change Scale bar type
+		#	 	#<fr> Pour modifier la barre d'échelle
+		########################################################
+		#		def s_scalebar (expr l, units, txt) =
+		#			begingroup
+		#				interim warningcheck:=0;
+		#				tmpl:=l / Scale * cm * units / 2;
+		#				tmpx:=l / Scale * cm * units / 5;
+		#				tmph:=5bp; % bar height
+		#			endgroup;
+		#			pickup PenC;
+		#			draw (-tmpl,0)--(tmpl,0)--(tmpl,-tmph)--(-tmpl,-tmph)--cycle;
+		#			p:=(0,0)--(tmpx,0)--(tmpx,-tmph)--(0,-tmph)--cycle;
+		#			for i:=-2.5 step 2 until 2:
+		#				fill p shifted (i * tmpx,0);
+		#			endfor;
+		#			begingroup
+		#				interim labeloffset:=3.5bp;
+		#				for i:=0 step (l/5) until (l-1):
+		#					tmpx:=tmpl * (i * 2 / l - 1);
+		#					label.bot(thTEX(decimal (i)),(tmpx,-tmph));
+		#				endfor;
+		#				label.bot(thTEX(decimal (l) & "\thinspace" & txt),(tmpl,-tmph));
+		#				%<en> To write the scale "1:scale" uncomment it the next line:
+		#				%<fr> Pour écrire l'échelle "1:scale" au dessus de la barre décommenter la ligne suivante :
+		#				%label.top(thTEX("Echelle 1 : " & decimal (Scale*100)),(0,0));
+		#			endgroup;
+		#		enddef;
+		
+
+		
+		########################################################
+		#<en> Definition of new lines symbols
+		#<fr> Définition de nouveau symboles de lignes
+		#<en> Line symbol for strata for cross sections (u:strata). It works exactly as line section
+		#     symbol but you should use -clip off option:
+		#<fr> Symbole de ligne pour dessiner des strates (u:strata).
+		#     Cela fonctionne exactement comme les autres sections de ligne
+		#     mais vous devrez rajouter l'option -clip off:
+		########################################################
+		def l_u_strata (expr P) =
+			T:=identity;
+			path Q; Q = punked P;
+			for t = 0 upto length P - 1:
+			pair zz[];
+			zz1 := point t of P;
+			zz2 := point t+1 of P;
+			zz3 := postcontrol t of P;
+			zz4 := precontrol t+1 of P;
+			linecap:=0;
+			if (length(zz3-1/3[zz1,zz2]) > 0.1pt) or (length(zz4-2/3[zz1,zz2]) > 0.1pt):
+				zz5 = whatever[zz1,zz2];
+				(zz3-zz5) = whatever * (zz1-zz2) rotated 90;
+				pickup pencircle scaled 1 mm;
+				draw zz1--zz5 dashed evenly;
+				pickup PenA;
+				draw zz1--zz5 withcolor background;
+				zz6 = whatever[zz1,zz2];
+				(zz4-zz6) = whatever * (zz1-zz2) rotated 90;
+				pickup pencircle scaled 1 mm;
+				draw zz2--zz6 dashed evenly;
+				pickup PenA;
+				draw zz2--zz6 withcolor background;
+			else:
+				pickup pencircle scaled 1 mm;
+				draw zz1--zz2 dashed evenly;
+				pickup PenA;
+				draw zz1--zz2 withcolor background;
+			fi;
+			endfor;
+		enddef;
+		
+		initsymbol("l_u_strata");
+		
+		########################################################
+		#<en> Line symbol for Coupoles (u:coupole). It works exactly as line section
+		#<fr> Symbole de ligne pour dessiner des coupoles de plafond.
+		#     Fonctionne comme les autres lignes
+		########################################################
+		def l_u_coupole (expr P) =
+			T:=identity;
+			cas := 0;                            % cursor to step along path
+			dlzka := arclength P;
+			mojkrok:=adjust_step(dlzka, 0.25u);  % symbol length nudged to be multiple of path length
+			q:= (0.10u,0.16u) -- (0.13u,0.17u);         % dot
+			
+			pickup PenC;  %2nd thinnest pen
+			forever:
+			t := arctime cas of P;
+			thdraw q rotated angle(thdir(P,t)) shifted (point t of P ); % draw dots
+			cas := cas + mojkrok;
+			exitif cas > dlzka + (mojkrok / 3); % for rounding errors
+			endfor;
+			pickup PenC;   %2nd thickest pen
+			thdraw P;      %continuous line
+		enddef;
+		
+		initsymbol("l_u_coupole");
+		
+		########################################################
+		#<en> Line symbol for fault.
+		#     It works exactly as line section symbol but you should use -clip off option:
+		#<fr> Symbole de ligne pour dessiner des failles (u:fault).
+		#     Cela fonctionne exactement comme les autres sections de ligne
+		#     mais vous devrez rajouter l'option -clip off:
+		########################################################
+		def l_u_fault (expr P) =
+			T:=identity;
+			path Q; Q = punked P;
+			pickup PenA;
+			for t = 0 upto length P - 1:
+			pair zz[];
+			zz1 := point t of P;
+			zz2 := point t+1 of P;
+			zz3 := postcontrol t of P;
+			zz4 := precontrol t+1 of P;
+			if (length(zz3-1/3[zz1,zz2]) > 0.1pt) or (length(zz4-2/3[zz1,zz2]) > 0.1pt):
+				zz5 = whatever[zz1,zz2];
+				(zz3-zz5) = whatever * (zz1-zz2) rotated 90;
+				draw zz1--zz5 dashed evenly;
+				zz6 = whatever[zz1,zz2];
+				(zz4-zz6) = whatever * (zz1-zz2) rotated 90;
+				draw zz2--zz6 dashed evenly;
+			else:
+				draw zz1--zz2 dashed evenly;
+			fi;
+			endfor;
+		enddef;
+		
+		initsymbol("l_u_fault");
+		
+		########################################################
+		#<en> Line symbol for the surface.
+		#     It works exactly as line section symbol but you should use -clip off option:
+		#<fr> Symbole de ligne pour dessiner la surface (u:surf).
+		#     Cela fonctionne exactement comme les autres sections de ligne
+		#     mais vous devrez rajouter l'option -clip off:
+		########################################################
+		def l_u_surf (expr P) =
+			T:=identity;
+			path Q; Q = punked P;
+			pickup PenC;
+			draw Q dashed evenly withcolor (0.5, 0, 0);
+		enddef;
+		
+		initsymbol("l_u_surf");
+		
+		########################################################
+		#<en> To add a doline line (u:doline); Do not forget the option -clip off !
+		#<fr> Symbole de ligne pour dessiner une ligne doline (u:doline).
+		#     Cela fonctionne exactement comme les autres sections de ligne
+		#     mais vous devrez rajouter l'option -clip off:
+		########################################################
+		def l_u_doline (expr P) =
+			T:=identity;
+			laenge:= arclength P;
+			symsize:=adjust_step(laenge,2u);
+			triangle_width:=symsize/10;
+			cur:=(symsize-triangle_width)/2;
+			pickup PenC;
+			forever:
+			t1 := arctime (cur) of P;
+			t  := arctime (cur + triangle_width/2) of P;
+			t2 := arctime (cur + triangle_width) of P;
+			thfill (subpath (t1,t2) of P) --
+			((point t of P) + symsize/2 * unitvector(thdir(P,t) rotated 90)) --
+			cycle;
+			thdraw (point t2 of P) --((point t of P) + symsize/2 * unitvector(thdir(P,t) rotated 90)) --
+			(point t1 of P) withcolor (0.5, 0, 0);
+			cur := cur + symsize;
+			exitif cur > laenge - (1*symsize/3); % for rounding errors
+			t1:=arctime (cur) of P;
+			endfor;
+		enddef;
+		
+		initsymbol("l_u_doline");
+		
+		########################################################
+		#<en> Section to define the bat symbol (point, line, area)
+		#<fr> Section pour définir le symbole Chauve souris utilisé en point, ligne ou aire
+		########################################################
+		path bat_path_x;
+		bat_path_x := (160.43589,619.76148)
+			.. controls (200.83034,598.56215) and (225.01974,599.82632) .. (242.33709,601.15842)
+			.. controls (250.91988,585.02142) and (280.12279,545.7622) .. (328.92385,566.52372)
+			.. controls (343.18917,529.89929) and (387.77695,513.04018) .. (453.54702,518.36185)
+			.. controls (456.6654,525.97557) and (466.09064,533.43257) .. (471.27843,523.05007)
+			.. controls (463.85291,520.67657) and (466.71891,517.42483) .. (471.63814,522.23522)
+			.. controls (472.87859,519.83044) and (472.11254,517.25674) .. (467.00984,516.24193)
+			.. controls (498.08181,494.38071) and (518.37927,488.7935) .. (554.08261,484.34703)
+			.. controls (536.23968,468.87122) and (526.7451,451.32142) .. (536.0878,433.78585)
+			.. controls (539.04313,428.23891) and (549.65293,437.81051) .. (550.08905,431.99134)
+			.. controls (543.35122,428.68782) and (547.16851,429.31755) .. (550.93619,430.90592)
+			.. controls (555.01514,419.20795) and (542.29889,420.82043) .. (539.21019,422.32967)
+			.. controls (526.80565,412.03922) and (538.14174,362.22955) .. (562.04206,325.41289)
+			.. controls (560.70416,305.4475) and (552.94665,275.48765) .. (596.42383,240.15823)
+			.. controls (586.13796,214.86512) and (584.21841,176.344) .. (618.88684,158.99293)
+			.. controls (600.38363,161.42082) and (571.90452,163.00167) .. (555.87287,173.29962)
+			.. controls (533.80922,180.31406) and (511.7587,189.77279) .. (494.76462,217.75852)
+			.. controls (469.02274,260.15007) and (465.60841,280.08537) .. (466.27659,287.73284)
+			.. controls (467.27295,299.13663) and (456.20597,295.4343) .. (455.42733,284.84646)
+			.. controls (447.034,297.47822) and (465.71846,292.96944) .. (457.40227,311.17742)
+			.. controls (451.51715,333.88534) and (454.55183,344.68208) .. (455.22274,365.27634)
+			.. controls (445.59186,380.66207) and (438.52169,394.98144) .. (432.56329,406.97544)
+			.. controls (421.27321,411.75599) and (411.86904,413.85884) .. (403.92838,423.33244)
+			.. controls (391.19793,418.79449) and (380.875,414.46152) .. (373.6673,409.41976)
+			.. controls (365.11095,413.84661) and (372.76761,437.1554) .. (372.88328,437.30963)
+			-- (360.72573,447.88215)
+			.. controls (360.72573,447.88215) and (348.36583,439.38367) .. (342.32921,440.26049)
+			.. controls (340.52016,451.25937) and (343.58923,463.9528) .. (354.67087,475.2679)
+			.. controls (341.63825,482.57642) and (339.10347,494.24676) .. (313.80723,490.57484)
+			.. controls (304.61922,489.24114) and (282.31298,490.61764) .. (258.32359,496.84657)
+			.. controls (246.18809,499.99759) and (248.48311,482.8706) .. (236.36849,493.22467)
+			.. controls (239.32461,491.85429) and (242.55704,492.01948) .. (245.59044,495.64662)
+			.. controls (248.83726,499.52895) and (249.4495,502.08244) .. (244.59097,503.87878)
+			.. controls (221.93401,514.80409) and (190.83965,541.85436) .. (178.69512,574.11392)
+			.. controls (176.80431,577.00681) and (162.4873,600.33708) .. cycle;
+		path bat_path_bb;
+		bat_path_bb = bbox bat_path_x;
+		path bat_path;
+		bat_path = bat_path_x shifted (-(llcorner bat_path_bb) - (urcorner bat_path_bb - llcorner bat_path_bb) / 2.0) scaled (1u / ((xpart urcorner bat_path_bb) - (xpart llcorner bat_path_bb))) rotated 210;
+		
+		########################################################
+		#<en> Section of your layout define point u:bats symbol like this
+		#<fr> Pour définir le point chauve souris : u:bats
+		########################################################
+		def p_u_bats(expr pos, theta, sc, al) =
+			T := identity shifted pos;
+			thfill (bat_path scaled 1.5) withcolor black;
+		enddef;
+		
+		initsymbol("p_u_bats");
+		
+		########################################################
+		#<en> similarly the line u:bat symbol
+		#<fr> Idem pour la ligne
+		########################################################
+		def l_u_bats(expr P) =
+			T:=identity;
+			cas := 0;
+			dlzka := arclength P;
+			mojkrok:=adjust_step(dlzka, 1.0u);
+			pickup PenD;
+			forever:
+			t := arctime cas of P;
+			thfill bat_path scaled 0.5 shifted (point t of P) withcolor black;
+			cas := cas + mojkrok;
+			exitif cas > dlzka + (mojkrok / 3); % for rounding errors
+			endfor;
+		enddef;
+		
+		initsymbol("l_u_bats");
+		
+		########################################################
+		#<en> and finally the area u:bat symbol (pattern in this case)
+		#<fr> Et pour l'aire
+		########################################################
+		% bat pattern
+		beginpattern(pattern_bat);
+			fill bat_path withcolor black;
+		endpattern;
+		
+		########################################################
+		def a_u_bats (expr Path) =
+			T:=identity;
+			thclean Path;
+			thfill Path withpattern pattern_bat;
+		enddef;
+		
+		initsymbol("a_u_bats");
+		
+		########################################################
+		#<en> These symbols will be included also in the legend. To
+		#     change the way how they are drawn there just define appropriate
+		#     macro. Its name should be symbol macro name with <code>_legend</code>
+		#     suffix.
+		#<fr> Ces symbols seront inclus dans la légende. Pour modifier la façon dont ils
+		#     sont dessinés, juste, définissez la macro appropriée.
+		#     Son nom doit être le nom de la macro symbol approprié avec le suffixe
+		#     <code>_legend</code>.
+		########################################################
+		def l_u_bats_legend =
+			l_u_bats(((.2,.2) -- (.8,.8)) inscale)
+		enddef;
+		
+		########################################################
+		#<en> Define dive line (u:ariane) in thin red
+		#<fr> Définition de la ligne file d'Ariane en rouge fin
+		########################################################
+		def l_u_ariane (expr Path) =
+			T:=identity;
+			pickup PenD;
+			draw Path withcolor (100, 0, 0);
+		enddef;
+		
+		initsymbol("l_u_ariane");
+		
+		########################################################
+		#<en> Definition of plan_walk
+		#<fr> Définition d'une ligne de main courante
+		########################################################
+		def l_u_plan_walk  (expr P) = T:=identity;
+			# by Dave Clucas
+			cas := 0;
+			dlzka := arclength P;
+			mojrok := adjust_step(dlzka, 0.5u);
+			pickup PenD;
+			forever:
+				t := arctime cas of P;
+				thdraw ((point t of P) + 0.5 * u * unitvector(thdir(P,t) rotated 90)) --
+				((point t of P) - 0.5 * u * unitvector(thdir(P,t) rotated 90) );
+				cas := cas + mojrok;
+				exitif cas > dlzka + (mojrok/3);  % for rounding errors
+			endfor;
+			pickup PenC;
+			%thdraw P;
+			%draw path withcolor (0.5, 0 ,0)
+		enddef;
+		
+		initsymbol("l_u_plan_walk");
+		
+		########################################################
+		#<en> Definition of a line rail
+		#<fr> Définition d'une ligne rail
+		########################################################
+		def l_u_rail (expr P) =
+			# by Andrew Aktinson
+			T:=identity;
+			cas := 0;
+			dlzka := arclength P;
+			mojkrok:=adjust_step(dlzka, 0.8u);
+			pickup PenC;
+			forever:
+				t0 := arctime (cas) of P;
+				t1 := arctime (cas + mojkrok*2/5) of P;
+				t  := arctime (cas + mojkrok/2) of P;
+				t4 := arctime (cas + mojkrok*3/5) of P;
+				t5 := arctime (cas + mojkrok) of P;
+				thdraw (subpath (t0,t1) of P);
+				thdraw (subpath (t4,t5) of P);
+				drawdot (point t of P);
+				#mark_ (P,t,0.02u);
+				#mark_ (P,t,-0.02u);
+				#f := (P,t,0.2u);
+				#draw f;
+				cas := cas + mojkrok;
+				exitif cas > dlzka - (2*mojkrok/3); % for rounding errors
+			endfor;
+		enddef;
+		
+		initsymbol("l_u_rail");
+		
+		########################################################
+		#<en> Change fig Flowstone, increase the number of arcs
+		#<fr> Modifier le symbole flowstone en augmentant le nombre d'arc
+		########################################################
+		def l_flowstone (expr p) =
+			# draw p withpen PenC withcolor (0.0, 0.5, 1.0);
+			T:=identity;
+			cas := 0;
+			dlzka := arclength p;
+			mojkrok:=adjust_step(dlzka, .3u);
+			# povodne .7u
+			pickup PenC;
+			t1:=0;
+			forever:
+				t2 := arctime (cas + mojkrok) of p;
+				thdraw (point t1 of p){dir (angle(thdir(p,t1)) + 60)} ..
+				{dir (angle(thdir(p,t2)) - 60)}(point t2 of p);
+				cas := cas + mojkrok;
+				exitif cas > dlzka + (mojkrok / 3); % for rounding errors
+				t1:=t2;
+			endfor;
+		enddef;
+		
+		initsymbol("l_flowstone");
+		
+		########################################################
+		#<en> Deviation line (by Tarquin 2019)
+		#<fr> Ligne pour dessiner une déviation (D'après Tarquin 2019)
+		########################################################
+		def l_u_deviation (expr P) =
+			begingroup;
+				save ellipse;
+				T:=identity;
+				pickup PenC;
+				path ellipse;
+				ellipse:=fullcircle xscaled (.5u) yscaled (.25u) shifted (point (length P) of P);
+				thdraw P cutafter ellipse;
+				draw ellipse;
+			endgroup;
+		enddef;
+		
+		initsymbol("l_u_deviation");
+	
+		def l_u_deviation_legend =
+			l_u_deviation(((.1,.5)--(.8,.5)) inscale);
+		enddef;
+				
+		########################################################
+		#<en> Make unsurveyed wall lines more light-weight and dashed
+		#<fr> Rendre les parois non topographiées plus légères et en pointillés
+		#Bruce Mutton 2010.06.20 for Therion 5.3.9
+		########################################################
+		def l_wall_unsurveyed (expr P) =
+			T:=identity;
+			pickup PenA;
+			thdraw P dashed evenly scaled (0.35*optical_zoom);
+		enddef;
+	
+		initsymbol("l_wall_unsurveyed");
+		
+		########################################################
+		#<en> thin grey cave splays, yellow duplicates and dashed approximate legs
+		#<fr> Pour modifier la couleur du squelette en fonction du type de visées
+		#     (splays, normal, duplicates, approximate...)
+		########################################################
+		def l_survey_cave (expr P) =
+			% always draws full centreline, rather than short stubs like default cave centrelines
+			T:=identity;
+			pickup PenC;
+			if ATTR__shotflag_splay:
+				drawoptions(withcolor(0.5,0.5,0.5) withpen PenD);
+				thdraw P; %  grey & thin
+				drawoptions();
+			else: % not splay but may have either or both duplicate and approx flags set
+				if ATTR__shotflag_duplicate:
+					drawoptions(withcolor (1,1,0)); % differentiate duplicate with colour yellow
+				fi;
+				if ATTR__shotflag_approx:
+					thdraw P dashed evenly scaled optical_zoom;	% differentiate approx with dashed
+				else:
+					thdraw P;
+				fi;
+				thdrawoptions();
+			fi;
+		enddef;
+		
+		initsymbol("l_survey_cave");
+
+		########################################################
 		#<en> Line symbol for the u:frame.
 		#     It works exactly as line section symbol but you should use -clip off option:
 		#<fr> Symbole de ligne pour les cadres (u:frame).
@@ -2687,8 +2677,361 @@ layout drawingconfig
 			 draw Q withcolor (0, 0, 0);
 		enddef;
 		
+		initsymbol("l_u_frame");
+		
 	endcode
+	
+	
+	##############################################################################################
+	################################# Metapost - area changes ####################################
+	##############################################################################################
+	code metapost		
+	
+		########################################################
+		#<en> To change pebbles AUT aspects
+		#<fr> Pour modifier l'aspects de l'aire pebbles (galets)
+		########################################################
+		beginpattern(pattern_pebbles_PERSO);
+			 pickup PenC;
+			 path qq;
+			 for i=0.0u step 0.3u until 5.1u:
+				  for j=0.0u step 0.3u until 5.1u:
+					 qq := (superellipse((.1u,0),(0,.05u),(-.1u,0),(0,.-.05u),.75))
+						 randomized (u/45)
+						 scaled (uniformdeviate(0.4)+.55)
+						 rotated uniformdeviate(360)
+						 shifted ((i,j) randomized 0.15u);
+					  fill qq;
+				  endfor;
+			 endfor;
+			 patternstep(5.1u,5.1u);
+		endpattern;
+		
+		########################################################
+		def a_pebbles_AUT (expr Path) =
+			 T:=identity;
+			 thfill Path withcolor (0.49, 0.20, 0.00) withalpha 0.2;
+			 thfill Path withpattern pattern_pebbles_PERSO;
+		enddef;
+		
+	
+		########################################################
+		#<en> To change blocs size in the area blocks
+		#<fr> Pour modifier la taille des blocs dans l'aire blocks
+		########################################################
+		def a_blocks (expr p) =
+			T:=identity;
+			pickup PenC;
+			path q, qq; q = bbox p;
+			picture tmp_pic;
+			uu := max(u, (xpart urcorner q - xpart llcorner q)/100, (ypart urcorner q - ypart     llcorner q)/100);
+			tmp_pic := image(
+				for i = xpart llcorner q step 1.0uu until xpart urcorner q:
+					for j = ypart llcorner q step 1.0uu until ypart urcorner q:
+						qq := punked (((-.3uu,-.3uu)--(.3uu,-.3uu)--(.3uu,.3uu)--(-.3uu,.3uu)--cycle)
+						randomized (uu/2))
+						rotated uniformdeviate(360)
+						shifted ((i,j) randomized 1.0uu);
+						if xpart (p intersectiontimes qq) < 0:
+							thclean qq;
+							AlphaFactor := 0.5 + uniformdeviate 0.4;
+							thdraw qq --cycle withcolor (0.341117, 0.219607, 0.031372);
+							thfill qq --cycle withcolor (0.341117, 0.219607, 0.031372) withalpha AlphaFactor;
+						fi;
+					endfor;
+				endfor;
+			);
+			clip tmp_pic to p;
+			draw tmp_pic;
+		enddef;
+		
+		########################################################
+		#<en> To change sand AUT aspects
+		#<fr> Pour modifier les aspects du sable AUT dans l'aire associée
+		########################################################
+		# def a_sand_AUT (expr p) =
+			# T:=identity;
+			# pickup PenC;
+			# path q; q = bbox p;
+			# picture tmp_pic;
+			# tmp_pic := image(
+			# for i = xpart llcorner q step 0.01u until xpart urcorner q:
+			# for j = ypart llcorner q step 0.01u until ypart urcorner q:
+			# draw origin shifted ((i,j) randomized 0.01u) withpen PenC;
+			# endfor;
+			# endfor;
+			# );
+			# %# clip tmp_pic to p;
+			# draw tmp_pic;
+		# enddef;
+				
+		beginpattern(pattern_sand_AUT);
+			 pickup PenC;
+			 p:= origin -- (0.01u,0.01u);
+			 for i=0.0u step 0.2u until 2.4u:
+				  for j=0.0u step 0.2u until 2.4u:
+						draw p rotated uniformdeviate(360)
+							  shifted ((i,j) randomized 0.09u);
+				  endfor;
+			 endfor;
+			 if BaseScale<=2.5:
+				  my_step:=2.4u;
+			 else:
+				  my_step:=2.6u;
+			 fi;
+			 patternstep(my_step,my_step);
+		endpattern;
 
+		########################################################
+		def a_sand_AUT (expr Path) =
+			 T:=identity;
+			 % Fond beige clair (20 % « sable »)
+			 thfill Path withcolor (0.95,0.9,0.75) withalpha 0.2;
+			 thfill Path withpattern pattern_sand_AUT ;
+		enddef;
+		
+		########################################################
+		#<en> To change snow AUT aspects
+		#<fr> Pour modifier le aspect de la neige AUT dans l'aire associée
+		########################################################
+		def a_snow_AUT (expr P) =
+		  numeric k;
+		  k := 0.6; % Coefficient de réduction des motifs
+
+		  T:=identity;
+		  pickup PenC;
+		  path q; q = bbox P;
+		  picture tmp_pic, tmp_sn;
+		  pair z;
+
+		  tmp_sn := image(
+			 pickup PenC;
+			 p := origin--(0,.2u*k);
+			 draw p; draw p rotated (60); draw p rotated (120);
+			 draw p rotated (180); draw p rotated (240); draw p rotated (300);
+			 p := ((0,.3u*k)--(0,.2u*k)--(.1u*k,.2u*k))
+				rotatedaround ((0,.2u*k),45);
+			 draw p; draw p rotated (60); draw p rotated (120);
+			 draw p rotated (180); draw p rotated (240);
+			 draw p rotated (300);
+		  );
+	  
+		  tmp_pic := image(
+			 for i = (xpart llcorner q - k*u)
+				step k*u until (xpart urcorner q + k*u):
+				for j = (ypart llcorner q - k*u)
+				  step k*u until (ypart urcorner q + k*u):
+				  z := (i,j);
+				  draw tmp_sn shifted z;
+				endfor;
+			 endfor;
+		  );
+
+		  fill P withcolor (0.97, 0.98, 1.0) withalpha 0.5;
+
+		  clip tmp_pic to P;
+		  draw tmp_pic;
+		  thdraw P;
+		
+		enddef;
+		
+		########################################################
+		#<en> To change mudcrack SBE aspects
+		#<fr> Pour modifier les aspects de l' mudcrack SBE dans l'aire associée
+		########################################################
+		def a_mudcrack_SBE (expr Path) =
+			 T:=identity;
+			 % Fond beige clair (20 % « sable »)
+			 thfill Path withcolor (0.49, 0.20, 0.00) withalpha 0.2;
+			 thfill Path withpattern pattern_mudcrack_SBE ;
+		enddef;
+		
+		########################################################
+		#<en> To change clay AUT aspects
+		#<fr> Pour modifier les aspects de l' argile AUT dans l'aire associée
+		########################################################
+		beginpattern(pattern_clay_AUT);
+			 pickup PenC;
+	
+			 p := origin -- (0.15u,0.15u);
+
+			 % Boucles avec densité réduite de 30%
+			 for i=0.0u step 0.40u until 2.4u:
+				  for j=0.0u step 0.40u until 2.4u:
+						draw p rotated -45
+							  shifted ((i,j) randomized 0.4u);
+				  endfor;
+			 endfor;
+
+			 if BaseScale<=2.5:
+				  my_step := 2.4u;
+			 else:
+				  my_step := 2.6u;
+			 fi;
+			 patternstep(my_step,my_step);
+		endpattern;
+
+		########################################################
+		def a_clay_AUT (expr Path) =
+			 T:=identity;
+			 % Fond beige clair (20 % « sable »)
+			 thfill Path withcolor (0.49, 0.20, 0.00) withalpha 0.2;
+			 thfill Path withpattern pattern_clay_AUT;
+		enddef;
+	
+		########################################################
+		#<en> Area for galerie initiation
+		#     You will probably need to adapt the color to match the color of your galeries
+		#<fr> Aire pour matérialiser le départ d'une galerie
+		#     A adapter en fonction de la couleur de vos galeries
+		########################################################		
+		def a_u_galerie(expr P) =
+			T:=identity;
+			## jaune chamois (208, 192, 122)
+			##thfill P withcolor (0.82,0.75,0.48) withtransparency 0.5;
+			thfill P withcolor (0.82,0.75,0.48) withalpha 0.5;
+			
+			## Grey
+			##thfill P withcolor (0.73,0.72,0.75) withtransparency 0.5;
+			#thfill P withcolor (0.73,0.72,0.75) withalpha 0.5;
+			
+			## Jaune queue de vache (168, 152, 116)
+			##thfill P withcolor (0.66,0.60,0.45) withtransparency 0.5;
+			#thfill P withcolor (0.66,0.60,0.45) withalpha 0.5;
+			
+			## gris argile (239, 239, 239)
+			##thfill P withcolor (0.937,0.937,0.937) withtransparency 0.5;
+			#thfill P withcolor (0.937,0;937,0.937) withalpha 0.5;
+		enddef;
+
+	
+			########################################################	
+		#<en> To change color of Mud area
+		#<fr> Pour modifier la couleur de l'aire Boue
+		########################################################
+		def a_u_boue (expr p) =
+			T:=identity;
+			#thfill p withcolor (0.22, 0.22, 0.95);
+			#126, 51, 0
+			thfill p withcolor (0.49, 0.20, 0.00);
+		enddef;
+	
+		########################################################
+		#<en> To change color of Sump
+		#<fr> Pour modifier la couleur de l'aire siphon
+		########################################################
+		def a_sump (expr p) =
+			T:=identity;
+			#thfill p withcolor (0.22, 0.22, 0.95);
+			thfill p withcolor (0.06, 0.20, 0.65);
+		enddef;
+	
+		########################################################
+		#<en> To change color of guano
+		#<fr> Pour modifier la couleur de l'aire guano
+		########################################################
+		def a_u_guano (expr p) =
+			T:=identity;
+			thfill p withcolor (0.53, 0.26, 0.11) withalpha 0.25;
+		enddef;
+	
+		########################################################
+		#<en> To change color of a tree-trunk
+		#     I advise to use a line "border" to delimit the area
+		#	  If used with tree-leaves, add the option -place top
+		#<fr> Pour modifier la couleur de l'aire tronc
+		#	  Je suggère d'utiliser une ligne "border/bord" pour délimiter l'aire
+		#	  Si utilisé conjointement avec l'aire feuilles d'arbres, utiliser l'option -place top
+		########################################################
+		def a_u_tronc (expr p) =
+			T:=identity;
+			thfill p withcolor (0.62, 0.24, 0.05);
+		enddef;
+	
+		########################################################
+		#<en> To change color of a tree-leaves
+		#<fr> Pour modifier la couleur de l'aire feuilles d'arbre/feuillage
+		########################################################
+		def a_u_feuilles (expr p) =
+			T:=identity;
+			thfill p withcolor (0.0, 1.0, 0.0);
+		enddef;
+	
+		########################################################
+		#<en> To change color of Water area
+		#<fr> Pour modifier la couleur de l'aire eau
+		########################################################
+		def a_water (expr p) =
+			T:=identity;
+			#thfill p withcolor (0.60, 0.8, 1);
+			thfill p withcolor (0.17, 0.46, 1);
+		enddef;
+		
+		########################################################
+		#<en> To change color of flowstone
+		#<fr> Pour modifier la couleur de l'aire calcite
+		########################################################
+		def a_flowstone (expr p) =
+			T:=identity;
+			thfill p withcolor (1, 0.6, 0.2) withalpha 0.4;
+		enddef;
+
+		########################################################
+		#<en> blocs area definition from migovec-survey-data
+		#<fr> création de la surface de type blocs d'après migovec-survey-data 
+		########################################################	
+		def a_u_blocs (expr p) =
+			 T:=identity;
+			 pickup PenD;
+			 save S,sc;
+			 string S;
+			 numeric sc;
+			 # Scale attribute
+			 if known ATTR_scale:
+				  sc := scantokens(ATTR_scale);
+			 else:
+				  sc := 1;
+			 fi;
+			 path q, qq;
+			 q = bbox p;
+			 picture tmp_pic;
+			 uu := max(u,				  (xpart urcorner q - xpart llcorner q)/100,				  (ypart urcorner q - ypart llcorner q)/100);
+			 tmp_pic := image(
+				  for i = xpart llcorner q step 0.4uu*sc until xpart urcorner q:
+						for j = ypart llcorner q step 0.4uu*sc until ypart urcorner q:
+							 k := (4+normaldeviate)/5;
+							 qq := punked (
+								  ((-.17uu*sc,.07uu*sc)
+								  --(-.17uu*sc,-.07uu*sc)
+								  --(0,-.12uu*sc)
+								  --(.17uu*sc,-.08uu*sc)
+								  --(.15uu*sc,.06uu*sc)
+								  --(0,.13uu*sc)
+								  --cycle)
+								  randomized (uu/9)
+							 )
+							 rotated uniformdeviate(360) scaled k shifted ((i,j) randomized 0.25uu);
+							 if xpart (p intersectiontimes qq) < 0:
+								  thclean qq;
+								  % Couleur identique à p_u_block
+								  thfill qq
+										withcolor (0.341117, 0.219607, 0.031372) withalpha (0.4 + uniformdeviate 0.5);
+								  thdraw qq
+										withcolor (0.341117, 0.219607, 0.031372);
+							 fi;
+						endfor;
+				  endfor;
+			 );
+			 clip tmp_pic to p;
+			 drawoptions();
+			 draw tmp_pic;
+		enddef;
+
+		# Initialisation
+		initsymbol("a_u_blocs");
+	
+	endcode
+	
 endlayout
 
 
@@ -2782,6 +3125,7 @@ layout drawingconfig_China
 	symbol-color point snow [0 0 100]
 	symbol-color point soda-straw [0 0 0]
 	symbol-color point spring [0 0 0]
+	symbol-color point sink [0 0 0]
 	symbol-color point stalactite [0 0 0]
 	symbol-color point stalactite-stalagmite [0 0 0]
 	symbol-color point stalactite-stalagmite [0 0 0]
@@ -2943,7 +3287,7 @@ layout drawingconfig_China
 			% black color
 			%thdraw p withcolor;
 		enddef;
-	
+		
 	endcode
 	
 endlayout
