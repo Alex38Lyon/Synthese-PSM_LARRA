@@ -30,6 +30,7 @@ import pandas as pd
 from alive_progress import alive_bar  # https://github.com/rsalmei/alive-progress
 
 import Lib.global_data as globalDat
+from Lib import markdown_to_pdf
 from Lib.general_fonctions import Colors, colored_help, safe_relpath, setup_logger
 
 
@@ -3382,6 +3383,7 @@ if __name__ == "__main__":
     output_file_name_rose = outputfolder + input_file[:-4] + "_rose"
     output_file_name_histo = outputfolder + input_file[:-4] + "_histo"
     output_file_name_year = outputfolder + input_file[:-4] + "_year"
+    output_file_name_readme = outputfolder + input_file[:-4] + "_readme"
     imported_database = outputfolder + input_file[:-4] + "_stats.db"
 
     output_file_md = os.path.join(os.path.dirname(input_file_name), globalDat.outputFilename)
@@ -3419,11 +3421,26 @@ if __name__ == "__main__":
         construction_tables()
         sql_optimisation()
         calcul_stats(output_file_name, output_file_md, input_file[:-4])
+        markdown_to_pdf.convert_file(
+            markdown_file=output_file_md + ".md",
+            output_pdf=output_file_name_readme + ".pdf",
+            page_size=globalDat.PAGE_SIZE,
+            margin=globalDat.MARGIN,
+            page_numbers=True,
+        )
 
     elif args.option == "update":
         conn = sqlite3.connect(imported_database)  # Connexion à la base de données SQLite
         cursor = conn.cursor()
         calcul_stats(output_file_name, output_file_md, input_file[:-4])
+        markdown_to_pdf.convert_file(
+            markdown_file=output_file_md + ".md",
+            output_pdf=output_file_name_readme + ".pdf",
+            page_size=globalDat.PAGE_SIZE,
+            margin=globalDat.MARGIN,
+            page_numbers=True,
+        )
+        # log.debug(f"Fichiers MD et PDF créés : {Colors.ENDC}{safe_relpath(result)}")
 
     elif args.option == "test":
         conn = sqlite3.connect(imported_database)  # Connexion à la base de données SQLite
