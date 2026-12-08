@@ -454,6 +454,7 @@ jobs:
           pip install pandas
           pip install matplotlib
           python -m pip install markdown-it-py mdit-py-plugins pygments playwright
+          python -m pip install linkify-it-py
           python -m playwright install --with-deps chromium
 
       # ============================================================
