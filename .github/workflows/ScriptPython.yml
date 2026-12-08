@@ -453,6 +453,8 @@ jobs:
           pip install alive-progress
           pip install pandas
           pip install matplotlib
+          python -m pip install markdown-it-py mdit-py-plugins pygments playwright
+          python -m playwright install --with-deps chromium
 
       # ============================================================
       # 14. Affichage des SHP
