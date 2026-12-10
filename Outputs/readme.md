@@ -4,10 +4,11 @@
 
 ### Développement total
 
-- Développement topographié:           	`345 297,94 (m)`  
-- Développement topographie dupliqués: 	`23 215,96 (m)`  
-- Développement topographie de surface:	`1 297,88 (m)`  
-- *Soit un grand total de :*             	**`369 811,78 (m)`**   
+- Développement topographié :           	`345 297,94 (m)`  
+- Développement topographie dupliqués : 	`23 215,96 (m)`  
+- Développement topographie de surface :	`1 297,88 (m)`  
+- *Soit un grand total de :*            	**`369 811,78 (m)`**  
+Mise à jour :                           	`10 12 2026`  
 Toutes les stations sont comptabilisées et raccordées
 
 
@@ -15,15 +16,15 @@ Toutes les stations sont comptabilisées et raccordées
 ### Développement total par réseau
 |  Réseau  |  Entrée(s)  |  Nbre  |  Dev. (m)  |  Prof. (m)  |  Dupl. (m)  |  Surf. (m) |  Visées  |  ID Stat.  |  Alt. min (m)  |  ID Stat.  |  Alt. max (m)  |  Avt. dessin (%)  |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
-|  | **Totaux** | **206** | **345 739,11** | **2 016,00** | **23 215,96** | **1 297,88** | **46095** | **ILLA13B** | **318,00** | **AN634** | **2 334,00** | **35%** |
-| Complexe Arrestelia | Arresteliako ziloa, Perte d'Eruso, Odita lezia | 3 | 61 230,74 | 866,87 | 0,00 | 0,00 | 6344 | LAR_d_15/16 | 568,13 | ERUSO | 1 435,00 | 0% |
-| Complexe PSM GdP | C104 Gouffre des quinquas, C2 Gouffre des quinquas, C226 Sima grande, C50 Gouffre des Pré-Hus, D9 Gouffre de la tête sauvage, Puits Lépineux, M31 Gouffre du Pourtet, M413 Gouffre des partages | 8 | 48 226,13 | 1 113,08 | 7 349,51 | 1,81 | 6018 | GDP1333/16 | 1 010,92 | AN532 | 2 124,00 | 116% |
+|  | **Totaux** | **206** | **345 739,11** | **2 016,00** | **345 739,11** | **345 739,11** | **132012** | **ILLA13B** | **318,00** | **AN634** | **2 334,00** | **35%** |
+| Complexe Arrestelia | Arresteliako ziloa, Perte d'Eruso, Odita lezia | 3 | 61 230,74 | 866,87 | 0,00 | 0,00 | 6345 | LAR_d_15/16 | 568,13 | ERUSO | 1 435,00 | 0% |
+| Complexe PSM GdP | C104 Gouffre des quinquas, C2 Gouffre des quinquas, C226 Sima grande, C50 Gouffre des Pré-Hus, D9 Gouffre de la tête sauvage, Puits Lépineux, M31 Gouffre du Pourtet, M413 Gouffre des partages | 8 | 48 226,13 | 1 113,08 | 7 349,51 | 1,81 | 6017 | GDP1333/16 | 1 010,92 | AN532 | 2 124,00 | 116% |
 | Complexe PSM GdP | Tunnel de la Verna, Xendako ziloa | 2 | 8 676,45 | 548,79 | 1 618,14 | 0,00 | 1063 | _d_VER_f_VE.49C | 966,47 | _d_XEN_f_XX2 | 1 515,26 | 647% |
 | Complexe PSM GdP | Entrées sans topo | 1 | 0,00 | 40,00 | 120,00 | 0,00 | 6 | SC_3_4 | 2 017,00 | AN596 | 2 057,00 | 0% |
 | Complexe PSM GdP | Entrées sans topo | 1 | 0,00 | 40,00 | 120,00 | 0,00 | 6 | AN456 | 1 962,00 | M_13_B | 2 002,00 | 0% |
 | Complexe PSM GdP | Entrées sans topo | 1 | 0,00 | 40,00 | 120,00 | 0,00 | 6 | UU37 | 1 747,00 | F60.49.9 | 1 787,00 | 0% |
 | Complexe PSM GdP | Entrées sans topo | 1 | 0,00 | 40,00 | 120,00 | 0,00 | 6 | CHI_d_38/1 | 1 275,00 | HUET_N | 1 315,00 | 0% |
-| *Complexe PSM GdP* | *-* | *14* | *56 902,58* | *1 821,87* | *9 447,65* | *1,81* | *7105* |  |  |  |  |  |
+| *Complexe PSM GdP* | *-* | *14* | *56 902,58* | *1 821,87* | *9 447,65* | *1,81* | *7104* |  |  |  |  |  |
 | Complexe Anialarra | AN454-21-01, AN509-1, AN51 01, AN519 A AN519 B, AN563-14-16, AN597-16-1, AN6-02-01, AN60-11-00, AN709-20-01, FR3-FI06 16 | 10 | 46 576,16 | 859,07 | 7 378,84 | 0,00 | 7490 | AN43GA2 | 1 319,13 | AN509 | 2 178,20 | 95% |
 | Complexe Anialarra | AN43SECTION001 | 1 | 1 540,03 | 376,73 | 0,00 | 0,00 | 248 | BG632-31 | 1 349,27 | AN43 | 1 726,00 | 0% |
 | Complexe Anialarra | AN3-2023-01 AN3-2023-02 | 1 | 310,92 | 205,15 | 44,73 | 0,00 | 53 | QE18 | 1 839,85 | AN3 | 2 045,00 | 0% |
@@ -31,23 +32,23 @@ Toutes les stations sont comptabilisées et raccordées
 | Complexe Anialarra | AN548-FI03 04 | 1 | 159,47 | 50,43 | 10,18 | 0,00 | 30 | HH3 | 2 046,24 | BA11 | 2 096,67 | 0% |
 | Complexe Anialarra | AN564-17-1 | 1 | 60,62 | 30,84 | 0,00 | 0,00 | 10 | FQ9 | 2 124,16 | AN564 | 2 155,00 | 0% |
 | *Complexe Anialarra* | *-* | *15* | *48 882,97* | *1 599,39* | *7 433,75* | *0,00* | *7881* |  |  |  |  |  |
-| Complexe BU56 Ilamina | BU56 ILAMINA Explo 006, ILAMINA Explo 062 | 2 | 44 945,99 | 1 204,88 | 3 666,12 | 0,00 | 6176 | LAR_d_177/7 | 773,58 | P1 | 1 978,46 | 36% |
+| Complexe BU56 Ilamina | BU56 ILAMINA Explo 006, ILAMINA Explo 062 | 2 | 44 945,99 | 1 204,88 | 3 666,12 | 0,00 | 6176 | S7-6 | 773,58 | P1 | 1 978,46 | 36% |
 | Complexe Lonné Peyret-Bourrugues | AP7 Gouffre des arres planères | 1 | 7 233,06 | 377,95 | 116,43 | 0,00 | 1211 | A | 1 327,05 | AP_7 | 1 705,00 | 0% |
 | Complexe Lonné Peyret-Bourrugues | B3 Gouffre des Bourrugues | 1 | 6 615,73 | 667,24 | 0,00 | 0,00 | 740 | N-00 | 952,76 | FL386.138.12 | 1 620,00 | 0% |
 | Complexe Lonné Peyret-Bourrugues | GL102 Gouffre du Lonné Peyret, GL4 Gouffre du Cam de Caque | 2 | 3 251,11 | 475,71 | 143,81 | 0,00 | 353 | 25 | 1 160,29 | GL_4 | 1 636,00 | 526% |
 | Complexe Lonné Peyret-Bourrugues | AP260 | 1 | 0,01 | 0,00 | 0,00 | 0,00 | 1 | AP_260 | 1 720,00 | AP_260 | 1 720,00 | 0% |
 | *Complexe Lonné Peyret-Bourrugues* | *-* | *5* | *17 099,91* | *1 520,90* | *260,24* | *0,00* | *2305* |  |  |  |  |  |
-| Arphidia | Trou du robinet | 1 | 12 791,76 | 491,99 | 0,00 | 0,00 | 1478 | ARP419/50 | 588,45 | ARP338/21 | 1 080,44 | 0% |
+| Arphidia | Trou du robinet | 1 | 12 791,76 | 491,98 | 0,00 | 0,00 | 1478 | ARP419/50 | 588,45 | AN8_d_20_17 | 1 080,43 | 0% |
 | Arphidia | Arphidia | 1 | 731,61 | 112,96 | 0,00 | 0,01 | 124 | ARP100/33 | 985,75 | A1.227 | 1 098,71 | 0% |
-| *Arphidia* | *-* | *2* | *13 523,37* | *604,95* | *0,00* | *0,01* | *1602* |  |  |  |  |  |
+| *Arphidia* | *-* | *2* | *13 523,37* | *604,94* | *0,00* | *0,01* | *1602* |  |  |  |  |  |
 | Complexe Ours-Veau | Grotte de l'Ours - Perdida del Becerro Explo 001, Grotte de l'Ours - Perdida del Becerro Explo 032 | 2 | 10 841,04 | 667,68 | 1 481,76 | 0,00 | 1537 | LAR_d_145/85 | 856,53 | . | 1 524,21 | 43% |
 | AN8 | AN8, AN9 | 2 | 8 226,55 | 805,22 | 0,00 | 0,00 | 898 | AN8_d_1701 | 1 007,78 | AN9 | 1 813,00 | 0% |
 | UK22 Sima del Tobozo | UKK22 Sima del Tobozo | 1 | 7 228,71 | 514,65 | 0,00 | 0,00 | 700 | 34 | 1 460,35 | 0 | 1 975,00 | 0% |
-| Réseau du Soudet | BT6 Gouffre du Bracas de Thurugne | 1 | 5 212,26 | 670,59 | 0,00 | 0,00 | 744 | LAR_d_150/12 | 947,41 | BT_6 | 1 618,00 | 0% |
+| Réseau du Soudet | BT6 Gouffre du Bracas de Thurugne | 1 | 5 212,26 | 670,59 | 0,00 | 0,00 | 744 | - | 947,41 | BT_6 | 1 618,00 | 0% |
 | Réseau du Soudet | BL118 Gouffre du Kongélateur | 1 | 794,25 | 296,93 | 0,00 | 0,00 | 114 | BL118_d_2/89 | 726,07 | - | 1 023,00 | 0% |
 | Réseau du Soudet | BT5 | 1 | 0,01 | 0,00 | 0,00 | 0,00 | 1 | FL386.138.12 | 1 620,00 | FL386.138.12 | 1 620,00 | 0% |
 | *Réseau du Soudet* | *-* | *3* | *6 006,52* | *967,52* | *0,00* | *0,00* | *859* |  |  |  |  |  |
-| DS049-Romy | DS49 | 1 | 5 435,99 | 696,11 | 0,00 | 0,00 | 680 | DS495/172 | 853,89 | DS_49 | 1 550,00 | 0% |
+| DS049-Romy | DS49 | 1 | 5 435,99 | 696,11 | 0,00 | 0,00 | 680 | ARP400/8 | 853,89 | DS_49 | 1 550,00 | 0% |
 | UK4 Sima de Ukerdi Abajo | UK4 | 1 | 4 164,03 | 715,19 | 0,00 | 0,00 | 581 | UK4_d_25/16 | 1 083,81 | VB11 | 1 799,00 | 0% |
 | Grotte aux lacs | Grotte aux lacs | 1 | 4 054,16 | 108,40 | 0,00 | 15,50 | 435 | LAC_d_SORT27 | 529,73 | LAC_d_MS7 | 638,13 | 0% |
 | Chipi Josetteko Leze | Chipi josetteko leze | 1 | 3 512,87 | 553,48 | 0,00 | 0,00 | 572 | CHI_d_46/6 | 941,52 | CHIPI | 1 495,00 | 0% |
@@ -66,7 +67,7 @@ Toutes les stations sont comptabilisées et raccordées
 | AN669-Babosa | AN669 | 1 | 1 002,32 | 352,95 | 0,00 | 23,59 | 168 | FL15 | 1 870,75 | AN669 | 2 223,70 | 0% |
 | Sima Antartica | AN211, AN596 Sima Antartica, AN596 | 3 | 882,32 | 344,27 | 0,00 | 21,77 | 114 | QR2_35 | 1 715,79 | HB20 | 2 060,06 | 0% |
 | Trou Martin | Trou Martin | 1 | 874,76 | 244,16 | 0,00 | 0,00 | 98 | MAR_d_10/4 | 575,84 | MARTIN | 820,00 | 0% |
-| Z510 | Gouffre Z510 | 1 | 852,63 | 237,20 | 180,35 | 0,00 | 187 | M31_d_98/3 | 1 406,80 | - | 1 644,00 | 0% |
+| Z510 | Gouffre Z510 | 1 | 852,63 | 237,20 | 180,35 | 0,00 | 187 | 2023.0 | 1 406,80 | - | 1 644,00 | 0% |
 | C230 | C230 Sima ricky et ses ours | 1 | 836,03 | 268,62 | 0,00 | 0,00 | 135 | _d_C230_f_164 | 1 616,38 | C_230 | 1 885,00 | 0% |
 | AN506-Ninos | AN506 Sima de los niños | 1 | 817,47 | 409,24 | 0,00 | 0,00 | 87 | PF10 | 1 754,06 | AN506 | 2 163,30 | 0% |
 | M414 | M414 | 1 | 807,45 | 351,32 | 40,10 | 0,00 | 119 | M414_d_1/52 | 1 762,68 | AN109 | 2 114,00 | 0% |
@@ -107,20 +108,20 @@ Toutes les stations sont comptabilisées et raccordées
 | ERE80-Sima de Linza | ERE80 Sima de Linza | 1 | 240,75 | 158,68 | 0,00 | 0,00 | 18 | LIN_d_1/10 | 1 697,32 | ERE_80 | 1 856,00 | 0% |
 | Gouffre du BB26 | BB26 | 1 | 227,19 | 71,56 | 62,66 | 4,80 | 71 | 32d | 1 448,44 | LT345_79DD | 1 520,00 | 0% |
 | AN061-Confusion | AN61 Sima de la confusion | 1 | 224,45 | 139,93 | 0,00 | 2,78 | 44 | XA40 | 2 076,57 | AN61 | 2 216,50 | 0% |
-| E003 TSR 3 | E3 TSR3 | 1 | 220,56 | 120,89 | 0,00 | 0,00 | 40 | E3_d_1/32 | 1 809,11 | E3_TSR3 | 1 930,00 | 0% |
+| E003 TSR 3 | E3 TSR3 | 1 | 220,56 | 120,89 | 0,00 | 0,00 | 40 | MMB37.15.7 | 1 809,11 | E3_TSR3 | 1 930,00 | 0% |
 | Résurgence des Oueils d'Issaux | Résurgence des Oueils d'Issaux | 1 | 218,33 | 72,59 | 0,00 | 0,00 | 18 | l1 | 617,41 | oueils | 690,00 | 0% |
 | UT140-Basa Ordia Lezia | UT140 | 1 | 209,48 | 187,18 | 0,00 | 0,00 | 19 | LAR_d_470/3 | 940,82 | UT_140 | 1 128,00 | 0% |
 | AP337 | AP337 | 1 | 208,06 | 118,44 | 0,00 | 0,00 | 25 | AP_d_7A19 | 1 631,56 | AP_333 | 1 750,00 | 0% |
 | UK559 | UK559 | 1 | 206,95 | 70,13 | 0,00 | 0,00 | 53 | UK559_d_1/22 | 1 967,87 | UK_559 | 2 038,00 | 0% |
 | AN053 Sima de los Abuelos | AN53-26-01 | 1 | 206,77 | 92,27 | 73,60 | 0,00 | 42 | RB10 | 2 060,73 | AN53 | 2 153,00 | 0% |
 | AN103 | AN103 | 1 | 204,38 | 92,68 | 0,00 | 42,98 | 52 | KH7 | 2 045,32 | AN103 | 2 138,00 | 0% |
-| UKD6 | UK D6, UK D6 | 2 | 191,26 | 61,02 | 0,00 | 0,00 | 47 | UKD6_d_1/11 | 1 963,32 | UKD6_d_2/7 | 2 024,34 | 100% |
+| UKD6 | UK D6, UK D6 | 2 | 191,26 | 61,02 | 0,00 | 0,00 | 48 | UKD6_d_1/11 | 1 963,32 | UKD6_d_2/7 | 2 024,34 | 100% |
 | Z143 Touristen leize tipia | Z143 Touristen Leize Tipia, Z143 Touristen Leize Tipia | 2 | 187,50 | 113,00 | 0,00 | 0,00 | 22 | _d_Z143_f_14 | 1 561,00 | Z_143 | 1 674,00 | 100% |
 | AN456-Banco | AN456 Sima banco | 1 | 156,68 | 107,52 | 0,00 | 0,00 | 35 | UV7 | 1 854,48 | AN456 | 1 962,00 | 0% |
 | Cathédrale de Pyrène | Cathédrale de Pyrène | 1 | 154,46 | 35,34 | 0,00 | 0,00 | 58 | _d_PY_f_57 | 2 274,76 | _d_PY_f_3 | 2 310,10 | 0% |
 | A110 | A110 | 1 | 148,40 | 126,43 | 0,00 | 0,00 | 13 | A110_d_1/13 | 1 693,57 | A_110 | 1 820,00 | 0% |
 | AN001 | AN1 | 1 | 143,33 | 111,32 | 0,00 | 0,00 | 28 | MD27 | 2 057,68 | AN1 | 2 169,00 | 0% |
-| Z208 | Z208 | 1 | 140,65 | 47,61 | 0,00 | 0,00 | 21 | Z208_d_4 | 1 450,04 | GDP1064/26 | 1 497,65 | 0% |
+| Z208 | Z208 | 1 | 140,65 | 47,61 | 0,00 | 0,00 | 21 | Z208_d_4 | 1 450,04 | GDP1064/45 | 1 497,65 | 0% |
 | AN624-Pokemon | AN624 Sima Pokemon | 1 | 130,95 | 78,13 | 0,00 | 19,57 | 43 | HD2 | 1 870,87 | AN624 | 1 949,00 | 0% |
 | Trou du Mouton | Trou du mouton | 1 | 128,55 | 43,84 | 0,00 | 0,00 | 19 | LACS | 535,00 | LAR_d_77/6 | 578,84 | 0% |
 | C299 Gouffre belle gueule | C299 Gouffre belle gueule | 1 | 128,51 | 46,27 | 0,00 | 0,00 | 53 | 50 | 1 966,53 | 2 | 2 012,80 | 0% |
@@ -149,7 +150,7 @@ Toutes les stations sont comptabilisées et raccordées
 | LAK4-Eskilzarra | Sima Eskilzarra LAK 4 Explo 001 | 1 | 84,57 | 45,01 | 42,20 | 0,00 | 20 | _d_XEN_f_X26 | 1 324,99 | AA20 | 1 370,00 | 0% |
 | AN708-Marmota | AN708 Sima de la marmota | 1 | 79,05 | 31,86 | 0,00 | 2,19 | 23 | JU2 | 2 102,14 | AN708 | 2 134,00 | 0% |
 | AN631 | AN631 | 1 | 78,00 | 69,33 | 0,00 | 0,00 | 13 | XB1 | 2 175,67 | AN631 | 2 245,00 | 0% |
-| UKxxx-Marmitou | Grotte marmitou | 1 | 76,12 | 23,64 | 0,00 | 0,00 | 14 | MARMI | 2 005,00 | IHX38 | 2 028,64 | 0% |
+| UKxxx-Marmitou | Grotte marmitou | 1 | 76,12 | 23,64 | 0,00 | 0,00 | 14 | MARMI | 2 005,00 | MARM1/12 | 2 028,64 | 0% |
 | C213 | C213 | 1 | 75,96 | 51,79 | 0,00 | 0,00 | 18 | _d_C213_f_AA7 | 1 838,21 | C_213 | 1 890,00 | 0% |
 | LAK015-Perte des Feuilles | LAK15 | 1 | 75,19 | 29,45 | 0,00 | 2,99 | 16 | _d_LAK15_f_AA12 | 1 505,55 | LAK_15 | 1 535,00 | 0% |
 | IS006Bis | IS6B | 1 | 74,90 | 61,87 | 0,00 | 0,00 | 10 | IS6B_d_10 | 1 667,13 | FN26 | 1 729,00 | 0% |
@@ -283,7 +284,7 @@ Toutes les stations sont comptabilisées et raccordées
 | :---------------- | :--- |
 |       Fichier source | ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA.sql |
 |       Dossier destination | ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA_Stats |
-|       Date | 2026-12-08 11h44m05s |
-| Durée calcul |02 (m) 27 (s) sans erreur |
+|       Date | 2026-12-10 23h03m31s |
+| Durée calcul |02 (m) 58 (s) sans erreur |
 
 --------------
