@@ -11,6 +11,12 @@
 !#           ou : python pyThStat.py  pour ouvrir une fenêtre                                                                           #
 !#       Résultat : fichiers dans le dossier crée du fichier source                                                                     #
 !########################################################################################################################################
+
+To do :
+    - Ajouter un tableau de détail de l'année dans le rapport de sortie
+    - Supprimer colonne 'avancement dessin'
+
+
 """
 
 import argparse
@@ -19,10 +25,10 @@ import re
 import sqlite3
 import sys
 import tkinter as tk
+import traceback
 from collections import defaultdict
 from datetime import datetime
 from tkinter import filedialog
-from turtle import color  # noqa: F401
 
 import matplotlib.pyplot as plt  # type: ignore
 import numpy as np
@@ -31,7 +37,31 @@ from alive_progress import alive_bar  # https://github.com/rsalmei/alive-progres
 
 import Lib.global_data as globalDat
 from Lib import markdown_to_pdf
-from Lib.general_fonctions import Colors, colored_help, safe_relpath, setup_logger
+from Lib.general_fonctions import Colors, cle_tri, colored_help, format_french_number, messageErreur, safe_relpath, setup_logger, valeur_numerique
+from Lib.sql import (
+    sql_altitude_max_reseau,
+    sql_altitude_min_reseau,
+    sql_base_name,
+    sql_centerline_length,
+    sql_init_table,
+    sql_init_table_suite,
+    sql_liste_entree,
+    sql_liste_entree_reseau,
+    sql_liste_free_reseau,
+    sql_liste_reseau,
+    sql_liste_totaux_reseau,
+    sql_maps_length,
+    sql_optimisation,
+    sql_parents_survey,
+    sql_reseau,
+    sql_result_length,
+    sql_result_length_dpl,
+    sql_result_length_srf,
+    sql_serie_vides,
+    sql_shot_full_name,
+    sql_station_arrivee,
+    sql_station_depart,
+)
 
 
 #####################################################################################################################################
@@ -44,8 +74,6 @@ def importation_sql_data(fichier_sql):
     Args:
         fichier_sql (_type_): _description_
     """
-
-    global error_count
 
     try:
         #####################################################################################################################################
@@ -80,20 +108,18 @@ def importation_sql_data(fichier_sql):
         connection.close()
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête importation_sql_data code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requête importation_sql_data code:{Colors.ENDC} {e}")
         sys.exit(1)  # Arrête le programme en cas d'erreur
 
 
 #####################################################################################################################################
 #                                    Fonction pour construire les tables _JONCTION, _SERIE, _VISEE_FLAG et _RESEAU                      #
 #####################################################################################################################################
-def construction_tables():
+def construction_tables(cursor):
     """
     Fonction pour construire les tables spécifiques _JONCTION, _SERIE, _VISEE_FLAG et _RESEAU
     """
-    global avt_compteur
-    global error_count
+
     # Principales requêtes
 
     # conn = sqlite3.connect(database)  # Connexion à la base de données SQLite
@@ -107,87 +133,17 @@ def construction_tables():
         #####################################################################################################################################
         log.info(f"{Colors.UNDERLINE}Phase 2:{Colors.ENDC}{Colors.INFO} Création des nouvelles tables, indexation")
 
-        cursor.execute("DROP TABLE IF EXISTS _JONCTION")  # Créer et initialiser une nouvelle table de jonctions
-        cursor.execute("""
-            CREATE TABLE _JONCTION (
-                ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                STATION_ID INTEGER, 
-                SERIE_ID INTEGER,
-                SERIE_RANG INTEGER,
-                SERIE_ENT INTEGER,
-                STATION_ENT INTEGER,
-                SERIE_JONC INTEGER,
-                STATION_JONC INTEGER,
-                STATION_TYPE varchar(4),
-                ENTREE_ID INTEGER,
-                RESEAU_ID INTEGER
-                )
-            """)
-        cursor.execute("select STATION.ID from STATION")
-        results = cursor.fetchall()
-        Next_Station_ID = cursor.fetchall()  # Pour forcer le type
-        cursor.executemany("INSERT INTO _JONCTION (STATION_ID) VALUES (?)", results)
+        Current_Serie_ID, Next_Station_ID = sql_init_table(cursor)
         conn.commit()
 
-        cursor.execute("DROP TABLE IF EXISTS _SERIE")  # Créer et initialiser une nouvelle table des Series
-        cursor.execute("""
-            CREATE TABLE _SERIE (
-                SERIE_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                SERIE_DEP_ID INTEGER,
-                STATION_DEP_ID INTEGER,
-                SERIE_ARR_ID INTEGER,
-                STATION_ARR_ID INTEGER,
-                SERIE_NBRE_SHOT INTEGER,
-                SERIE_LENGHT REAL,
-                SERIE_LENGHT_SURFACE REAL,
-                SERIE_LENGHT_DUPLICATE REAL,
-                DIRECTION INTEGER,
-                STATION_ENT_ID INTEGER,
-                RESEAU_ID INTEGER)
-            """)
-        Current_Serie_ID = cursor.lastrowid
+        shot_equates_station(cursor)
+        issue_shot(cursor)
+        duplicate_shot(cursor)
+
+        result, results = sql_init_table_suite(cursor)
         conn.commit()
 
-        cursor.execute("DROP TABLE IF EXISTS _RESEAU")
-        cursor.execute("""
-            CREATE TABLE _RESEAU (
-                ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                RESEAU_ID INTEGER,
-                STATION_JONC INTEGER,
-                ENT_1 INTEGER,
-                ENT_2 INTEGER,
-                RESEAU_NAME,
-                RESEAU_SURVEY_ID)
-            """)
-        conn.commit()
-
-        SHOT_equates_station()
-        issue_SHOT()
-        duplicate_SHOT()
-
-        cursor.execute("DROP TABLE IF EXISTS _VISEE_FLAG")  # Créer et initialiser une nouvelle table _VISEE_FLAG (suivi des visées lues)
-        cursor.execute("""
-            CREATE TABLE _VISEE_FLAG (
-                ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                SHOT_ID INTEGER,
-                SERIE_ID INTEGER,
-                ENTREE_ID INTEGER,
-                RESEAU_ID INTEGER,
-                SERIE_RANG INTEGER
-                )
-            """)
-        cursor.execute("select SHOT.ID from SHOT")
-        results = cursor.fetchall()
-        cursor.executemany("INSERT INTO _VISEE_FLAG (SHOT_ID) VALUES (?)", results)  # type: ignore
-        conn.commit()
-
-        log.info("Création de l'index des tables principales et optimisation de la mémoire")
-
-        cursor.execute("CREATE INDEX INDEX_JONCTION_STATION_ID ON _JONCTION(STATION_ID)")
-        cursor.execute("PRAGMA index_list(SHOT)")
-        result = cursor.fetchall()
-
-        marquage_visee_station_habillage()
+        marquage_visee_station_habillage(cursor)
 
         # print(result)
         if len(result) == 0:
@@ -209,7 +165,7 @@ def construction_tables():
             f"{Colors.UNDERLINE}Phase 3:{Colors.ENDC}{Colors.INFO} Remplissage des tables d'après les {Colors.ENDC}{len(results)}{Colors.INFO} entrée(s){Colors.ENDC}"
         )  # type: ignore
 
-        results = sql_liste_entree()
+        results = sql_liste_entree(cursor)
         for row in results:  # type: ignore
             # if row[0]==28548:
             #     print("debug point")
@@ -269,7 +225,7 @@ def construction_tables():
             f"{Colors.UNDERLINE}Phase 4:{Colors.ENDC}{Colors.INFO} Remplissage des tables d'après les séries vides jonctionnées aux{Colors.ENDC} {Current_Serie_ID}{Colors.INFO} entrée(s){Colors.ENDC}"
         )
 
-        results = sql_serie_vides()
+        results = sql_serie_vides(cursor)
         Count = 1
         New_Serie_ID = cursor.lastrowid
         Current_Station_ID_Old = 0
@@ -278,7 +234,7 @@ def construction_tables():
         cursor.execute("SELECT COUNT(*) AS nbre FROM _JONCTION WHERE STATION_TYPE IS NULL")
         _compteur = cursor.fetchall()
         compteur_ttl = int(_compteur[0][0])
-        avt_compteur = 0
+        globalDat.avt_compteur = 0
 
         with alive_bar(compteur_ttl, title=f"{Colors.YELLOW}Progression{Colors.ENDC}", length=20) as bar:
             while len(results) > 0:  # type: ignore
@@ -289,10 +245,10 @@ def construction_tables():
                 _compteur = cursor.fetchall()
                 compteur = int(_compteur[0][0])
 
-                if (compteur_ttl - compteur) > avt_compteur:
-                    ajout = compteur_ttl - compteur - avt_compteur
+                if (compteur_ttl - compteur) > globalDat.avt_compteur:
+                    ajout = compteur_ttl - compteur - globalDat.avt_compteur
                     bar(ajout)
-                    avt_compteur = compteur_ttl - compteur
+                    globalDat.avt_compteur = compteur_ttl - compteur
 
                 for row in results:  # type: ignore
                     # Suivi de la série
@@ -309,15 +265,15 @@ def construction_tables():
                     Fin_Serie = False
                     while Fin_Serie is False:
                         if Direction == 1:
-                            Next_Station_ID = sql_station_depart(Current_Station_ID)
+                            Next_Station_ID = sql_station_depart(Current_Station_ID, cursor)
 
                         elif Direction == -1:
                             Current_Station_ID = int(row[4])
-                            Next_Station_ID = sql_station_arrivee(Current_Station_ID)
+                            Next_Station_ID = sql_station_arrivee(Current_Station_ID, cursor)
 
                         elif Direction == 0:
-                            Next_Station_ID_1 = sql_station_depart(Current_Station_ID)
-                            Next_Station_ID_2 = sql_station_arrivee(Current_Station_ID)
+                            Next_Station_ID_1 = sql_station_depart(Current_Station_ID, cursor)
+                            Next_Station_ID_2 = sql_station_arrivee(Current_Station_ID, cursor)
                             if len(Next_Station_ID_1) == 0 and len(Next_Station_ID_2) == 0:  # type: ignore
                                 # Entrée sans départ et sans d'arrivée : fin de la série
                                 cursor.execute(f"UPDATE _SERIE SET SERIE_NBRE_SHOT = 0  WHERE SERIE_ID = {Current_Serie_ID};")
@@ -341,15 +297,15 @@ def construction_tables():
 
                             else:
                                 # A gérer nouvelles séries
-                                nouvelles_series(Current_Station_ID, Current_Station_ID_Old, Current_Serie_ID, 1, Current_Ent)  # type: ignore
+                                nouvelles_series(Current_Station_ID, Current_Station_ID_Old, Current_Serie_ID, 1, Current_Ent, cursor)  # type: ignore
                                 # print (f"\033[34m\tA traiter création nouvelles séries inverses depuis l'entrée {Current_Station_ID} - {Next_Station_ID_2}, {Next_Station_ID_1}{Colors.ENDC}")
-                                nouvelles_series(Current_Station_ID, Current_Station_ID_Old, Current_Serie_ID, -1, Current_Ent)
+                                nouvelles_series(Current_Station_ID, Current_Station_ID_Old, Current_Serie_ID, -1, Current_Ent, cursor)
                                 Direction = 1
                                 Next_Station_ID = Next_Station_ID_1
 
                         if len(Next_Station_ID) == 0:  # type: ignore
-                            Next_Station_ID_1 = sql_station_depart(Current_Station_ID)  # type: ignore
-                            Next_Station_ID_2 = sql_station_arrivee(Current_Station_ID)  # type: ignore
+                            Next_Station_ID_1 = sql_station_depart(Current_Station_ID, cursor)  # type: ignore
+                            Next_Station_ID_2 = sql_station_arrivee(Current_Station_ID, cursor)  # type: ignore
                             # print(f"\033[34m\tA gérer, fin de la Série: {Current_Serie_ID} à la Station_ID: {Current_Station_ID} nbre: {Current_Nre_Shot} Next station: {Next_Station_ID}, départs directs {len(Next_Station_ID_1)}, départs inverses {len(Next_Station_ID_2)}{Colors.ENDC}") # type: ignore
                             # cursor.execute(f"UPDATE _SERIE SET SERIE_DEP_ID = {Current_Serie_ID}  WHERE SERIE_ID = {Current_Serie_ID};") # type: ignore
                             # cursor.execute(f"UPDATE _SERIE SET STATION_DEP_ID = {Current_Station_ID}  WHERE SERIE_ID = {Current_Serie_ID};") # type: ignore
@@ -359,27 +315,26 @@ def construction_tables():
                             Fin_Serie = True
 
                         elif len(Next_Station_ID) == 1:  # type: ignore
-                            suivi_serie(Current_Serie_ID, bar)
+                            suivi_serie(Current_Serie_ID, bar, cursor)
                             Fin_Serie = True
 
                         else:
                             # print(f"Station_ID {Current_Station_ID} de la Serie {Current_Serie_ID}, départs à gérer: {len(Next_Station_ID)}, Next station: {Next_Station_ID}") # type: ignore
-                            suivi_serie(Current_Serie_ID, bar)
+                            suivi_serie(Current_Serie_ID, bar, cursor)
                             # Création de X nouvelles séries et mise à jour de la table des jonctions
                             # nouvelles_series(Current_Station_ID, Current_Station_ID_Old, Current_Serie_ID, 1, Current_Ent)
                             Fin_Serie = True
                     # Exécution de la requête SQL
 
                 resultsOld = results
-                results = sql_serie_vides()  # type: ignore
+                results = sql_serie_vides(cursor)  # type: ignore
                 # New_Serie_IDOld = New_Serie_ID
                 New_Serie_ID = cursor.lastrowid  # type: ignore
                 if resultsOld == results:
                     # print(f"Erreur sortie itération qté: {len(resultsOld)} - {resultsOld} - {results}")
-                    log.error(
+                    messageErreur(
                         f"Erreur sortie itération {Colors.ENDC}{Count}{Colors.ERROR}, séries restantes: {Colors.ENDC}{resultsOld}{Colors.ERROR} - {Colors.ENDC}{results}"
                     )  # type: ignore
-                    error_count += 1
                     break
 
                 Count += 1
@@ -388,16 +343,17 @@ def construction_tables():
             _compteur = cursor.fetchall()
             compteur = int(_compteur[0][0])
 
-            if (compteur_ttl) > avt_compteur:
-                ajout = compteur_ttl - avt_compteur
+            if (compteur_ttl) > globalDat.avt_compteur:
+                ajout = compteur_ttl - globalDat.avt_compteur
                 bar(ajout)
-                avt_compteur = compteur_ttl
+                globalDat.avt_compteur = compteur_ttl
 
-        orphelines_shot()
-        jonction_RESEAU()
-        name_RESEAU()
+        orphelines_shot(cursor)
+        jonction_reseau(cursor)
+        name_reseau(cursor)
 
         if compteur > 0:
+            globalDat.warning_count += 1
             log.warning(
                 f"Phase 4: Fin du remplissage des tables,{Colors.WARNING} attention {Colors.ENDC}{compteur}{Colors.WARNING} station(s) non comptabilisé(s)"
             )
@@ -405,15 +361,13 @@ def construction_tables():
         #     print(f"{Colors.GREEN}{Colors.BOLD}Phase 4: Fin du remplissage des tables voir {imported_database}{Colors.ENDC}")
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution d'une de la fonction construction_tables, code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution d'une de la fonction construction_tables, code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Création des séries entres les visées orphelines -> visées d'une visées entre 2 points marqués                            #
 #####################################################################################################################################
-def orphelines_shot():
-    global error_count
+def orphelines_shot(cursor):
 
     try:
         cursor.execute("""
@@ -494,15 +448,13 @@ def orphelines_shot():
             conn.commit()
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête orphelines_shot code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requête orphelines_shot code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour joindre les reseaux                                                                                         #
 #####################################################################################################################################
-def jonction_RESEAU():
-    global error_count
+def jonction_reseau(cursor):
 
     try:
         cursor.execute("""
@@ -593,15 +545,13 @@ def jonction_RESEAU():
             )
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la fonction Jonction_RESEAU, code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la fonction Jonction_RESEAU, code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour nommer les réseaux d'après les survey name                                                                                        #
 #####################################################################################################################################
-def name_RESEAU():
-    global error_count
+def name_reseau(cursor):
 
     try:
         cursor.execute("""
@@ -636,8 +586,8 @@ def name_RESEAU():
                 f"{Colors.BLUE}Réseau ID {Colors.ENDC}{row[0]}{Colors.BLUE}, ENT_1 full name : {Colors.ENDC}{row[7]}{Colors.BLUE}, Survey ID {Colors.ENDC}{row[8]}{Colors.BLUE}, ENT_2 full name : {Colors.ENDC}{row[11]}{Colors.BLUE}, Survey ID {Colors.ENDC}{row[12]}{Colors.BLUE}"
             )
 
-            parent_ent_01 = sql_parents_survey(row[8])
-            parent_ent_02 = sql_parents_survey(row[12])
+            parent_ent_01 = sql_parents_survey(row[8], cursor)
+            parent_ent_02 = sql_parents_survey(row[12], cursor)
 
             # IDs communs aux deux listes, en parcourant depuis la racine vers l'enfant
             ids_01 = [row[0] for row in parent_ent_01]  # type: ignore
@@ -655,15 +605,13 @@ def name_RESEAU():
             conn.commit()
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la fonction name_RESEAU, code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la fonction name_RESEAU, code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour joindre les equates dans la table des SHOT                                                                  #          #
 #####################################################################################################################################
-def SHOT_equates_station():
-    global error_count
+def shot_equates_station(cursor):
     # Requête 8: recherche des equates
 
     try:
@@ -716,15 +664,13 @@ def SHOT_equates_station():
         # if len(equate) == 0 : print(f"Aucun 'equate'")
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête 8 (sql_8_equates) code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requête 8 (sql_8_equates) code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour supprimer les visées en double (même départs arrivée lg, az et pente)                                       #
 #####################################################################################################################################
-def duplicate_SHOT():
-    global error_count
+def duplicate_shot(cursor):
     # Requête 10, recherche des doublons de visées
 
     try:
@@ -797,12 +743,13 @@ def duplicate_SHOT():
                 cursor.execute(f"UPDATE SHOT SET TO_ID = {_Current_Station_ID} WHERE SHOT.ID = {shot_flag2[0][0]}")
                 cursor.execute(f"INSERT INTO _JONCTION (STATION_ID) VALUES ({_Current_Station_ID})")
 
+                globalDat.warning_count += 1
                 log.warning(
                     f"Table des SHOT, visées en double à traiter à la source : {Colors.ENDC}{shot_flag}{Colors.WARNING}, {Colors.ENDC}{shot_flag2}"
                     + f"{Colors.WARNING}, station crée : {Colors.ENDC}{_Current_Station_ID}"
                     + f"{Colors.WARNING}, long. en double : {Colors.ENDC}{'{:.2f}'.format(_total_length_err)}{Colors.WARNING} m"  # noqa: UP032
-                    + f"{Colors.WARNING}\nFull name : {Colors.ENDC}{sql_shot_full_name(shot_flag[0][0])}"
-                    + f"{Colors.WARNING}, and : {Colors.ENDC}{sql_shot_full_name(shot_flag2[0][0])}"
+                    + f"{Colors.WARNING}\nFull name : {Colors.ENDC}{sql_shot_full_name(shot_flag[0][0], cursor)}"
+                    + f"{Colors.WARNING}, and : {Colors.ENDC}{sql_shot_full_name(shot_flag2[0][0], cursor)}"
                 )
 
             conn.commit()
@@ -819,15 +766,13 @@ def duplicate_SHOT():
             log.info("Table des SHOT, aucune visée dupliquée")
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête (duplicate_SHOT) code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requête (duplicate_SHOT) code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour supprimer les visées en de longueur null sur elle même (même départ et arrivée et longueur nulle            #
 #####################################################################################################################################
-def issue_SHOT():
-    global error_count
+def issue_shot(cursor):
 
     try:
         cursor.execute("""
@@ -847,21 +792,20 @@ def issue_SHOT():
         conn.commit()
 
         if len(issue) > 0:
+            globalDat.warning_count += 1
             log.warning(f"Table des SHOT, visée(s) bloquante(s), même départ et arrivée, longueur nulle supprimée(s), nbre: {Colors.ENDC}{len(issue)}")
             # print(f"Visée(s) bloquante(s) supprimée(s) {issue}")
         else:
             log.info("Table des SHOT, aucune visée bloquante")
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête (Issue_SHOT) code:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requête (Issue_shot) code:{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour marquer les stations d'habillage                                                                            #
 #####################################################################################################################################
-def marquage_visee_station_habillage():
-    global error_count
+def marquage_visee_station_habillage(cursor):
 
     try:
         cursor.execute("""
@@ -881,16 +825,13 @@ def marquage_visee_station_habillage():
         conn.commit()
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête (marquage_station_habillage):{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requête (marquage_station_habillage):{Colors.ENDC} {e}")
 
 
 #####################################################################################################################################
 #         Fonction pour suivre une série jusqu'au prochain départ ou une jonction                                                   #
 #####################################################################################################################################
-def suivi_serie(_Current_Serie_ID, bar):
-    global avt_compteur
-    global error_count
+def suivi_serie(_Current_Serie_ID, bar, cursor):
 
     try:
         cursor.execute(f"SELECT * FROM _SERIE WHERE SERIE_ID = {_Current_Serie_ID}")
@@ -911,8 +852,8 @@ def suivi_serie(_Current_Serie_ID, bar):
         if _Direction == 0:
             # print(f"\033[34mA gérer séries sans direction station série: {_Current_Serie_ID}{Colors.ENDC}") # type: ignore
             _Current_Station_ID = int(_Serie[0][2])
-            Next_Station_ID_1 = sql_station_depart(_Current_Station_ID)
-            Next_Station_ID_2 = sql_station_arrivee(_Current_Station_ID)
+            Next_Station_ID_1 = sql_station_depart(_Current_Station_ID, cursor)
+            Next_Station_ID_2 = sql_station_arrivee(_Current_Station_ID, cursor)
             if len(Next_Station_ID_1) == 0 and len(Next_Station_ID_2) == 0:  # type: ignore
                 # Pas de départ fin  et pas d'arrivée : fin de la série
                 # Next_Station_ID = Next_Station_ID_1
@@ -941,7 +882,7 @@ def suivi_serie(_Current_Serie_ID, bar):
 
         elif _Direction == -1:
             _Current_Station_ID = int(_Serie[0][4])
-            _Next_Station_ID = sql_station_arrivee(_Current_Station_ID)  # type: ignore
+            _Next_Station_ID = sql_station_arrivee(_Current_Station_ID, cursor)  # type: ignore
             _Current_Nre_Shot = 0
             # print(f"Début suivi serie inverse {_Current_Serie_ID}  Station_ID: {_Current_Station_ID} Nre: {_Current_Nre_Shot} Next station: {_Next_Station_ID}") # type: ignore
 
@@ -952,7 +893,7 @@ def suivi_serie(_Current_Serie_ID, bar):
                     _ID_Suite += 1
                     if _ID_Suite >= len(_Next_Station_ID):  # type: ignore
                         # print(f"\033[34mA vérifier, pas de suite trouvée à la serie inverse: {_Current_Serie_ID} station:{_Current_Station_ID}, shot: {_Current_Shot}{Colors.ENDC}")
-                        # error_count  += 1
+                        # globalDat.error_count  += 1
                         return
 
             while (len(_Next_Station_ID) == 1) or (_Force == False):  # type: ignore
@@ -967,7 +908,7 @@ def suivi_serie(_Current_Serie_ID, bar):
                 _Current_Shot = _Next_Station_ID[_ID_Suite][4]  # type: ignore
                 _Current_Next_Station = int(_Next_Station_ID[_ID_Suite][0])  # type: ignore
                 _Current_Old_Station = int(_Current_Station_ID)
-                test_jonction(_Current_Next_Station, _Current_Serie_ID, _Current_Ent)  # type: ignore
+                test_jonction(_Current_Next_Station, _Current_Serie_ID, _Current_Ent, cursor)  # type: ignore
 
                 cursor.execute(f"""
                             UPDATE _SERIE SET 
@@ -999,14 +940,14 @@ def suivi_serie(_Current_Serie_ID, bar):
 
                 # print(f"Suivi serie inverse {_Current_Serie_ID}  Station_ID: {_Current_Station_ID} Nre: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}, Next station: {_Next_Station_ID}")
                 conn.commit()
-                depart = sql_station_depart(_Current_Station_ID)
+                depart = sql_station_depart(_Current_Station_ID, cursor)
 
                 if len(depart) >= 1:  # type: ignore
                     # print(f'Départ direct à gérer station: {_Current_Station_ID} série: {_Current_Serie_ID}, nbre shot: {_Current_Nre_Shot},  long: {_Current_Serie_Lenght:.2f}, Arrivée(s) {depart}')
-                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent)  # type: ignore
+                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
 
                 _Current_Station_ID = int(_Next_Station_ID[_ID_Suite][0])  # type: ignore
-                _Next_Station_ID = sql_station_arrivee(_Current_Next_Station)
+                _Next_Station_ID = sql_station_arrivee(_Current_Next_Station, cursor)
                 _ID_Suite = 0
 
             cursor.execute(f"""
@@ -1043,25 +984,25 @@ def suivi_serie(_Current_Serie_ID, bar):
             conn.commit()
 
             if _Current_Nre_Shot > 1:
-                avt_compteur = avt_compteur + _Current_Nre_Shot - 1
+                globalDat.avt_compteur = globalDat.avt_compteur + _Current_Nre_Shot - 1
                 bar(_Current_Nre_Shot - 1)
 
             # _Current_Next_Station = int(_Next_Station_ID[0][0])  # type: ignore
-            depart = sql_station_depart(_Current_Station_ID)  # type: ignore
+            depart = sql_station_depart(_Current_Station_ID, cursor)  # type: ignore
             if len(_Next_Station_ID) == 0:  # type: ignore
                 # fin de la série
                 # print (f"Fin de la série inverse: {_Current_Serie_ID} (pas de suite) station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
-                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent)  # type: ignore
+                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
                 if len(depart) >= 1:  # type: ignore
-                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent)  # type: ignore
+                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
             else:
-                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent)  # type: ignore
+                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
                 # print (f"Fin de la série inverse: {_Current_Serie_ID} station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
                 if len(depart) >= 1:  # type: ignore
-                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent)  # type: ignore
+                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
         elif _Direction == 1:
             _Current_Station_ID = int(_Serie[0][2])
-            _Next_Station_ID = sql_station_depart(_Current_Station_ID)
+            _Next_Station_ID = sql_station_depart(_Current_Station_ID, cursor)
             _Current_Nre_Shot = 0
             # print(f"Début suivi serie directe {_Current_Serie_ID}  Station_ID: {_Current_Station_ID} Nre: {_Current_Nre_Shot} Next station: {_Next_Station_ID}")
 
@@ -1072,7 +1013,7 @@ def suivi_serie(_Current_Serie_ID, bar):
                     _ID_Suite += 1
                     if _ID_Suite >= len(_Next_Station_ID):  # type: ignore
                         # print(f"\033[34mA vérifier, pas de suite trouvée à la serie directe: {_Current_Serie_ID}, Station: {_Current_Station_ID}, shot: {_Current_Shot}{Colors.ENDC}")
-                        # error_count  += 1
+                        # globalDat.error_count  += 1
                         return
 
             while (len(_Next_Station_ID) == 1) or (_Force == False):  # type: ignore
@@ -1086,7 +1027,7 @@ def suivi_serie(_Current_Serie_ID, bar):
                 _Current_Shot = _Next_Station_ID[_ID_Suite][4]  # type: ignore
                 _Current_Next_Station = int(_Next_Station_ID[0][0])  # type: ignore
                 _Current_Old_Station = int(_Current_Station_ID)
-                test_jonction(_Current_Next_Station, _Current_Serie_ID, _Current_Ent)  # type: ignore
+                test_jonction(_Current_Next_Station, _Current_Serie_ID, _Current_Ent, cursor)  # type: ignore
 
                 cursor.execute(f"""
                             UPDATE _SERIE SET 
@@ -1122,14 +1063,14 @@ def suivi_serie(_Current_Serie_ID, bar):
                 conn.commit()
                 # print(f"Suivi serie directe {_Current_Serie_ID}  Station_ID: {_Current_Station_ID} Nre: {_Current_Nre_Shot} Next station: {_Next_Station_ID}")
 
-                arrivee = sql_station_arrivee(_Current_Station_ID)
+                arrivee = sql_station_arrivee(_Current_Station_ID, cursor)
 
                 if len(arrivee) >= 1:  # type: ignore
                     # print(f'Arrivée à gérer station: {_Current_Station_ID} série: {_Current_Serie_ID}, nbre shot: {_Current_Nre_Shot},  long: {_Current_Serie_Lenght:.2f}, Arrivée(s) {arrivee}')
-                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent)  # type: ignore
+                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
 
                 _Current_Station_ID = int(_Next_Station_ID[0][0])  # type: ignore
-                _Next_Station_ID = sql_station_depart(_Current_Next_Station)
+                _Next_Station_ID = sql_station_depart(_Current_Next_Station, cursor)
                 _ID_Suite = 0
 
             cursor.execute(f"""
@@ -1163,27 +1104,26 @@ def suivi_serie(_Current_Serie_ID, bar):
             conn.commit()
 
             if _Current_Nre_Shot > 1:
-                avt_compteur = avt_compteur + _Current_Nre_Shot - 1
+                globalDat.avt_compteur = globalDat.avt_compteur + _Current_Nre_Shot - 1
                 bar(_Current_Nre_Shot - 1)
 
-            arrivee = sql_station_arrivee(_Current_Next_Station)  # type: ignore
+            arrivee = sql_station_arrivee(_Current_Next_Station, cursor)  # type: ignore
             if len(_Next_Station_ID) == 0:  # type: ignore
                 # fin de la série
                 # print (f"Fin de la série directe: {_Current_Serie_ID} (pas de suite) à la station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
-                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent)  # type: ignore
+                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
                 if len(arrivee) >= 1:  # type: ignore
-                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent)  # type: ignore
+                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
             else:
-                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent)  # type: ignore
+                nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
                 # print (f"Fin de la série directe: {_Current_Serie_ID} station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
                 if len(arrivee) >= 1:  # type: ignore
-                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent)  # type: ignore
+                    nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
 
     except sqlite3.Error as e:
-        log.error(
+        messageErreur(
             f"Erreur lors de l'exécution de la requête de lecture de la série{Colors.ENDC} {_Current_Serie_ID}{Colors.ERROR}, suivi_serie:{Colors.ENDC} {e}"
         )
-        error_count += 1
         return
 
     return
@@ -1192,15 +1132,11 @@ def suivi_serie(_Current_Serie_ID, bar):
 #####################################################################################################################################
 #         Fonction pour créer les nouvelles séries à une station                                                                    #
 #####################################################################################################################################
-def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, _DIRECTION, _STATION_ENT_ID):
-    global error_count
-
-    # if _Current_Serie_ID == 2 or _Current_Serie_ID == 3:
-    #         print("Debug, a suivre")
+def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, _DIRECTION, _STATION_ENT_ID, cursor):
 
     try:
         if _DIRECTION == 1:
-            _Next_Station = sql_station_depart(_Current_Station_ID)
+            _Next_Station = sql_station_depart(_Current_Station_ID, cursor)
             # cursor.execute(f"""
             #     SELECT SHOT.TO_ID as TO_ID_RESULT
             #     FROM SHOT
@@ -1209,7 +1145,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
             #     """)
             # _Next_Station = cursor.fetchall()
         elif _DIRECTION == -1:
-            _Next_Station = sql_station_arrivee(_Current_Station_ID)
+            _Next_Station = sql_station_arrivee(_Current_Station_ID, cursor)
             # cursor.execute(f"""
             #     SELECT SHOT.FROM_ID as FROM_ID_RESULT
             #     FROM SHOT
@@ -1219,6 +1155,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
             # _Next_Station = cursor.fetchall()
 
         if _Next_Station is None:  # type: ignore
+            globalDat.warning_count += 1
             log.warning(f"Pas de série crées à la station: {Colors.ENDC}{_Current_Station_ID}")
             return
         #  boucle sur liste _Next_Station
@@ -1269,8 +1206,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
                     # print(f"Création Série inv.: {cursor.lastrowid} depuis {Depart[0]} vers la station: {_Current_Station_ID}")
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de la requête (nouvelle_serie):{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de la requête (nouvelle_serie):{Colors.ENDC} {e}")
 
     return
 
@@ -1278,9 +1214,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
 #####################################################################################################################################
 #         Fonction pour tester si la station a déjà été lue                                                                         #
 #####################################################################################################################################
-def test_jonction(station, serie, entree):
-    global error_count
-
+def test_jonction(station, serie, entree, cursor):
     try:
         cursor.execute(f"""
                         -- Requête 6: Détection des départs depuis une station (visée directe)
@@ -1334,9 +1268,6 @@ def test_jonction(station, serie, entree):
         for row in total:  # type: ignore
             cursor.execute(f"SELECT _JONCTION.STATION_TYPE FROM _JONCTION WHERE _JONCTION.STATION_ID = {row[0]}")
 
-            # if row[1] == 5017:
-            #         print('Debug point')
-
             retour = cursor.fetchall()
             val = str(retour[0])
 
@@ -1363,6 +1294,7 @@ def test_jonction(station, serie, entree):
         if val == "(None,)":
             # print (f"Pas de jonction à la Station_ID: {station}, retour: {val}")
             return False
+
         else:
             cursor.execute("UPDATE _JONCTION SET STATION_TYPE = ? WHERE id = ?", ("jon", station))
             cursor.execute(f"SELECT _JONCTION.ENTREE_ID FROM _JONCTION WHERE _JONCTION.STATION_ID = {station}")
@@ -1379,53 +1311,19 @@ def test_jonction(station, serie, entree):
                 log.info(
                     f"Jonction à la Station_ID: {Colors.ENDC}{station:>6}{Colors.INFO} entre les séries {Colors.ENDC}{serie:>6}{Colors.INFO} et {Colors.ENDC}{_serie[0][0]:>6}{Colors.YELLOW}"
                 )
+
             return True
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requêtes (test_jonction): {Colors.ENDC}{e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution de la requêtes (test_jonction): {Colors.ENDC}{e}")
 
     return
 
 
 #####################################################################################################################################
-#         Nombres au format 'french'                                                                                                #
-#####################################################################################################################################
-def format_french_number(value):
-    """Formate un nombre en style français ou retourne la valeur si ce n'est pas un nombre"""
-    try:
-        # Essayer de convertir en float si ce n'est pas déjà un nombre
-        if not isinstance(value, (int, float)):
-            # Si c'est une chaîne qui ressemble à un nombre, on la convertit
-            if isinstance(value, str):
-                # Nettoyer la chaîne (enlever espaces, virgules, etc.)
-                cleaned = value.replace(" ", "").replace(",", ".")
-                if cleaned.replace("-", "").replace(".", "").isdigit():
-                    value = float(cleaned)
-                else:
-                    return value
-            else:
-                return value
-
-        # Formatage du nombre
-        if isinstance(value, float) and (value != value or abs(value) == float("inf")):  # noqa: PLR0124
-            return value  # NaN ou infini
-
-        sign = "-" if value < 0 else ""
-        val_abs = abs(value)
-        formatted = f"{val_abs:,.2f}".replace(",", " ").replace(".", ",")
-        return f"{sign}{formatted}"
-
-    except (ValueError, TypeError, AttributeError):
-        # Retourner la valeur originale en cas d'erreur
-        return value
-
-
-#####################################################################################################################################
 #         Fonction pour exécuter une requête et sauvegarder les résultats dans un fichier texte                                     #
 #####################################################################################################################################
-def calcul_stats(output_file_csv, output_file_md, filename="None"):
-    global error_count
+def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
     output_file_ligne_md = []
     output_file_ligne_md.append("-------------\n")
     output_file_ligne_csv = []
@@ -1442,16 +1340,16 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
         ###############################################################################################################
         #  Général
         ###############################################################################################################
-        results = sql_centerline_length()
+        results = sql_centerline_length(cursor)
         cursor.execute("SELECT COUNT(*) AS nbre FROM _JONCTION WHERE STATION_TYPE IS NULL")
         _compteur = cursor.fetchall()
         compteur = int(_compteur[0][0])
-        results2 = sql_bilan_reseaux()
-        results3 = sql_bilan_annee()
-        Rose(output_file_name_rose)
-        Shot_lengths_histogram(output_file_name_histo)
+        results2 = bilan_reseaux(cursor)
+        results3 = bilan_annee(cursor)
+        rose(output_file_name_rose)
+        shot_lengths_histogram(output_file_name_histo)
 
-        base_name = sql_base_name()
+        base_name = sql_base_name(cursor)
 
         findetraitement = datetime.now()  # noqa: DTZ005
 
@@ -1473,14 +1371,16 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
         #  Fichiers type markdown
         ###############################################################################################################
 
+        ###################### Titre #####################
         output_file_ligne_md.append(f"# Statistiques de `{base_name}`\n")
         output_file_ligne_md.append("--------------\n\n")
         output_file_ligne_md.append(
             f"### Développement total\n\n"
-            f"Développement topographié:           \t`{format_french_number(results[0][0])} (m)`\n"  # type: ignore
-            f"Développement topographie dupliqués: \t`{format_french_number(results[0][1])} (m)`\n"  # type: ignore
-            f"Développement topographie de surface:\t`{format_french_number(results[0][2])} (m)`\n"  # type: ignore
-            f"Soit un grand total de :             \t`{format_french_number(results[0][0] + results[0][1] + results[0][2])} (m)`\n"  # type: ignore
+            f"- Développement topographié :           \t`{format_french_number(results[0][0])} (m)`  \n"  # type: ignore
+            f"- Développement topographie dupliqués : \t`{format_french_number(results[0][1])} (m)`  \n"  # type: ignore
+            f"- Développement topographie de surface :\t`{format_french_number(results[0][2])} (m)`  \n"  # type: ignore
+            f"- *Soit un grand total de :*            \t**`{format_french_number(results[0][0] + results[0][1] + results[0][2])} (m)`**  \n"  # type: ignore
+            f"Mise à jour :                           \t`{findetraitement.strftime('%d %m %Y')}`  \n"  # type: ignore
         )
 
         if compteur > 0:  # type: ignore
@@ -1489,6 +1389,7 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
         else:
             output_file_ligne_md.append("Toutes les stations sont comptabilisées et raccordées\n\n")
 
+        ###################### Développement total par réseau ######################
         output_file_ligne_md.append("\n--------------\n")
 
         if results2[0][0] != None:  # type: ignore
@@ -1514,26 +1415,25 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
 
             vals = results2[1]
 
+            #####################################################################################################################################
             def fmt(v, idx):
                 if v is None:
                     return ""
+
                 return format_french_number(v) if idx in (3, 4, 5, 6, 9, 11) else str(v).replace(" ", "")
 
             first = fmt(vals[0], 0) if vals[0] is not None else " "
             reste = " | ".join(f"**{fmt(v, i + 1)}**" for i, v in enumerate(vals[1:]))
-
             output_file_ligne_md.append(f"| {first}" + (f" | {reste}" if reste else "") + " |\n")
 
             for row in results2[2:]:  # type: ignore
-                # clean_row = (v.strip() for v in row)
-                # _row = [format_french_number(v) if idx in (3, 4, 5, 6, 9, 11) else str(v) for idx, v in enumerate(clean_row)]
-
                 clean_row = (str(v).strip() if v is not None else "" for v in row)
                 _row = [format_french_number(v) if idx in (3, 4, 5, 6, 9, 11, 12) else v for idx, v in enumerate(clean_row)]
 
                 formatted_row = [str(v) for v in _row]
                 output_file_ligne_md.append("| " + " | ".join(formatted_row) + " |\n")
 
+        ###################### Développement total topographié par année(s) ######################
         if results3[0][0] != None:  # type: ignore
             output_file_ligne_md.append("\n\n--------------\n")
             output_file_ligne_md.append("\n### Développement total topographié par année(s)\n")
@@ -1548,6 +1448,7 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
                     formatted_row = [str(v) for v in _row]
                     output_file_ligne_md.append("| " + " | ".join(formatted_row) + " |\n")
 
+        ###################### Graphiques ######################
         output_file_ligne_md.append("\n\n--------------\n")
         output_file_ligne_md.append(
             "### Graphiques\n\n"
@@ -1571,6 +1472,7 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
 """
         )
 
+        ###################### Mise à jour ######################
         output_file_ligne_md.append("\n\n--------------\n")
 
         output_file_ligne_md.extend(
@@ -1588,11 +1490,13 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
             ]
         )
 
-        if error_count == 0:
+        if globalDat.error_count == 0:
             output_file_ligne_md.append("| Durée calcul |" + duree_formatee + " sans erreur |\n")
 
         else:
-            output_file_ligne_md.append("| Durée calcul |" + duree_formatee + " avec erreur(s): " + str(error_count) + " |\n")
+            for index, row in enumerate(globalDat.message_error_list, start=1):
+                output_file_ligne_md.append(f"| Erreur {index} | {row} |\n")
+            output_file_ligne_md.append("| Durée calcul |" + duree_formatee + " avec erreur(s): " + str(globalDat.error_count) + " |\n")
 
         output_file_ligne_md.append("\n--------------\n")
 
@@ -1610,9 +1514,9 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
         output_file_ligne_csv.append(
             "**Développement total centerline (m):**\tdéveloppement: %s,\tdupliqué: %s,\tsurface: %s\n"  # noqa: UP031,
             % (
-                str("{:.2f}".format(results[0][0]).ljust(_largeurCol)),  # type: ignore  # noqa: UP032
-                str("{:.2f}".format(results[0][1]).ljust(_largeurCol)),  # type: ignore  # noqa: UP032
-                str("{:.2f}".format(results[0][2]).ljust(_largeurCol)),  # type: ignore  # noqa: UP032
+                str("{:.2f}".format(results[0][0]).ljust(globalDat._largeurCol)),  # type: ignore  # noqa: UP032
+                str("{:.2f}".format(results[0][1]).ljust(globalDat._largeurCol)),  # type: ignore  # noqa: UP032
+                str("{:.2f}".format(results[0][2]).ljust(globalDat._largeurCol)),  # type: ignore  # noqa: UP032
             )
         )
 
@@ -1634,18 +1538,18 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
                     formatted_row = "\t".join(map(str, row))
                     output_file_ligne_csv.append("\t" + formatted_row + "\n")
 
-        if error_count == 0:
+        if globalDat.error_count == 0:
             output_file_ligne_csv[7] = "*       Durée calcul : " + duree_formatee + " sans erreur"
             output_file_ligne_csv[7] = output_file_ligne_csv[7].ljust(118) + "*\n"
 
         else:
-            output_file_ligne_csv[7] = "*       Durée calcul : " + duree_formatee + " avec erreur(s): " + str(error_count)
+            output_file_ligne_csv[7] = "*       Durée calcul : " + duree_formatee + " avec erreur(s): " + str(globalDat.error_count)
             output_file_ligne_csv[7] = output_file_ligne_csv[7].ljust(118) + "*\n"
 
         with open(output_file_csv + ".csv", "w", encoding="utf-8") as file:
             file.writelines(output_file_ligne_csv)
 
-        if error_count == 0:
+        if globalDat.error_count == 0:
             log.info(
                 f"Phase 5: Fin de traitement en {Colors.ENDC}"
                 + duree_formatee
@@ -1653,15 +1557,15 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
             )
 
         else:
+            globalDat.warning_count += 1
             log.warning(
                 f"Phase 5: Fin de traitement en {Colors.ENDC}"
                 + duree_formatee
-                + f",{Colors.WARNING} avec {Colors.ENDC}{error_count}{Colors.WARNING} erreur(s), {Colors.WARNING}résultats enregistrés dans {Colors.ENDC}{safe_relpath(output_file_csv, 2)}"
+                + f",{Colors.WARNING} avec {Colors.ENDC}{globalDat.error_count}{Colors.WARNING} erreur(s), {Colors.WARNING}résultats enregistrés dans {Colors.ENDC}{safe_relpath(output_file_csv, 2)}"
             )
 
     except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution des requêtes calcul_stats:{Colors.ENDC} {e}")
-        error_count += 1
+        messageErreur(f"Erreur lors de l'exécution des requêtes calcul_stats:{Colors.ENDC} {e}")
         output_file_ligne_md.append(f"!!! Erreur lors de l'exécution des requêtes calcul_stats: {e}\n")
         output_file_ligne_csv.append(f"Erreur lors de l'exécution des requêtes calcul_stats: {e}\n")
 
@@ -1673,11 +1577,12 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
 
         return
 
-    except Exception:
-        log.exception("Erreur lors de l'exécution de calcul_stats:")
-        error_count += 1
-        output_file_ligne_md.append("!! Erreur lors de l'exécution de calcul_stats. Consulter le journal pour la trace complète.\n")
-        output_file_ligne_csv.append("Erreur lors de l'exécution de calcul_stats. Consulter le journal pour la trace complète.\n")
+    except Exception as e:  # noqa: BLE001
+        detail = traceback.format_exc()
+        messageErreur(f"Erreur lors de l'exécution de calcul_stats, code : {Colors.ENDC}{e}")
+        log.debug(detail)
+        output_file_ligne_md.append("!! Erreur lors de l'exécution de calcul_stats. Consulter le journal pour le détail\n")
+        output_file_ligne_csv.append("Erreur lors de l'exécution de calcul_stats. Consulter le journal pour le détail\n")
 
         with open(output_file_md + ".md", "w", encoding="utf-8") as file:
             file.writelines(output_file_ligne_md)
@@ -1691,1386 +1596,9 @@ def calcul_stats(output_file_csv, output_file_md, filename="None"):
 
 
 #####################################################################################################################################
-#              Valeur numérique                                                                                                           #
-#####################################################################################################################################
-def valeur_numerique(valeur):
-    """Convertit une valeur en nombre, ou renvoie None si elle est invalide."""
-
-    if valeur is None:
-        return None
-
-    valeur = str(valeur).strip().replace(" ", "").replace(",", ".")
-
-    if not valeur or valeur == "-":
-        return None
-
-    try:
-        return float(valeur)
-
-    except ValueError:
-        return None
-
-
-#####################################################################################################################################
-#              Clé de tri                                                                                                           #
-#####################################################################################################################################
-def cle_tri(element):
-    valeur = element[3]
-
-    if valeur is None:
-        return float("-inf")
-
-    valeur = str(valeur).strip()
-
-    if not valeur or valeur == "-":
-        return float("-inf")
-
-    try:
-        return float(valeur)
-
-    except ValueError:
-        log.warning(f"Valeur non numérique pour le tri : {Colors.ENDC}{valeur}{Colors.WARNING} (élément={Colors.ENDC}{element}{Colors.WARNING})")
-        return float("-inf")
-
-
-#####################################################################################################################################
-#           Requête : parents d'une survey                                                                                          #
-#####################################################################################################################################
-def sql_parents_survey(ID):
-    global error_count
-
-    sql_query = f"""
-        WITH RECURSIVE PARENTS AS (
-            SELECT ID, PARENT_ID, NAME, TITLE
-            FROM SURVEY
-            WHERE ID = {ID}
-
-            UNION ALL
-
-            SELECT SURVEY.ID, SURVEY.PARENT_ID, SURVEY.NAME, SURVEY.TITLE
-            FROM SURVEY AS SURVEY
-            INNER JOIN PARENTS AS PARENTS ON SURVEY.ID = PARENTS.PARENT_ID
-            WHERE PARENTS.PARENT_ID <> 0
-        )
-        SELECT ID AS SURVEY_ID, NAME, TITLE
-        FROM PARENTS
-        WHERE ID <> {ID}; 
-        """
-
-    try:
-        cursor.execute(sql_query)
-        result_ent = cursor.fetchall()
-
-        if len(result_ent) == 0:
-            error_count += 1
-            log.error(f"Attention aucun parents à l'ID {Colors.ENDC}{ID}")
-
-        return result_ent
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête (sql_parents_survey):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-
-#####################################################################################################################################
-#           Requête : Longueur totale des maps  {ID}                                                                             #
-#####################################################################################################################################
-def sql_maps_length(ID):
-    global error_count
-
-    sql_query = f"""
-                -- Requête pour obtenir les Longueurs de profondeurs par Maps
-                SELECT
-                    SURVEY.ID,
-                    -- SURVEY.PARENT_ID,
-                    -- SURVEY.NAME,
-                    -- SURVEY.FULL_NAME,
-                    SURVEY.TITLE as Survey_Title,
-                    MAPS.TITLE as Maps_Title,
-                    --- MAPS.PROJID,
-                    MAPS.length,
-                    MAPS.DEPTH
-                FROM SURVEY
-                LEFT JOIN MAPS
-                    ON MAPS.SURVEY_ID = SURVEY.ID
-                WHERE MAPS.PROJID == '1' and SURVEY_ID =='{ID}'
-                ORDER BY MAPS.LENGTH DESC; 
-                 """
-
-    try:
-        cursor.execute(sql_query)
-        result_ent = cursor.fetchall()
-
-        if len(result_ent) == 0:
-            # error_count += 1
-            log.debug(f"Attention aucune longueur dans la table des Maps pour SURVEY_ID {Colors.ENDC}{ID}")
-            return None
-
-        else:
-            log.debug(f"Table des Maps SURVEY_ID : {Colors.ENDC}{ID}{Colors.DEBUG}, longueur: {Colors.ENDC}{(result_ent)}")
-
-        return result_ent
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête (sql_maps_length):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-
-#####################################################################################################################################
-#           Requête : Longueur totale des centerlines                                                                               #
-#####################################################################################################################################
-def sql_centerline_length():
-    global error_count
-
-    sql_query = """
-                Select 
-                       round(sum(LENGTH), 2) as Lg,
-                       round(sum(DUPLICATE_LENGTH),2) as Duplicate,
-                       round(sum(SURFACE_LENGTH),2) as Surface
-                       -- round(sum(LENGTH) + sum(DUPLICATE_LENGTH), 2)  as Total
-                from CENTRELINE length 
-                 """
-
-    try:
-        cursor.execute(sql_query)
-        result_ent = cursor.fetchall()
-
-        if len(result_ent) == 0:
-            error_count += 1
-            log.error("Attention aucune longueur dans le table des CENTRELINE")
-
-        else:
-            log.info(f"Table des CENTRELINE, longueur: {Colors.ENDC}{(result_ent)}")
-
-        return result_ent
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête (sql_centerline_length):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-
-#####################################################################################################################################
-#           Requête : Table des entrées  (Liste des entrées avec coordonnées)                                                       #
-#####################################################################################################################################
-def sql_liste_entree():
-    global error_count
-
-    sql_query = """
-                    select 
-                        STATION.ID, 
-                        STATION.NAME, 
-                        /*SURVEY.NAME, SURVEY.PARENT_ID, SURVEY.FULL_NAME, SURVEY.TITLE,*/ 
-                        round(STATION.X, 1), 
-                        round(STATION.Y, 1), 
-                        round(STATION.Z, 1) 
-                        /*, STATION_FLAG.FLAG , count(STATION.NAME) AS Nombre_Occurrences */
-                    from STATION 
-                    join STATION_FLAG on STATION_FLAG.STATION_ID = STATION.ID
-                    join SURVEY on SURVEY.ID = STATION.SURVEY_ID
-                    where STATION_FLAG.FLAG='ent' or STATION_FLAG.FLAG='fix' --and STATION.ID = 28548
-                    group by STATION.NAME , STATION.Y, STATION.Z 
-                    order by STATION.NAME ASC 
-                """
-
-    try:
-        cursor.execute(sql_query)
-        result_ent = cursor.fetchall()
-        # cursor.execute(sql_query)
-        # result_fix = cursor.fetchall()
-        if len(result_ent) == 0:
-            error_count += 1
-            log.warning("Attention aucune entrée ou point fix comptabilisé")
-        else:
-            log.info(f"Table des STATION entrée et fix, nbre: {Colors.ENDC}{len(result_ent)}")
-
-        return result_ent
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête 4 (sql_liste_entree):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-    return
-
-
-#####################################################################################################################################
-#              Requête : Table des séries vides                                                                                     #
-#####################################################################################################################################
-def sql_serie_vides():
-    global error_count
-
-    sql_query5 = """
-                 SELECT *                          
-                    FROM _SERIE
-                 WHERE _SERIE.SERIE_NBRE_SHOT = -1"""
-    try:
-        cursor.execute(sql_query5)  # Exécution de la requête SQL
-        retour = cursor.fetchall()
-        # if len(retour) == 0 :
-        #     print(f"Aucune séries vides {len(retour)}")
-        return retour
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête (sql_serie_vides): {Colors.ENDC}{e}")
-        error_count += 1
-        return None
-
-    return
-
-
-#####################################################################################################################################
-#              Requête : Table des séries vides                                                                                     #
-#####################################################################################################################################
-def sql_shot_full_name(station):
-    global error_count
-
-    try:
-        sql_query = f"""
-                        SELECT
-                            s.ID              AS shot_id,
-                            st_from.NAME      AS from_name, 
-                            st_to.NAME        AS to_name, 
-                            sv.FULL_NAME      AS survey_full_name
-                        FROM SHOT s
-                        JOIN CENTRELINE c
-                            ON c.ID = s.CENTRELINE_ID
-                        JOIN SURVEY sv
-                            ON sv.ID = c.SURVEY_ID
-                        JOIN STATION st_from
-                            ON st_from.ID = s.FROM_ID 
-                        JOIN STATION st_to
-                            ON st_to.ID = s.TO_ID 	
-                        WHERE s.ID = {station};
-                    """
-
-        cursor.execute(sql_query)  # Exécution de la requête SQL
-        retour = cursor.fetchall()
-
-        if len(retour) == 0:
-            log.warning(f"Aucune information sur la station ID (sql_shot_full_name){Colors.ENDC}{station}")
-            return ""
-
-        return f"{retour[0][1]} {retour[0][2]} @ {retour[0][3]}"
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête (sql_shot_full_name): {Colors.ENDC}{e}")
-        error_count += 1
-        return ""
-
-    return
-
-
-#####################################################################################################################################
-#               Requête: From_To (recherche si il y a un départ dans le sens From vers To depuis la station Current_Station_ID)     #
-#####################################################################################################################################
-def sql_station_depart(station):
-    global error_count
-
-    try:
-        cursor.execute(f"""
-                        -- Requête 6: Détection des départs depuis une station (visée directe)
-                        SELECT 
-                            SHOT.TO_ID as TO_ID_RESULT, 
-                            --_JONCTION.STATION_TYPE, 
-                            SHOT.LENGTH, 
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'srf' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_SRF,	
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'dpl' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_DPL,	
-                            -- SHOT_FLAG.FLAG as Type_Flag
-                            SHOT.ID 
-                        FROM SHOT  
-                        JOIN _JONCTION ON SHOT.TO_ID = _JONCTION.STATION_ID
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        WHERE SHOT.FROM_ID =  {station} AND _JONCTION.STATION_TYPE IS NULL
-                        -- AND ( SELECT SHOT.TO_ID FROM SHOT WHERE SHOT.FROM_ID = TO_ID_RESULT)
-            """)
-        retour = cursor.fetchall()
-        # if len(retour) == 0 : print(f"Aucun départ depuis la station: {station}")
-        return retour
-
-    except sqlite3.Error as e:
-        log.error(f"Lors de l'exécution de la requête (sql_station_depart), code:{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-    return
-
-
-#####################################################################################################################################
-#              Requête : To_From (recherche si il y a un départ dans le sens To vers From depuis la station Current_Station_ID)     #
-#####################################################################################################################################
-def sql_station_arrivee(station):
-    global error_count
-
-    try:
-        cursor.execute(f"""
-                        -- Requête 7: Détection des arrivées depuis une station (Visée inverse)
-                        SELECT 
-                            SHOT.FROM_ID as FROM_ID_RESULT, 
-                            --_JONCTION.STATION_TYPE, 
-                            SHOT.LENGTH, 
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'srf' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_SRF,	
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'dpl' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_DPL,
-                            SHOT.ID
-                            -- SHOT_FLAG.FLAG  
-                        FROM SHOT 
-                        JOIN _JONCTION ON SHOT.FROM_ID = _JONCTION.STATION_ID
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        WHERE SHOT.TO_ID = {station} AND _JONCTION.STATION_TYPE IS NULL
-                        --AND ( SELECT _JONCTION.STATION_TYPE FROM _JONCTION WHERE SHOT.TO_ID = FROM_ID_RESULT 
-                    """)
-        retour = cursor.fetchall()
-        # if len(retour) == 0 print(f"Aucune arrivée depuis  la station: {station}")
-        return retour
-
-    except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête 7 (sql_station_arrivee) code:{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-    return
-
-
-#####################################################################################################################################
-#                Bilan table série                                                                                                  #
-#####################################################################################################################################
-def sql_bilan_serie():
-    global error_count
-
-    try:
-        cursor.execute("""
-                        -- Bilan table série
-                        select 
-                            --STATION.NAME,
-                            -- sum(_SERIE.SERIE_LENGHT) as Total,
-                            round(sum(_SERIE.SERIE_LENGHT) - sum(_SERIE.SERIE_LENGHT_SURFACE)- sum(_SERIE.SERIE_LENGHT_DUPLICATE), 2) as Long,
-                            round(sum(_SERIE.SERIE_LENGHT_DUPLICATE),2) as Duplicate, 
-                            round(sum(_SERIE.SERIE_LENGHT_SURFACE),2) as Surface, 
-                            sum(_SERIE.SERIE_NBRE_SHOT) as Nbre_Shot,
-                            COUNT(*) AS Nbre_serie
-                        FROM _SERIE	
-                        JOIN STATION ON _SERIE.STATION_ENT_ID = STATION.ID
-                        """)
-        retour = cursor.fetchall()
-        return retour
-
-    except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête 11 (sql_bilan_serie):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-    return
-
-
-#####################################################################################################################################
-#                 Bilan table série By Réseaux                                                                                      #
-#####################################################################################################################################
-def sql_bilan_reseaux():
-    global error_count
-    global _largeurColTete
-
-    retour_totaux = []
-    retour_reseaux = []
-    retour_visee = []
-    retour_sans = []
-    retour = []
-    liste_entree = []
-    maps_length = []
-
-    try:
-        ###############################################################################################################
-        #  Liste des réseaux
-        ###############################################################################################################
-        cursor.execute("""
-            -- Bilan table série By Réseaux
-            select 
-                --SURVEY_RESEAU.TITLE as Réseau,
-                --SURVEY_RESEAU.NAME,
-                --SURVEY_RESEAU.ID,
-                RESEAU_ID,
-                --STATION.NAME as Nom,
-                -- sum(_SERIE.SERIE_LENGHT) as Total,
-                round(sum(_SERIE.SERIE_LENGHT) - sum(_SERIE.SERIE_LENGHT_SURFACE)- sum(_SERIE.SERIE_LENGHT_DUPLICATE), 2) as Long,
-                round(sum(_SERIE.SERIE_LENGHT_DUPLICATE),2) as Duplicate, 
-                round(sum(_SERIE.SERIE_LENGHT_SURFACE),2) as Surface, 
-                sum(_SERIE.SERIE_NBRE_SHOT) as Nbre_Shot,
-                SURVEY_JONCTION.ID
-                --COUNT(*) AS Nbre_serie
-                --round(max(STATION.Z),2) as Max_Z,
-                --round(min(STATION.Z),2) as Min_Z,
-                --max(STATION.Z) - min(STATION.Z) as Delta_Z
-            FROM _SERIE	
-            JOIN STATION ON _SERIE.STATION_ENT_ID = STATION.ID
-            JOIN SURVEY AS SURVEY_JONCTION ON STATION.SURVEY_ID = SURVEY_JONCTION.ID
-            JOIN SURVEY AS SURVEY_RESEAU ON SURVEY_JONCTION.PARENT_ID = SURVEY_RESEAU.ID
-            WHERE RESEAU_ID is not NULL and RESEAU_ID !=0
-            GROUP BY _SERIE.RESEAU_ID
-            ORDER BY Long DESC
-        """)
-        result = cursor.fetchall()
-
-        if len(result) > 0:
-            for row in result:
-                ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
-
-                result_shot = 0
-                liste_entree = []
-
-                cursor.execute(f"""
-                    select 
-                        COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                        count(_VISEE_FLAG.ID) as count,
-                        STATION_TO.NAME as To_Name	
-                    from _VISEE_FLAG 
-                    JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                    JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                    LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                    WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG is null and _VISEE_FLAG.RESEAU_ID ={row[0]}
-                """)
-                _result_length = cursor.fetchall()
-                result_length = float(_result_length[0][0])
-                result_shot = int(_result_length[0][1])
-
-                cursor.execute(f"""
-                    select 
-                        COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                        count(_VISEE_FLAG.ID) as count,
-                        STATION_TO.NAME as To_Name	
-                    from _VISEE_FLAG 
-                    JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                    JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                    LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                    WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='dpl' and _VISEE_FLAG.RESEAU_ID ={row[0]}
-                """)
-                _result_length_dpl = cursor.fetchall()
-                result_length_dpl = float(_result_length_dpl[0][0])
-                result_shot += int(_result_length_dpl[0][1])
-
-                cursor.execute(f"""
-                    select 
-                        COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                        count(_VISEE_FLAG.ID) as count,
-                        STATION_TO.NAME as To_Name	
-                    from _VISEE_FLAG 
-                    JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                    JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                    LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                    WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='srf' and _VISEE_FLAG.RESEAU_ID ={row[0]}
-                """)
-                _result_length_srf = cursor.fetchall()
-                result_length_srf = float(_result_length_srf[0][0])
-                result_shot += int(_result_length_srf[0][1])
-
-                cursor.execute(f""" 
-                    SELECT DISTINCT
-                        _RESEAU.RESEAU_NAME,
-                        _RESEAU.RESEAU_SURVEY_ID
-                    FROM _RESEAU
-                    WHERE _RESEAU.RESEAU_ID ={row[0]};
-                """)
-                reseau = cursor.fetchall()
-
-                maps_length = sql_maps_length(reseau[0][1])
-                if maps_length is not None:
-                    maps_length_pcent = maps_length[0][3] / result_length * 100
-                else:
-                    maps_length_pcent = 0.0
-
-                _reseau = ", ".join(str(item[0]).strip() for item in reseau if item[0] is not None and str(item[0]).strip())
-
-                if not _reseau:
-                    _reseau = f"Réseau {row[0]}"
-
-                elif _reseau == "None":
-                    _reseau = ""
-
-                cursor.execute(f""" 
-                    -- Liste des entrée dans la table _RESEAU 
-                    SELECT 
-                        --_RESEAU.ENT_1 AS ENT_ID,
-                        --_RESEAU.RESEAU_ID,
-                        STATION.NAME,
-                        SURVEY.NAME AS Survey_Name,
-                        SURVEY.TITLE AS Survey_Title 
-                        --STATION.Z
-                    FROM _RESEAU 
-                    JOIN STATION ON _RESEAU.ENT_1 = STATION.ID
-                    JOIN SURVEY ON STATION.SURVEY_ID = SURVEY.ID
-                    WHERE RESEAU_ID = {row[0]}
-                    UNION --ALL
-                    SELECT 
-                        --_RESEAU.ENT_2 AS ENT_ID,
-                        --_RESEAU.RESEAU_ID,
-                        STATION.NAME,
-                        SURVEY.NAME AS Survey_Name,
-                        SURVEY.TITLE AS Survey_Title 
-                        --STATION.Z
-                    FROM _RESEAU
-                    JOIN STATION ON _RESEAU.ENT_2 = STATION.ID
-                    JOIN SURVEY ON STATION.SURVEY_ID = SURVEY.ID 
-                    WHERE RESEAU_ID =  {row[0]}
-                    GROUP BY STATION.NAME
-                    ORDER BY STATION.NAME 
-                    --ORDER BY STATION.Z DESC
-                """)
-                liste_entree = cursor.fetchall()
-
-                _liste_ent = ", ".join("" if entree[2] is None or str(entree[2]).strip() == "None" else str(entree[2]).strip() for entree in liste_entree)
-
-                if len(_liste_ent) > _largeurColTete:
-                    _largeurColTete = len(_liste_ent) + 2
-
-                ligne[0] = str(_reseau)
-                ligne[1] = str(_liste_ent.ljust(_largeurColTete))  # Liste Entrées
-                ligne[2] = str(len(liste_entree))  # Nre Entrées
-                ligne[3] = str(f"{result_length:.2f}")  # Dev.
-                ligne[5] = str(f"{result_length_dpl:.2f}")  # Dupl.
-                ligne[6] = str(f"{result_length_srf:.2f}")  # Surf.
-                ligne[7] = str(result_shot)  # Visées
-
-                cursor.execute(f""" 
-                    -- Requête pour rechercher le point bas d'un réseau / entrée
-                    SELECT
-                        STATION.name,
-                        STATION.Z as Min
-                    from STATION 
-                    join (
-                        select Min(STATION.Z) as Val_Min
-                        from STATION
-                        join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                        WHERE _JONCTION.RESEAU_ID = {row[0]}
-                    ) min on STATION.Z = min.Val_Min
-                    LIMIT 1
-                """)
-                altitude_min = cursor.fetchall()
-
-                ligne[8] = str(altitude_min[0][0])
-                ligne[9] = str(f"{altitude_min[0][1]:.2f}")
-
-                cursor.execute(f""" 
-                    -- Requête pour rechercher le point haut  d'un réseau / entrée
-                    SELECT
-                        STATION.name,
-                        STATION.Z as Max
-                    from STATION 
-                    join (
-                        select Max(STATION.Z) as Val_Max
-                        from STATION
-                        join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                        WHERE _JONCTION.RESEAU_ID = {row[0]}
-                    ) max on STATION.Z = max.Val_Max
-                    LIMIT 1
-                """)
-                altitude_max = cursor.fetchall()
-
-                ligne[10] = str(altitude_max[0][0])
-                ligne[11] = str(f"{altitude_max[0][1]:.2f}")
-                ligne[4] = str(f"{altitude_max[0][1] - altitude_min[0][1]:.2f}")
-                ligne[12] = f"{maps_length_pcent:.0f}%"
-
-                for i in range(11):
-                    ligne[i + 1] = ligne[i + 1].ljust(_largeurCol)
-
-                retour_reseaux.append(ligne)
-
-        ###############################################################################################################
-        #  Liste des visées non raccordées
-        ###############################################################################################################
-        cursor.execute("""
-            SELECT 
-                sum (SHOT.LENGTH) as Long
-            FROM _VISEE_FLAG
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            JOIN STATION AS STATION_FROM ON SHOT.FROM_ID = STATION_FROM.ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            JOIN _JONCTION AS JONCTION_FROM ON SHOT.FROM_ID = JONCTION_FROM.ID
-            JOIN _JONCTION AS JONCTION_TO ON SHOT.TO_ID = JONCTION_TO.ID
-            WHERE _VISEE_FLAG.SERIE_ID is NULL and SHOT_FLAG.FLAG is NULL 
-        """)
-        result_long = cursor.fetchall()
-
-        if result_long[0][0] is None:
-            _result_long = 0.0
-        else:
-            _result_long = result_long[0][0]
-
-        cursor.execute("""
-            SELECT 
-                sum (SHOT.LENGTH) as Long
-            FROM _VISEE_FLAG
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            JOIN STATION AS STATION_FROM ON SHOT.FROM_ID = STATION_FROM.ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            JOIN _JONCTION AS JONCTION_FROM ON SHOT.FROM_ID = JONCTION_FROM.ID
-            JOIN _JONCTION AS JONCTION_TO ON SHOT.TO_ID = JONCTION_TO.ID
-            WHERE _VISEE_FLAG.SERIE_ID is NULL and SHOT_FLAG.FLAG ='dpl' 
-        """)
-        result_dpl = cursor.fetchall()
-
-        if result_dpl[0][0] is None:
-            _result_dpl = 0.0
-
-        else:
-            _result_dpl = result_dpl[0][0]
-
-        cursor.execute("""
-            SELECT 
-                sum (SHOT.LENGTH) as Long
-            FROM _VISEE_FLAG
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            JOIN STATION AS STATION_FROM ON SHOT.FROM_ID = STATION_FROM.ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            JOIN _JONCTION AS JONCTION_FROM ON SHOT.FROM_ID = JONCTION_FROM.ID
-            JOIN _JONCTION AS JONCTION_TO ON SHOT.TO_ID = JONCTION_TO.ID
-            WHERE _VISEE_FLAG.SERIE_ID is NULL and SHOT_FLAG.FLAG ='srf' 
-        """)
-        result_srf = cursor.fetchall()
-
-        if result_srf[0][0] is None:
-            _result_srf = 0.0
-
-        else:
-            _result_srf = result_srf[0][0]
-
-        cursor.execute("""
-            SELECT 
-                count (SHOT.LENGTH) as Long
-            FROM _VISEE_FLAG
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            JOIN STATION AS STATION_FROM ON SHOT.FROM_ID = STATION_FROM.ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            JOIN _JONCTION AS JONCTION_FROM ON SHOT.FROM_ID = JONCTION_FROM.ID
-            JOIN _JONCTION AS JONCTION_TO ON SHOT.TO_ID = JONCTION_TO.ID
-            WHERE _VISEE_FLAG.SERIE_ID is NULL --and SHOT_FLAG.FLAG ='srf' 
-        """)
-        result_count = cursor.fetchall()
-
-        if result_count[0][0] is None:
-            _result_count = 0.0
-
-        else:
-            _result_count = result_count[0][0]
-
-        ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
-        _liste_ent = "Visée(s) non raccordées"
-        _liste_ent = _liste_ent.ljust(_largeurColTete)
-        ligne[0] = " "
-        ligne[1] = str(_liste_ent)
-        ligne[2] = "0"
-        ligne[3] = str(f"{_result_long:.2f}")
-        ligne[5] = str(f"{_result_dpl:.2f}")
-        ligne[6] = str(f"{_result_srf:.2f}")
-        ligne[7] = str(_result_count)
-
-        cursor.execute(""" 
-            -- Requête pour rechercher le point bas d'un réseau / entrée
-            SELECT
-                STATION.name,
-                STATION.Z as Min
-            from STATION 
-            join (
-                select Min(STATION.Z) as Val_Min
-                from STATION
-                join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                WHERE _JONCTION.SERIE_ID is null 
-            ) min on STATION.Z = min.Val_Min
-            LIMIT 1
-        """)
-        altitude_min = cursor.fetchall()
-
-        if len(altitude_min) == 0:
-            _altitude_min = 0.0
-            _altitude_min_name = "None"
-
-        else:
-            _altitude_min = altitude_min[0][1]
-            _altitude_min_name = str(altitude_min[0][0])
-
-        ligne[8] = str(_altitude_min_name)
-        ligne[9] = str(f"{_altitude_min:.2f}")
-
-        cursor.execute(""" 
-            -- Requête pour rechercher le point haut d'un réseau / entrée
-            SELECT
-                STATION.name,
-                STATION.Z as Max
-            from STATION 
-            join (
-                select Max(STATION.Z) as Val_Max
-                from STATION
-                join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                WHERE _JONCTION.SERIE_ID is null 
-            ) max on STATION.Z = max.Val_Max
-            LIMIT 1
-        """)
-        altitude_max = cursor.fetchall()
-
-        if len(altitude_max) == 0:
-            _altitude_max = 0.0
-            _altitude_max_name = "None"
-
-        else:
-            _altitude_max = altitude_max[0][1]
-            _altitude_max_name = str(altitude_max[0][0])
-
-        ligne[8] = str(_altitude_max_name)
-        ligne[9] = str(f"{_altitude_max:.2f}")
-        ligne[4] = "-"  # "{:.2f}".format(altitude_max[0][1] - altitude_min[0][1])
-        ligne[12] = "-"
-
-        for i in range(11):
-            ligne[i + 1] = ligne[i + 1].ljust(_largeurCol)
-
-        if _result_long != 0 or _result_dpl != 0 or _result_srf != 0 or _result_count != 0:
-            retour_visee.append(ligne)
-
-        ###############################################################################################################
-        #  Totaux
-        ###############################################################################################################
-        result_shot = 0
-
-        cursor.execute("""
-            select 
-                COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                count(_VISEE_FLAG.ID) as count,
-                STATION_TO.NAME as To_Name	
-            from _VISEE_FLAG 
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG is not 'srf' AND SHOT_FLAG.FLAG is not 'dpl'
-        """)
-        _result_length = cursor.fetchall()  # Visées normales & Approximates (apx)
-
-        result_length = float(_result_length[0][0])
-        result_shot = int(_result_length[0][1])
-
-        cursor.execute("""
-            SELECT 
-                COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                count(_VISEE_FLAG.ID) as count,
-                STATION_TO.NAME as To_Name	
-            FROM _VISEE_FLAG 
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='dpl' 
-        """)
-        _result_length_dpl = cursor.fetchall()
-        result_length_dpl = float(_result_length_dpl[0][0])
-        result_shot += int(_result_length_dpl[0][1])
-
-        cursor.execute("""
-            SELECT 
-                COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                count(_VISEE_FLAG.ID) as count,
-                STATION_TO.NAME as To_Name	
-            FROM _VISEE_FLAG 
-            JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-            JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-            LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-            WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='srf' 
-        """)
-        _result_length_srf = cursor.fetchall()
-
-        result_length_srf = float(_result_length_srf[0][0])
-        result_shot += int(_result_length_srf[0][1])
-
-        cursor.execute("""
-            -- Bilan table _VISEE_FLAG By entrées
-            select 
-                ENTREE_ID
-                --STATION.NAME
-            FROM _VISEE_FLAG	
-            JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
-            WHERE SERIE_ID >0
-            GROUP BY _VISEE_FLAG.ENTREE_ID
-        """)
-
-        _result_entrees = cursor.fetchall()
-
-        _total_entrees_topo = len(_result_entrees)
-        cursor.execute("""
-            SELECT
-                SURVEY.ID
-                -- SURVEY.PARENT_ID
-            FROM SURVEY
-            WHERE SURVEY.PARENT_ID =='1';
-        """)
-        ID = cursor.fetchall()
-        maps_length = sql_maps_length(ID[0][0])
-
-        if maps_length is not None:
-            maps_length_pcent = maps_length[0][3] / result_length * 100
-        else:
-            maps_length_pcent = 0.0
-
-        result2 = sql_liste_entree()
-        _total_entrees_non_topo = len(result2) - _total_entrees_topo  # type: ignore
-
-        if _result_length[0][1] != None:
-            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
-
-            ligne[0] = " "
-            ligne[1] = str("Totaux".ljust(_largeurColTete))  # Liste Entrées
-            ligne[2] = str(f"{len(result2):.0f}")  # type: ignore    # Nre Ent.
-            ligne[3] = str(f"{result_length:.2f}")  # Dev.
-            ligne[5] = str(f"{result_length_dpl:.2f}")  # Dupl.
-            ligne[6] = str(f"{result_length_srf:.2f}")  # Surf.
-            ligne[7] = str(result_shot)  # Visées
-
-            cursor.execute(""" 
-                -- Requête pour rechercher le point bas d'un réseau / entrée
-                SELECT
-                    STATION.name,
-                    STATION.Z as Min
-                from STATION 
-                join (
-                    select Min(STATION.Z) as Val_Min
-                    from STATION
-                    join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                ) min on STATION.Z = min.Val_Min
-                LIMIT 1
-            """)
-            altitude_min = cursor.fetchall()
-
-            ligne[8] = str(altitude_min[0][0])
-            ligne[9] = str(altitude_min[0][1])
-
-            cursor.execute(""" 
-                -- Requête pour rechercher le point haut d'un réseau / entrée
-                SELECT
-                    STATION.name,
-                    STATION.Z as Max
-                from STATION 
-                join (
-                    select Max(STATION.Z) as Val_Max
-                    from STATION
-                    join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                ) max on STATION.Z = max.Val_Max
-                LIMIT 1
-            """)
-            altitude_max = cursor.fetchall()
-
-            ligne[10] = str(altitude_max[0][0])
-            ligne[11] = str(f"{altitude_max[0][1]:.2f}")
-            ligne[4] = str(f"{(altitude_max[0][1] - altitude_min[0][1]):.2f}")
-            ligne[12] = f"{maps_length_pcent:.0f}%"
-
-            for i in range(11):
-                ligne[i + 1] = ligne[i + 1].ljust(_largeurCol)
-
-            retour_totaux.append(ligne)
-
-        else:
-            _total_entrees_non_topo = 0
-            _total_entrees_topo = 0
-
-        ###############################################################################################################
-        #  Liste des entrées uniques
-        ###############################################################################################################
-        cursor.execute("""
-            -- Bilan table _VISEE_FLAG By entrées
-            select 
-                ENTREE_ID,
-                STATION.NAME,
-                STATION.SURVEY_ID,
-                SURVEY.NAME AS Survey_Name,
-                SURVEY.TITLE AS Survey_Title 
-            FROM _VISEE_FLAG	
-            JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
-            JOIN SURVEY ON STATION.SURVEY_ID = SURVEY.ID
-            WHERE RESEAU_ID ==0 or RESEAU_ID is null and SERIE_ID >0
-            GROUP BY _VISEE_FLAG.ENTREE_ID
-        """)
-        result = cursor.fetchall()
-
-        for row in result:
-            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
-            result_shot = 0
-            survey = []
-
-            survey = sql_parents_survey(row[2])
-
-            if len(survey) == 0:  # type: ignore
-                _survey = " "
-
-            elif len(survey) >= 3:  # type: ignore
-                _survey = survey[len(survey) - 3][2]  # type: ignore
-
-            else:
-                print(survey)
-                _survey = survey[len(survey) - 1][2]  # type: ignore
-
-            cursor.execute(f"""
-                select 
-                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                    count(_VISEE_FLAG.ID) as count,
-                    STATION_TO.NAME as To_Name	
-                from _VISEE_FLAG 
-                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG is null and _VISEE_FLAG.ENTREE_ID ={row[0]}
-            """)
-            _result_length = cursor.fetchall()
-
-            result_length = float(_result_length[0][0])
-            result_shot = int(_result_length[0][1])
-
-            cursor.execute(f"""
-                select 
-                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                    count(_VISEE_FLAG.ID) as count,
-                    STATION_TO.NAME as To_Name	
-                from _VISEE_FLAG 
-                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='dpl' and _VISEE_FLAG.ENTREE_ID ={row[0]}
-            """)
-            _result_length_dpl = cursor.fetchall()
-
-            result_length_dpl = float(_result_length_dpl[0][0])
-            result_shot += int(_result_length_dpl[0][1])
-
-            cursor.execute(f"""
-                select 
-                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                    count(_VISEE_FLAG.ID) as count,
-                    STATION_TO.NAME as To_Name	
-                from _VISEE_FLAG 
-                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='srf' and _VISEE_FLAG.ENTREE_ID ={row[0]}
-            """)
-            _result_length_srf = cursor.fetchall()
-
-            result_length_srf = float(_result_length_srf[0][0])
-            result_shot += int(_result_length_srf[0][1])
-
-            maps_length = sql_maps_length(row[0])
-            if maps_length is not None and result_length != 0.0:
-                maps_length_pcent = maps_length[0][3] / result_length * 100
-
-            else:
-                maps_length_pcent = 0.0
-
-            if result_length_srf == 0.0 and result_length == 0.0 and result_length_dpl == 0.0:
-                _total_entrees_non_topo += 1
-
-            else:
-                ligne[0] = str(_survey)
-                ligne[1] = str(row[4]).ljust(_largeurColTete)
-                ligne[2] = "1"
-                ligne[3] = str(f"{result_length:.2f}")  # Dev.
-                ligne[5] = str(f"{result_length_dpl:.2f}")  # Dupl.
-                ligne[6] = str(f"{result_length_srf:.2f}")  # Surf.
-                ligne[7] = str(result_shot)  # Visées
-
-                cursor.execute(f""" 
-                    -- Requête pour rechercher le point bas d'un réseau / entrée
-                    SELECT
-                        STATION.name,
-                        STATION.Z as Min
-                    from STATION 
-                    join (
-                        select Min(STATION.Z) as Val_Min
-                        from STATION
-                        join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                        WHERE _JONCTION.ENTREE_ID = {row[0]}
-                    ) min on STATION.Z = min.Val_Min
-                    LIMIT 1
-                """)
-                altitude_min = cursor.fetchall()
-
-                ligne[8] = str(altitude_min[0][0])
-                ligne[9] = str(f"{altitude_min[0][1]:.2f}")
-
-                cursor.execute(f""" 
-                    -- Requête pour rechercher le point haut d'un réseau / entrée
-                    SELECT
-                        STATION.name,
-                        STATION.Z as Max
-                    from STATION 
-                    join (
-                        select Max(STATION.Z) as Val_Max
-                        from STATION
-                        join _JONCTION on STATION.ID = _JONCTION.STATION_ID
-                        WHERE _JONCTION.ENTREE_ID = {row[0]}
-                    ) max on STATION.Z = max.Val_Max
-                    LIMIT 1
-                """)
-                altitude_max = cursor.fetchall()
-
-                ligne[10] = str(altitude_max[0][0])
-                ligne[11] = str(f"{altitude_max[0][1]:.2f}")
-                ligne[4] = str(f"{(altitude_max[0][1] - altitude_min[0][1]):.2f}")
-                ligne[12] = f"{maps_length_pcent:.0f}%"  # type: ignore
-
-                for i in range(11):
-                    ligne[i + 1] = ligne[i + 1].ljust(_largeurCol)
-
-                retour_reseaux.append(ligne)
-
-        ###############################################################################################################
-        #  Entrées sans topo
-        ###############################################################################################################
-        ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
-
-        if _total_entrees_non_topo >= 1:
-            ligne[0] = " "
-            ligne[1] = str("Entrée(s) sans topographie".ljust(_largeurColTete))
-            ligne[2] = str(_total_entrees_non_topo)
-            ligne[3] = " - "
-            ligne[4] = " - "
-            ligne[5] = " - "
-            ligne[6] = " - "
-            ligne[7] = " - "
-            ligne[8] = " - "
-            ligne[9] = " - "
-            ligne[10] = " - "
-            ligne[11] = " - "
-            ligne[12] = " - "
-
-            for i in range(11):
-                ligne[i + 1] = ligne[i + 1].ljust(_largeurCol)
-
-            retour_sans.append(ligne)
-
-        ###############################################################################################################
-        #  Tri et résultats
-        ###############################################################################################################
-        _corps_retour = []
-        lignes_isolees = []
-        groupes_tries = []
-        COLONNES_TOTAL = (2, 3, 4, 5, 6, 7)  # Colonnes numériques à additionner dans les sous-totaux
-        groupes = defaultdict(list)
-        entetes = [
-            "Réseaux",
-            "Entrée(s)",
-            "Nbre",
-            "Dev.(m)",
-            "Prof.(m)",
-            "Dupl.(m)",
-            "Surf.(m)",
-            "Visées",
-            "ID Sta.",
-            "Alt. min(m)",
-            "ID Sta.",
-            "Alt. max(m)",
-            "Avt. dessin (%)",
-        ]
-        entetes[0] = entetes[0].ljust(_largeurColTete)
-
-        for i in range(10):
-            entetes[i + 1] = entetes[i + 1].ljust(_largeurCol)
-
-        for element in retour_reseaux:
-            reseau = element[0]
-
-            if reseau is not None and str(reseau).strip():
-                groupes[str(reseau).strip()].append(element)
-
-            else:
-                lignes_isolees.append(element)
-
-        # Ajouter les lignes sans réseau à la fin, triées par développement
-        _corps_retour.extend(sorted(lignes_isolees, key=cle_tri, reverse=True))
-
-        for reseau, lignes in groupes.items():
-            lignes_triees = sorted(lignes, key=cle_tri, reverse=True)
-
-            # Une seule ligne : aucun sous-total à calculer
-            if len(lignes_triees) == 1:
-                valeur_tri = valeur_numerique(lignes_triees[0][3])
-
-                groupes_tries.append({"reseau": reseau, "total": None, "lignes": lignes_triees, "valeur_tri": valeur_tri})
-                continue
-
-            # Plusieurs lignes : calcul du sous-total
-            sous_total = list(lignes_triees[0])
-
-            for colonne in COLONNES_TOTAL:
-                total = sum(valeur_numerique(ligne[colonne]) or 0 for ligne in lignes_triees)
-                sous_total[colonne] = str(total)
-
-            sous_total[0] = "*" + str(sous_total[0]) + "*"
-            sous_total[1] = "*-*"
-            sous_total[2] = f"*{sous_total[2][:-2]}*"
-            sous_total[4] = f"*{format_french_number(sous_total[4])}*"
-            sous_total[5] = f"*{format_french_number(sous_total[5])}*"
-            sous_total[6] = f"*{format_french_number(sous_total[6])}*"
-            sous_total[7] = f"*{sous_total[7][:-2]}*"
-            sous_total[8] = " "
-            sous_total[9] = " "
-            sous_total[10] = " "
-            sous_total[11] = " "
-            sous_total[12] = " "
-
-            valeur_tri = valeur_numerique(sous_total[3])
-            groupes_tries.append({"reseau": reseau, "total": sous_total, "lignes": lignes_triees, "valeur_tri": valeur_tri})
-
-        # Trier les groupes selon leur développement total décroissant
-        groupes_tries.sort(key=lambda groupe: groupe["valeur_tri"] if groupe["valeur_tri"] is not None else float("-inf"), reverse=True)
-
-        # Construire le résultat final : détails puis sous-total si nécessaire
-        for groupe in groupes_tries:
-            _corps_retour.extend(groupe["lignes"])
-
-            if groupe["total"] is not None:
-                groupe["total"][3] = f"*{format_french_number(groupe['total'][3])}*"
-                _corps_retour.append(groupe["total"])
-
-        if len(retour_visee) > 0:
-            retour += retour_visee
-
-        if len(retour_sans) > 0:
-            retour += retour_sans
-
-        # Tri indépendant des lignes de retour
-        _corps_retour2 = sorted(retour, key=cle_tri, reverse=True)
-
-        # Résultat final
-        _retour = [entetes] + retour_totaux + _corps_retour + _corps_retour2
-
-        # print("\nRetour")
-        # print("\n".join(f"[{i:03}] {str(ligne).replace(' ', '')}" for i, ligne in enumerate(_retour)))
-
-        return _retour  # type: ignore
-
-    except sqlite3.Error as e:
-        log.error(f"Erreur lors de l'exécution de la requête (sql_bilan_reseaux):{Colors.ENDC} {e}")
-        error_count += 1
-        return retour
-
-    return
-
-
-#####################################################################################################################################
-#            Optimisation, création des indexes                                                                                     #
-#####################################################################################################################################
-def sql_optimisation():
-    """
-    Création des index d’optimisation pour les requêtes de synthèse Therion.
-    Compatible SQLite / PostgreSQL / MySQL.
-
-    Parameters
-    ----------
-    cursor : DB cursor
-        Curseur SQL actif
-    verbose : bool
-        Affiche les index créés
-    """
-    global error_count
-
-    try:
-        indexes = [
-            # _SERIE
-            (
-                "idx_serie_reseau",
-                """
-                CREATE INDEX IF NOT EXISTS idx_serie_reseau
-                ON _SERIE (RESEAU_ID)
-            """,
-            ),
-            (
-                "idx_serie_station",
-                """
-                CREATE INDEX IF NOT EXISTS idx_serie_station
-                ON _SERIE (STATION_ENT_ID)
-            """,
-            ),
-            (
-                "idx_serie_reseau_station",
-                """
-                CREATE INDEX IF NOT EXISTS idx_serie_reseau_station
-                ON _SERIE (RESEAU_ID, STATION_ENT_ID)
-            """,
-            ),
-            # STATION
-            (
-                "idx_station_survey",
-                """
-                CREATE INDEX IF NOT EXISTS idx_station_survey
-                ON STATION (SURVEY_ID)
-            """,
-            ),
-            # SURVEY
-            (
-                "idx_survey_parent",
-                """
-                CREATE INDEX IF NOT EXISTS idx_survey_parent
-                ON SURVEY (PARENT_ID)
-            """,
-            ),
-        ]
-
-        for name, sql in indexes:
-            cursor.execute(sql)
-
-        return
-
-    except Exception as e:  # noqa: BLE001
-        log.error(f"Erreur lors de l'exécution de la requête (sql_optimisation):{Colors.ENDC} {e}")
-        error_count += 1
-        return
-
-
-#####################################################################################################################################
-#                 Nom de base de la base de donnée                                                                                  #
-#####################################################################################################################################
-def sql_base_name():
-    global error_count
-
-    try:
-        cursor.execute("""
-            SELECT 
-                SURVEY.TITLE
-            FROM SURVEY
-            WHERE PARENT_ID = 1
-        """)
-        result = cursor.fetchall()
-
-        return str(result[0][0])
-
-    except sqlite3.Error as e:
-        log.error(f"Exécution de la requête (sql_base_name):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-    except Exception as e:  # noqa: BLE001
-        log.error(f"Exécution de sql_base_name:{Colors.ENDC} {e}")
-        error_count += 1
-
-    return None
-
-
-#####################################################################################################################################
-#                 Bilan topo par années                                                                                             #
-#####################################################################################################################################
-def sql_bilan_annee():
-    global error_count
-
-    try:
-        retour = []
-
-        cursor.execute("""
-            select strftime('%Y', TOPO_DATE) as annee
-            from CENTRELINE 
-            Where TOPO_DATE is not NULL
-            order by TOPO_DATE
-        """)
-        result = cursor.fetchall()
-
-        entetes = ["Année", "Dev.(m)", "Cumul (m)", "Dupl.(m)", "Cumul (m)", "Surf.(m)", "Cumul (m)"]
-        cumul = 0.0
-        cumul_dpl = 0.0
-        cumul_srf = 0.0
-
-        for i in range(6):
-            entetes[i] = entetes[i].ljust(_largeurCol)
-        retour.append(entetes)
-
-        #            topo sans année
-        cursor.execute("""
-            select 
-                COALESCE( sum(LENGTH), 0), 
-                COALESCE (sum(DUPLICATE_LENGTH), 0),
-                COALESCE( sum(SURFACE_LENGTH), 0) 
-            from CENTRELINE 
-            where TOPO_DATE IS NULL 
-        """)
-        bilan_annee = cursor.fetchall()
-
-        if (len(bilan_annee) >= 1) and ((float(bilan_annee[0][0]) > 0.0) or (float(bilan_annee[0][1]) > 0.0) or (float(bilan_annee[0][2]) > 0.0)):
-            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
-
-            cumul += bilan_annee[0][0]
-            cumul_dpl += bilan_annee[0][1]
-            cumul_srf += bilan_annee[0][2]
-            ligne[0] = "-"
-            ligne[1] = str("{:.2f}".format(bilan_annee[0][0]))  # noqa: UP032
-            ligne[2] = str("{:.2f}".format(cumul))  # noqa: UP032
-            ligne[3] = str("{:.2f}".format(bilan_annee[0][1]))  # noqa: UP032
-            ligne[4] = str("{:.2f}".format(cumul_dpl))  # noqa: UP032
-            ligne[5] = str("{:.2f}".format(bilan_annee[0][2]))  # noqa: UP032
-            ligne[6] = str("{:.2f}".format(cumul_srf))  # noqa: UP032
-
-            for i in range(6):
-                ligne[i] = ligne[i].ljust(_largeurCol)
-            retour.append(ligne)
-
-        #            années standard
-        debut = int(result[0][0])
-        fin = int(result[len(result) - 1][0])
-
-        PlotExploYears(output_file_name_year, [debut, fin])
-
-        for annee in range(debut, fin + 1, 1):
-            cursor.execute(f"""
-                select 
-                    COALESCE (sum(LENGTH), 0), 
-                    COALESCE (sum(DUPLICATE_LENGTH), 0), 
-                    COALESCE (sum(SURFACE_LENGTH), 0)
-                from CENTRELINE 
-                where TOPO_DATE between '{annee}-01-01' and '{annee}-12-31';
-            """)
-            bilan_annee = cursor.fetchall()
-
-            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
-
-            cumul += bilan_annee[0][0]
-            cumul_dpl += bilan_annee[0][1]
-            cumul_srf += bilan_annee[0][2]
-            ligne[0] = str(f"{annee:.0f}")
-            ligne[1] = str(f"{bilan_annee[0][0]:.2f}")
-            ligne[2] = str(f"{cumul:.2f}")
-            ligne[3] = str(f"{bilan_annee[0][1]:.2f}")
-            ligne[4] = str(f"{cumul_dpl:.2f}")
-            ligne[5] = str(f"{bilan_annee[0][2]:.2f}")
-            ligne[6] = str(f"{cumul_srf:.2f}")
-
-            for i in range(6):
-                ligne[i] = ligne[i].ljust(_largeurCol)
-            retour.append(ligne)
-
-        return retour  # type: ignore
-
-    except sqlite3.Error as e:
-        log.error(f"Exécution de la requête (sql_bilan_annee):{Colors.ENDC} {e}")
-        error_count += 1
-        return None
-
-    except Exception as e:  # noqa: BLE001
-        log.error(f"Exécution de sql_bilan_annee:{Colors.ENDC} {e}")
-        error_count += 1
-
-    return None
-
-
-#####################################################################################################################################
 #            diagramme de "rose"                                                                                                    #
 #####################################################################################################################################
-def Rose(graph_name, bins=72):
+def rose(graph_name, bins=72):
     """
     Plot a Rose diagram of the entire database
 
@@ -3104,7 +1632,7 @@ def Rose(graph_name, bins=72):
 #####################################################################################################################################
 #            diagramme de longueurs de visées                                                                                       #
 #####################################################################################################################################
-def Shot_lengths_histogram(graph_name, bins=72, log=None):
+def shot_lengths_histogram(graph_name, bins=72, log=None):
     """
     Plot the histogram of the lengths of the shots for the entire database
 
@@ -3137,7 +1665,7 @@ def Shot_lengths_histogram(graph_name, bins=72, log=None):
 #####################################################################################################################################
 #            diagrammes par années                                                                                                  #
 #####################################################################################################################################
-def PlotExploYears(graph_name, rangeyear=[1959, datetime.now().year], systems=None):  # noqa: B006, B008, DTZ005
+def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=None):  # noqa: B006, B008, DTZ005
     """
     Args:
             conn (sqlite_db): database sqlite
@@ -3287,6 +1815,591 @@ def PlotExploYears(graph_name, rangeyear=[1959, datetime.now().year], systems=No
 
 
 #####################################################################################################################################
+#                 Bilan topo par années                                                                                             #
+#####################################################################################################################################
+def bilan_annee(cursor):
+    try:
+        retour = []
+
+        cursor.execute("""
+            select strftime('%Y', TOPO_DATE) as annee
+            from CENTRELINE 
+            Where TOPO_DATE is not NULL
+            order by TOPO_DATE
+        """)
+        result = cursor.fetchall()
+
+        entetes = ["Année", "Dev.(m)", "Cumul (m)", "Dupl.(m)", "Cumul (m)", "Surf.(m)", "Cumul (m)"]
+        cumul = 0.0
+        cumul_dpl = 0.0
+        cumul_srf = 0.0
+
+        for i in range(6):
+            entetes[i] = entetes[i].ljust(globalDat._largeurCol)
+
+        retour.append(entetes)
+
+        # topo sans année
+        cursor.execute("""
+            select 
+                COALESCE( sum(LENGTH), 0), 
+                COALESCE (sum(DUPLICATE_LENGTH), 0),
+                COALESCE( sum(SURFACE_LENGTH), 0) 
+            from CENTRELINE 
+            where TOPO_DATE IS NULL 
+        """)
+        bilan_annee = cursor.fetchall()
+
+        if (len(bilan_annee) >= 1) and ((float(bilan_annee[0][0]) > 0.0) or (float(bilan_annee[0][1]) > 0.0) or (float(bilan_annee[0][2]) > 0.0)):
+            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
+
+            cumul += bilan_annee[0][0]
+            cumul_dpl += bilan_annee[0][1]
+            cumul_srf += bilan_annee[0][2]
+            ligne[0] = "-"
+            ligne[1] = str("{:.2f}".format(bilan_annee[0][0]))  # noqa: UP032
+            ligne[2] = str("{:.2f}".format(cumul))  # noqa: UP032
+            ligne[3] = str("{:.2f}".format(bilan_annee[0][1]))  # noqa: UP032
+            ligne[4] = str("{:.2f}".format(cumul_dpl))  # noqa: UP032
+            ligne[5] = str("{:.2f}".format(bilan_annee[0][2]))  # noqa: UP032
+            ligne[6] = str("{:.2f}".format(cumul_srf))  # noqa: UP032
+
+            for i in range(6):
+                ligne[i] = ligne[i].ljust(globalDat._largeurCol)
+            retour.append(ligne)
+
+        #            années standard
+        debut = int(result[0][0])
+        fin = int(result[len(result) - 1][0])
+
+        plot_explo_years(output_file_name_year, [debut, fin])
+
+        for annee in range(debut, fin + 1, 1):
+            cursor.execute(f"""
+                select 
+                    COALESCE (sum(LENGTH), 0), 
+                    COALESCE (sum(DUPLICATE_LENGTH), 0), 
+                    COALESCE (sum(SURFACE_LENGTH), 0)
+                from CENTRELINE 
+                where TOPO_DATE between '{annee}-01-01' and '{annee}-12-31';
+            """)
+            bilan_annee = cursor.fetchall()
+
+            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
+            cumul += bilan_annee[0][0]
+            cumul_dpl += bilan_annee[0][1]
+            cumul_srf += bilan_annee[0][2]
+            ligne[0] = str(f"{annee:.0f}")
+            ligne[1] = str(f"{bilan_annee[0][0]:.2f}")
+            ligne[2] = str(f"{cumul:.2f}")
+            ligne[3] = str(f"{bilan_annee[0][1]:.2f}")
+            ligne[4] = str(f"{cumul_dpl:.2f}")
+            ligne[5] = str(f"{bilan_annee[0][2]:.2f}")
+            ligne[6] = str(f"{cumul_srf:.2f}")
+
+            for i in range(6):
+                ligne[i] = ligne[i].ljust(globalDat._largeurCol)
+
+            retour.append(ligne)
+
+        return retour  # type: ignore
+
+    except sqlite3.Error as e:
+        messageErreur(f"Exécution de la requête (sql_bilan_annee):{Colors.ENDC} {e}")
+        return None
+
+    except Exception as e:  # noqa: BLE001
+        messageErreur(f"Exécution de sql_bilan_annee:{Colors.ENDC} {e}")
+
+    return None
+
+
+#####################################################################################################################################
+#                 Bilan table série By Réseaux                                                                                      #
+#####################################################################################################################################
+def bilan_reseaux(cursor):
+    retour_totaux = []
+    retour_reseaux = []
+    retour_visee = []
+    retour_sans = []
+    retour = []
+    liste_entree = []
+    maps_length = []
+
+    try:
+        ###############################################################################################################
+        #  Liste des réseaux
+        ###############################################################################################################
+        result = sql_liste_reseau(cursor)
+
+        if len(result) > 0:
+            for row in result:
+                ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
+
+                result_shot = 0
+                liste_entree = []
+
+                _result_length = sql_result_length(row, cursor)
+                result_length = float(_result_length[0][0])  # type: ignore
+                result_shot = int(_result_length[0][1])  # type: ignore
+
+                _result_length_dpl = sql_result_length_dpl(row, cursor)
+                result_length_dpl = float(_result_length_dpl[0][0])
+                result_shot += int(_result_length_dpl[0][1])
+
+                _result_length_srf = sql_result_length_srf(row, cursor)
+                result_length_srf = float(_result_length_srf[0][0])
+                result_shot += int(_result_length_srf[0][1])
+
+                reseau = sql_reseau(row, cursor)
+
+                maps_length = sql_maps_length(reseau[0][1], cursor)
+                if maps_length is not None:
+                    maps_length_pcent = maps_length[0][3] / result_length * 100
+
+                else:
+                    maps_length_pcent = 0.0
+
+                _reseau = ", ".join(str(item[0]).strip() for item in reseau if item[0] is not None and str(item[0]).strip())
+
+                if not _reseau:
+                    _reseau = f"Réseau {row[0]}"
+
+                elif _reseau == "None":
+                    _reseau = ""
+
+                liste_entree = sql_liste_entree_reseau(row, cursor)
+                _liste_ent = ", ".join("" if entree[2] is None or str(entree[2]).strip() == "None" else str(entree[2]).strip() for entree in liste_entree)
+
+                if len(_liste_ent) > globalDat._largeurColTete:
+                    globalDat._largeurColTete = len(_liste_ent) + 2
+
+                ligne[0] = str(_reseau)
+                ligne[1] = str(_liste_ent.ljust(globalDat._largeurColTete))  # Liste Entrées
+                ligne[2] = str(len(liste_entree))  # Nre Entrées
+                ligne[3] = str(f"{result_length:.2f}")  # Dev.
+                ligne[5] = str(f"{result_length_dpl:.2f}")  # Dupl.
+                ligne[6] = str(f"{result_length_srf:.2f}")  # Surf.
+                ligne[7] = str(result_shot)  # Visées
+
+                altitude_min = sql_altitude_min_reseau(row, cursor)
+                ligne[8] = str(altitude_min[0][0])
+                ligne[9] = str(f"{altitude_min[0][1]:.2f}")
+
+                altitude_max = sql_altitude_max_reseau(row, cursor)
+                ligne[10] = str(altitude_max[0][0])
+                ligne[11] = str(f"{altitude_max[0][1]:.2f}")
+                ligne[4] = str(f"{altitude_max[0][1] - altitude_min[0][1]:.2f}")
+                ligne[12] = f"{maps_length_pcent:.0f}%"
+
+                for i in range(11):
+                    ligne[i + 1] = ligne[i + 1].ljust(globalDat._largeurCol)
+
+                retour_reseaux.append(ligne)
+
+        ###############################################################################################################
+        #  Liste des visées non raccordées
+        ###############################################################################################################
+        result_long = sql_liste_free_reseau(cursor, code="NULL")
+        if result_long[0][0] is None:
+            _result_long = 0.0
+
+        else:
+            _result_long = result_long[0][0]
+
+        result_dpl = sql_liste_free_reseau(cursor, code="dpl")
+        if result_dpl[0][0] is None:
+            _result_dpl = 0.0
+
+        else:
+            _result_dpl = result_dpl[0][0]
+
+        result_srf = sql_liste_free_reseau(cursor, code="srf")
+        if result_srf[0][0] is None:
+            _result_srf = 0.0
+
+        else:
+            _result_srf = result_srf[0][0]
+
+        result_count = sql_liste_free_reseau(cursor, "None")
+        if result_count[0][0] is None:
+            _result_count = 0.0
+
+        else:
+            _result_count = result_count[0][0]
+
+        ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
+        _liste_ent = "Visée(s) non raccordées"
+        _liste_ent = _liste_ent.ljust(globalDat._largeurColTete)
+        ligne[0] = " "
+        ligne[1] = str(_liste_ent)
+        ligne[2] = "0"
+        ligne[3] = str(f"{_result_long:.2f}")
+        ligne[5] = str(f"{_result_dpl:.2f}")
+        ligne[6] = str(f"{_result_srf:.2f}")
+        ligne[7] = str(_result_count)
+
+        altitude_min = sql_altitude_min_reseau("NULL", cursor)
+        if len(altitude_min) == 0:
+            _altitude_min = 0.0
+            _altitude_min_name = "None"
+
+        else:
+            _altitude_min = altitude_min[0][1]
+            _altitude_min_name = str(altitude_min[0][0])
+
+        ligne[8] = str(_altitude_min_name)
+        ligne[9] = str(f"{_altitude_min:.2f}")
+
+        altitude_max = sql_altitude_max_reseau("NULL", cursor)
+        if len(altitude_max) == 0:
+            _altitude_max = 0.0
+            _altitude_max_name = "None"
+
+        else:
+            _altitude_max = altitude_max[0][1]
+            _altitude_max_name = str(altitude_max[0][0])
+
+        ligne[8] = str(_altitude_max_name)
+        ligne[9] = str(f"{_altitude_max:.2f}")
+        ligne[4] = "-"  # "{:.2f}".format(altitude_max[0][1] - altitude_min[0][1])
+        ligne[12] = "-"
+
+        for i in range(11):
+            ligne[i + 1] = ligne[i + 1].ljust(globalDat._largeurCol)
+
+        if _result_long != 0 or _result_dpl != 0 or _result_srf != 0 or _result_count != 0:
+            retour_visee.append(ligne)
+
+        ###############################################################################################################
+        #  Totaux
+        ###############################################################################################################
+        result_shot = 0
+
+        _result_length = sql_liste_totaux_reseau(cursor, "NULL")
+        result_length = float(_result_length[0][0])
+        result_shot = int(_result_length[0][1])
+
+        _result_length_dpl = sql_liste_totaux_reseau(cursor, "dpl")
+        result_length_dpl = float(_result_length_dpl[0][0])
+        result_shot += int(_result_length_dpl[0][1])
+
+        _result_length_srf = sql_liste_totaux_reseau(cursor, "srf")
+        result_length_srf = float(_result_length_srf[0][0])
+        result_shot += int(_result_length_srf[0][1])
+
+        cursor.execute("""
+            -- Bilan table _VISEE_FLAG By entrées
+            select 
+                ENTREE_ID
+                --STATION.NAME
+            FROM _VISEE_FLAG	
+            JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
+            WHERE SERIE_ID >0
+            GROUP BY _VISEE_FLAG.ENTREE_ID
+        """)
+        _result_entrees = cursor.fetchall()
+
+        _total_entrees_topo = len(_result_entrees)
+
+        cursor.execute("""
+            SELECT
+                SURVEY.ID
+                -- SURVEY.PARENT_ID
+            FROM SURVEY
+            WHERE SURVEY.PARENT_ID =='1';
+        """)
+        ID = cursor.fetchall()
+        maps_length = sql_maps_length(ID[0][0], cursor)
+
+        if maps_length is not None:
+            maps_length_pcent = maps_length[0][3] / result_length * 100
+
+        else:
+            maps_length_pcent = 0.0
+
+        result2 = sql_liste_entree(cursor)
+        _total_entrees_non_topo = len(result2) - _total_entrees_topo  # type: ignore
+
+        if _result_length[0][1] != None:
+            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
+
+            ligne[0] = " "
+            ligne[1] = str("Totaux".ljust(globalDat._largeurColTete))  # Liste Entrées
+            ligne[2] = str(f"{len(result2):.0f}")  # type: ignore    # Nre Ent.
+            ligne[3] = str(f"{result_length:.2f}")  # Dev.
+            ligne[5] = str(f"{result_length_dpl:.2f}")  # Dupl.
+            ligne[6] = str(f"{result_length_srf:.2f}")  # Surf.
+            ligne[7] = str(result_shot)  # Visées
+
+            altitude_min = sql_altitude_min_reseau("None", cursor)
+            ligne[8] = str(altitude_min[0][0])
+            ligne[9] = str(altitude_min[0][1])
+
+            altitude_max = sql_altitude_max_reseau("None", cursor)
+            ligne[10] = str(altitude_max[0][0])
+            ligne[11] = str(f"{altitude_max[0][1]:.2f}")
+            ligne[4] = str(f"{(altitude_max[0][1] - altitude_min[0][1]):.2f}")
+            ligne[12] = f"{maps_length_pcent:.0f}%"
+
+            for i in range(11):
+                ligne[i + 1] = ligne[i + 1].ljust(globalDat._largeurCol)
+
+            retour_totaux.append(ligne)
+
+        else:
+            _total_entrees_non_topo = 0
+            _total_entrees_topo = 0
+
+        ###############################################################################################################
+        #  Liste des entrées uniques
+        ###############################################################################################################
+        cursor.execute("""
+            -- Bilan table _VISEE_FLAG By entrées
+            select 
+                ENTREE_ID,
+                STATION.NAME,
+                STATION.SURVEY_ID,
+                SURVEY.NAME AS Survey_Name,
+                SURVEY.TITLE AS Survey_Title 
+            FROM _VISEE_FLAG	
+            JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
+            JOIN SURVEY ON STATION.SURVEY_ID = SURVEY.ID
+            WHERE RESEAU_ID ==0 or RESEAU_ID is null and SERIE_ID >0
+            GROUP BY _VISEE_FLAG.ENTREE_ID
+        """)
+        result = cursor.fetchall()
+
+        for row in result:
+            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
+            result_shot = 0
+            survey = []
+
+            survey = sql_parents_survey(row[2], cursor)
+
+            if len(survey) == 0:  # type: ignore
+                _survey = " "
+
+            elif len(survey) >= 3:  # type: ignore
+                _survey = survey[len(survey) - 3][2]  # type: ignore
+
+            else:
+                print(survey)
+                _survey = survey[len(survey) - 1][2]  # type: ignore
+
+            cursor.execute(f"""
+                select 
+                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
+                    count(_VISEE_FLAG.ID) as count,
+                    STATION_TO.NAME as To_Name	
+                from _VISEE_FLAG 
+                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
+                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
+                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG is null and _VISEE_FLAG.ENTREE_ID ={row[0]}
+            """)
+            _result_length = cursor.fetchall()
+
+            result_length = float(_result_length[0][0])
+            result_shot = int(_result_length[0][1])
+
+            cursor.execute(f"""
+                select 
+                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
+                    count(_VISEE_FLAG.ID) as count,
+                    STATION_TO.NAME as To_Name	
+                from _VISEE_FLAG 
+                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
+                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
+                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='dpl' and _VISEE_FLAG.ENTREE_ID ={row[0]}
+            """)
+            _result_length_dpl = cursor.fetchall()
+
+            result_length_dpl = float(_result_length_dpl[0][0])
+            result_shot += int(_result_length_dpl[0][1])
+
+            cursor.execute(f"""
+                select 
+                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
+                    count(_VISEE_FLAG.ID) as count,
+                    STATION_TO.NAME as To_Name	
+                from _VISEE_FLAG 
+                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
+                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
+                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='srf' and _VISEE_FLAG.ENTREE_ID ={row[0]}
+            """)
+            _result_length_srf = cursor.fetchall()
+
+            result_length_srf = float(_result_length_srf[0][0])
+            result_shot += int(_result_length_srf[0][1])
+
+            maps_length = sql_maps_length(row[0], cursor)
+            if maps_length is not None and result_length != 0.0:
+                maps_length_pcent = maps_length[0][3] / result_length * 100
+
+            else:
+                maps_length_pcent = 0.0
+
+            if result_length_srf == 0.0 and result_length == 0.0 and result_length_dpl == 0.0:
+                _total_entrees_non_topo += 1
+
+            else:
+                ligne[0] = str(_survey)
+                ligne[1] = str(row[4]).ljust(globalDat._largeurColTete)
+                ligne[2] = "1"
+                ligne[3] = str(f"{result_length:.2f}")  # Dev.
+                ligne[5] = str(f"{result_length_dpl:.2f}")  # Dupl.
+                ligne[6] = str(f"{result_length_srf:.2f}")  # Surf.
+                ligne[7] = str(result_shot)  # Visées
+
+                altitude_min = sql_altitude_min_reseau(row, cursor, entree=True)
+                ligne[8] = str(altitude_min[0][0])
+                ligne[9] = str(f"{altitude_min[0][1]:.2f}")
+
+                altitude_max = sql_altitude_max_reseau(row, cursor, entree=True)
+                ligne[10] = str(altitude_max[0][0])
+                ligne[11] = str(f"{altitude_max[0][1]:.2f}")
+                ligne[4] = str(f"{(altitude_max[0][1] - altitude_min[0][1]):.2f}")
+                ligne[12] = f"{maps_length_pcent:.0f}%"  # type: ignore
+
+                for i in range(11):
+                    ligne[i + 1] = ligne[i + 1].ljust(globalDat._largeurCol)
+
+                retour_reseaux.append(ligne)
+
+        ###############################################################################################################
+        #  Entrées sans topo
+        ###############################################################################################################
+        ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
+
+        if _total_entrees_non_topo >= 1:
+            ligne[0] = " "
+            ligne[1] = str("Entrée(s) sans topographie".ljust(globalDat._largeurColTete))
+            ligne[2] = str(_total_entrees_non_topo)
+            ligne[3] = " - "
+            ligne[4] = " - "
+            ligne[5] = " - "
+            ligne[6] = " - "
+            ligne[7] = " - "
+            ligne[8] = " - "
+            ligne[9] = " - "
+            ligne[10] = " - "
+            ligne[11] = " - "
+            ligne[12] = " - "
+
+            for i in range(11):
+                ligne[i + 1] = ligne[i + 1].ljust(globalDat._largeurCol)
+
+            retour_sans.append(ligne)
+
+        ###############################################################################################################
+        #  Tri et résultats
+        ###############################################################################################################
+        _corps_retour = []
+        lignes_isolees = []
+        groupes_tries = []
+        COLONNES_TOTAL = (2, 3, 4, 5, 6, 7)  # Colonnes numériques à additionner dans les sous-totaux
+        groupes = defaultdict(list)
+        entetes = [
+            "Réseaux",
+            "Entrée(s)",
+            "Nbre",
+            "Dev.(m)",
+            "Prof.(m)",
+            "Dupl.(m)",
+            "Surf.(m)",
+            "Visées",
+            "ID Sta.",
+            "Alt. min(m)",
+            "ID Sta.",
+            "Alt. max(m)",
+            "Avt. dessin (%)",
+        ]
+        entetes[0] = entetes[0].ljust(globalDat._largeurColTete)
+
+        for i in range(10):
+            entetes[i + 1] = entetes[i + 1].ljust(globalDat._largeurCol)
+
+        for element in retour_reseaux:
+            reseau = element[0]
+
+            if reseau is not None and str(reseau).strip():
+                groupes[str(reseau).strip()].append(element)
+
+            else:
+                lignes_isolees.append(element)
+
+        # Ajouter les lignes sans réseau à la fin, triées par développement
+        _corps_retour.extend(sorted(lignes_isolees, key=cle_tri, reverse=True))
+
+        for reseau, lignes in groupes.items():
+            lignes_triees = sorted(lignes, key=cle_tri, reverse=True)
+
+            # Une seule ligne : aucun sous-total à calculer
+            if len(lignes_triees) == 1:
+                valeur_tri = valeur_numerique(lignes_triees[0][3])
+                groupes_tries.append({"reseau": reseau, "total": None, "lignes": lignes_triees, "valeur_tri": valeur_tri})
+                continue
+
+            # Plusieurs lignes : calcul du sous-total
+            sous_total = list(lignes_triees[0])
+
+            for colonne in COLONNES_TOTAL:
+                total = sum(valeur_numerique(ligne[colonne]) or 0 for ligne in lignes_triees)
+                sous_total[colonne] = str(total)
+
+            sous_total[0] = "*" + str(sous_total[0]) + "*"
+            sous_total[1] = "*-*"
+            sous_total[2] = f"*{sous_total[2][:-2]}*"
+            sous_total[4] = f"*{format_french_number(sous_total[4])}*"
+            sous_total[5] = f"*{format_french_number(sous_total[5])}*"
+            sous_total[6] = f"*{format_french_number(sous_total[6])}*"
+            sous_total[7] = f"*{sous_total[7][:-2]}*"
+            sous_total[8] = " "
+            sous_total[9] = " "
+            sous_total[10] = " "
+            sous_total[11] = " "
+            sous_total[12] = " "
+
+            valeur_tri = valeur_numerique(sous_total[3])
+            groupes_tries.append({"reseau": reseau, "total": sous_total, "lignes": lignes_triees, "valeur_tri": valeur_tri})
+
+        # Trier les groupes selon leur développement total décroissant
+        groupes_tries.sort(key=lambda groupe: groupe["valeur_tri"] if groupe["valeur_tri"] is not None else float("-inf"), reverse=True)
+
+        # Construire le résultat final : détails puis sous-total si nécessaire
+        for groupe in groupes_tries:
+            _corps_retour.extend(groupe["lignes"])
+
+            if groupe["total"] is not None:
+                groupe["total"][3] = f"*{format_french_number(groupe['total'][3])}*"
+                _corps_retour.append(groupe["total"])
+
+        if len(retour_visee) > 0:
+            retour += retour_visee
+
+        if len(retour_sans) > 0:
+            retour += retour_sans
+
+        # Tri indépendant des lignes de retour
+        _corps_retour2 = sorted(retour, key=cle_tri, reverse=True)
+
+        # Résultat final
+        _retour = [entetes] + retour_totaux + _corps_retour + _corps_retour2
+
+        # print("\nRetour")
+        # print("\n".join(f"[{i:03}] {str(ligne).replace(' ', '')}" for i, ligne in enumerate(_retour)))
+
+        return _retour  # type: ignore
+
+    except sqlite3.Error as e:
+        messageErreur(f"Erreur lors de l'exécution de la requête (Bilan_reseaux):{Colors.ENDC} {e}")
+        return retour
+
+
+#####################################################################################################################################
 #####################################################################################################################################
 #                                                                                                                                   #
 #                                                           Main                                                                    #
@@ -3294,10 +2407,11 @@ def PlotExploYears(graph_name, rangeyear=[1959, datetime.now().year], systems=No
 #####################################################################################################################################
 #####################################################################################################################################
 if __name__ == "__main__":
-    _largeurColTete = 40
-    _largeurCol = 20
-    avt_compteur = 0
-    error_count = 0
+    # globalDat._largeurColTete = 40
+    # globalDat._largeurCol = 20
+    # globalDat.avt_compteur = 0
+    # globalDat.error_count = 0
+    # globalDat.warning_count = 0
     visee_suprimmees = [0.0, 0.0, 0.0, 0]  # Lg, Lg dpl, Lg surf
     input_file_name = ""
     outputs_path = "./Test/"
@@ -3307,8 +2421,10 @@ if __name__ == "__main__":
 
     if os.name == "posix":
         os.system("clear")  # Linux, MacOS
+
     elif os.name == "nt":
         os.system("cls")  # Windows
+
     else:
         print("\n" * 100)
 
@@ -3410,6 +2526,7 @@ if __name__ == "__main__":
     log.info(_titre[0])
     for i in range(7):
         log.info(_titre[i + 1].ljust(137) + f"{Colors.BOLD}║{Colors.BOLD2}")
+
     log.info(_titre[8])
 
     titre = [ligne.replace(f"{Colors.BOLD}", "").replace(f"{Colors.BOLD2}", "") for ligne in _titre]
@@ -3418,9 +2535,9 @@ if __name__ == "__main__":
         importation_sql_data(input_file_name)
         conn = sqlite3.connect(imported_database)  # Connexion à la base de données SQLite
         cursor = conn.cursor()
-        construction_tables()
-        sql_optimisation()
-        calcul_stats(output_file_name, output_file_md, input_file[:-4])
+        construction_tables(cursor)
+        sql_optimisation(cursor)
+        calcul_stats(output_file_name, output_file_md, cursor, input_file[:-4])
         markdown_to_pdf.convert_file(
             markdown_file=output_file_md + ".md",
             output_pdf=output_file_name_readme + ".pdf",
@@ -3432,7 +2549,7 @@ if __name__ == "__main__":
     elif args.option == "update":
         conn = sqlite3.connect(imported_database)  # Connexion à la base de données SQLite
         cursor = conn.cursor()
-        calcul_stats(output_file_name, output_file_md, input_file[:-4])
+        calcul_stats(output_file_name, output_file_md, cursor, input_file[:-4])
         markdown_to_pdf.convert_file(
             markdown_file=output_file_md + ".md",
             output_pdf=output_file_name_readme + ".pdf",
@@ -3445,7 +2562,7 @@ if __name__ == "__main__":
     elif args.option == "test":
         conn = sqlite3.connect(imported_database)  # Connexion à la base de données SQLite
         cursor = conn.cursor()
-        value = sql_shot_full_name("16883")
+        value = sql_shot_full_name("16883", cursor)
         print(value)
 
     conn.close()
@@ -3464,10 +2581,13 @@ if __name__ == "__main__":
     else:
         duree_formatee = f"{secondes:02d}{Colors.ENDC}(s)"
 
-    if error_count == 0:
+    if globalDat.warning_count != 0:
+        log.warning(f"Execution terminée avec {Colors.ENDC}{globalDat.warning_count}{Colors.WARNING} warning, vérifier le log")
+
+    if globalDat.error_count == 0:
         log.info(f"Execution terminée sans erreur en {Colors.ENDC}{duree_formatee}{Colors.INFO}")
 
     else:
         log.warning(
-            f"Execution terminée avec {Colors.ENDC}{error_count}{Colors.WARNING} erreurs en {Colors.ENDC}{duree_formatee}{Colors.WARNING}, verifier le log"
+            f"Execution terminée avec {Colors.ENDC}{globalDat.error_count}{Colors.WARNING} erreurs en {Colors.ENDC}{duree_formatee}{Colors.WARNING}, vérifier le log"
         )

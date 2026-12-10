@@ -4,10 +4,10 @@
 
 ### Développement total
 
-Développement topographié:           	`345 297,94 (m)`
-Développement topographie dupliqués: 	`23 215,96 (m)`
-Développement topographie de surface:	`1 297,88 (m)`
-Soit un grand total de :             	`369 811,78 (m)`
+- Développement topographié:           	`345 297,94 (m)`  
+- Développement topographie dupliqués: 	`23 215,96 (m)`  
+- Développement topographie de surface:	`1 297,88 (m)`  
+- *Soit un grand total de :*             	**`369 811,78 (m)`**   
 Toutes les stations sont comptabilisées et raccordées
 
 

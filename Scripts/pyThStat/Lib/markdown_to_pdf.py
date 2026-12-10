@@ -364,7 +364,6 @@ def get_default_css(page_size=globalDat.PAGE_SIZE, font_family=globalDat.FONT):
 
     # CSS de coloration syntaxique Pygments
     formatter = HtmlFormatter(style="friendly")
-
     css += formatter.get_style_defs(".highlight")
 
     return css
@@ -572,6 +571,7 @@ def wait_for_images(page, timeout=15000):
         )
 
     except Exception:  # noqa: BLE001
+        globalDat.warning_count += 1
         log.warning("Impossible de vérifier toutes les images.")
 
     images = page.evaluate(
@@ -586,7 +586,8 @@ def wait_for_images(page, timeout=15000):
     missing = [img["src"] for img in images if not img["loaded"]]
 
     for src in missing:
-        log.warning("Image non chargée : %s", src)
+        globalDat.warning_count += 1
+        log.warning(f"Image non chargée : {Colors.ENDC}{src}")
 
     return missing
 
@@ -675,7 +676,9 @@ def html_to_pdf(
                 # Attente des polices
                 try:
                     page.evaluate("document.fonts.ready")
+
                 except Exception:  # noqa: BLE001
+                    globalDat.warning_count += 1
                     log.warning("Chargement des polices incomplet.")
 
                 # Attente des images
@@ -741,6 +744,7 @@ def html_to_pdf(
                 temporary_html.unlink(missing_ok=True)
 
             except OSError:
+                globalDat.warning_count += 1
                 log.warning(f"Impossible de supprimer le fichier temporaire : {Colors.ENDC}{temporary_html}")
 
 

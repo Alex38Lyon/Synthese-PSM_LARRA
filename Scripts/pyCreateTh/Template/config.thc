@@ -644,6 +644,7 @@ layout drawingconfig
 	symbol-color area stalagmite [100 60 20]
 	
 	symbol-color line contour [34 21 3]    							# Marron : (87, 56, 8)
+	symbol-color line border [50 50 50] 
 	symbol-color line ceiling-meander [34 21 3]    					# Marron : (87, 56, 8)
 	symbol-color line flowstone [100 60 20]
 	symbol-color line floor-meander [34 21 3]    					# Marron : (87, 56, 8)

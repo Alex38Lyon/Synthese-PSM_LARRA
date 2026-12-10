@@ -16,6 +16,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import Lib.global_data as globalDat
+
 log = logging.getLogger("Logger")
 
 #################################################################################################
@@ -247,3 +249,89 @@ def safe_relpath(path, base_dir=None, max_depth=3, max_name_len=50, prefix="~"):
         return os.path.join(*parts)
     except Exception:  # noqa: BLE001
         return name
+
+
+#################################################################################################
+# fonction gérer les messages d'erreur                                                          #
+#################################################################################################
+def messageErreur(messageErreur):
+    globalDat.message_error_list.append(messageErreur)
+    log.error(messageErreur)
+    globalDat.error_count += 1
+
+
+#####################################################################################################################################
+#              Valeur numérique                                                                                                           #
+#####################################################################################################################################
+def valeur_numerique(valeur):
+    """Convertit une valeur en nombre, ou renvoie None si elle est invalide."""
+
+    if valeur is None:
+        return None
+
+    valeur = str(valeur).strip().replace(" ", "").replace(",", ".")
+
+    if not valeur or valeur == "-":
+        return None
+
+    try:
+        return float(valeur)
+
+    except ValueError:
+        return None
+
+
+#####################################################################################################################################
+#              Clé de tri                                                                                                           #
+#####################################################################################################################################
+def cle_tri(element):
+    valeur = element[3]
+
+    if valeur is None:
+        return float("-inf")
+
+    valeur = str(valeur).strip()
+
+    if not valeur or valeur == "-":
+        return float("-inf")
+
+    try:
+        return float(valeur)
+
+    except ValueError:
+        globalDat.warning_count += 1
+        log.warning(f"Valeur non numérique pour le tri : {Colors.ENDC}{valeur}{Colors.WARNING} (élément={Colors.ENDC}{element}{Colors.WARNING})")
+        return float("-inf")
+
+
+#####################################################################################################################################
+#         Nombres au format 'french'                                                                                                #
+#####################################################################################################################################
+def format_french_number(value):
+    """Formate un nombre en style français ou retourne la valeur si ce n'est pas un nombre"""
+    try:
+        # Essayer de convertir en float si ce n'est pas déjà un nombre
+        if not isinstance(value, (int, float)):
+            # Si c'est une chaîne qui ressemble à un nombre, on la convertit
+            if isinstance(value, str):
+                # Nettoyer la chaîne (enlever espaces, virgules, etc.)
+                cleaned = value.replace(" ", "").replace(",", ".")
+                if cleaned.replace("-", "").replace(".", "").isdigit():
+                    value = float(cleaned)
+                else:
+                    return value
+            else:
+                return value
+
+        # Formatage du nombre
+        if isinstance(value, float) and (value != value or abs(value) == float("inf")):  # noqa: PLR0124
+            return value  # NaN ou infini
+
+        sign = "-" if value < 0 else ""
+        val_abs = abs(value)
+        formatted = f"{val_abs:,.2f}".replace(",", " ").replace(".", ",")
+        return f"{sign}{formatted}"
+
+    except (ValueError, TypeError, AttributeError):
+        # Retourner la valeur originale en cas d'erreur
+        return value
