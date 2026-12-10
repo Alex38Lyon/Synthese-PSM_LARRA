@@ -172,8 +172,10 @@ def tro2th(
 
     if thlang in ["fr", "FR", "Fr", "fR"]:
         thlang = "fr"
+
     elif thlang in ["en", "EN", "En", "eN"]:
         thlang = "en"
+
     else:
         raise NameError(
             "ERROR: Language %s not implemented\n"  # noqa: UP031
@@ -182,6 +184,7 @@ def tro2th(
     log.info("____________________________________________________________\n\n\t\tTRO 2 THERION\n____________________________________________________________\n")
     if thlang == "fr":
         log.info("\nÉcrit par Xavier Robert, Groupe spéléo Vulcain - Lyon, France\n")
+
     elif thlang == "en":
         log.info("\nWritten by Xavier Robert, Groupe spéléo Vulcain - Lyon, France\n")
     log.info("____________________________________________________________\n\n")
@@ -195,6 +198,7 @@ def tro2th(
         if os.path.isfile(fle_tro_fnme) == False:
             if thlang == "fr":
                 raise NameError("ERROR : Le fichier {FileNa} n'existe pas".format(FileNa=str(fle_tro_fnme)))  # noqa: UP032
+
             elif thlang == "en":
                 raise NameError("ERROR : File {FileNa} does not exist".format(FileNa=str(fle_tro_fnme)))  # noqa: UP032
 
@@ -204,20 +208,25 @@ def tro2th(
             entrance, cavename, coordinates, coordsyst, fle_th_fnme = convert_tro(
                 fle_tro_fnme, fle_tro_encoding=fle_tro_encoding, icomments=icomments, icoupe=icoupe, istructure=istructure, thlang=thlang, Errorfiles=Errorfiles
             )
+
         else:
             log.info(2)
             entrance, cavename, coordinates, coordsyst, fle_th_fnme = convert_tro(  # noqa: RUF059
                 fle_tro_fnme, fle_th_fnme, cavename, icomments=icomments, icoupe=icoupe, istructure=istructure, thlang=thlang, Errorfiles=Errorfiles
             )
+
         if thlang == "fr":
             log.info("\tFichier Therion %s construit à partir des données %s" % (fle_th_fnme, fle_tro_fnme))  # noqa: UP031
+
         elif thlang == "en":
             log.info("\tFile %s built from %s" % (fle_th_fnme, fle_tro_fnme))  # noqa: UP031
     else:
         if thlang == "fr":
             log.info("\tPas de fichier .tro en entrée, pas de fichier de données .th créé...")
+
         elif thlang == "en":
             log.info("\tNo .tro File input, no .th data file created...")
+
         # Build here the new structure:
         if istructure:
             build_structure("cave", Errorfiles=True)
@@ -227,8 +236,10 @@ def tro2th(
             if cavename is None:
                 cavename = "cave"
             sourcefile = [cavename.replace(" ", "_") + ".th", "#" + cavename.replace(" ", "_") + ".th2", "#" + cavename.replace(" ", "_") + "-coupe.th2"]
+
         else:
             sourcefile = [fle_th_fnme, "#" + fle_th_fnme[0:-4] + "th2", "#" + fle_th_fnme[0:-4] + "-coupe.th2"]
+
     # Build the dictionary for the thconfig file
     dictcave = [sourcefile, xviscale, xvigrid, cavename, coordsyst, scale]
 
@@ -239,10 +250,12 @@ def tro2th(
             try:
                 wget.download("https://raw.githubusercontent.com/robertxa/Th-Config-Xav/master/config.thc", thcpath)
                 # thcpath + thcfnme)
+
             except HTTPError:
                 if thcpath[-1] not in ["/", "\\"]:
                     thcpath = thcpath + "/"
                 writethc(thcpath + thcfnme, istructure)
+
             except FileNotFoundError:
                 if thcpath[-1] not in ["/", "\\"]:
                     thcpath = thcpath + "/"
@@ -252,10 +265,13 @@ def tro2th(
             try:
                 if istructure:
                     wget.download("https://raw.githubusercontent.com/robertxa/Th-Config-Xav/master/config.thc", cavename.replace(" ", "_") + "/")
+
                 else:
                     wget.download("https://raw.githubusercontent.com/robertxa/Th-Config-Xav/master/config.thc")
+
             except HTTPError:
                 writethc(thcfnme, cavename, istructure)
+
             except FileNotFoundError:
                 writethc(thcfnme, cavename, istructure)
 
@@ -266,12 +282,14 @@ def tro2th(
         if thconfigfnme is None or thconfigfnme == "" or thconfigfnme == " ":
             if fle_th_fnme is None:
                 thconfigfnme = cavename.replace(" ", "_") + ".thconfig"
+
             else:
                 thconfigfnme = fle_th_fnme[0:-3] + ".thconfig"
 
         if thcpath is not None:
             thcfnme = thcpath + thcfnme
             writethconfig(cavename.replace(" ", "_") + thconfigfnme, icomments, icoupe, thlang, dictcave, ithc, thcfnme)
+
         else:
             thcfnme = thcfnme  # noqa: PLW0127
             writethconfig(cavename.replace(" ", "_") + thconfigfnme, icomments, icoupe, thlang, dictcave, ithc, cavename.replace(" ", "_") + "/config.thc")
@@ -340,8 +358,10 @@ def build_structure(cavename, Errorfiles=True):
             log.warning(f"I have erased the folder {Colors.ENDC}{cavename.replace(' ', '_')}")
             if not os.path.exists(cavename.replace(" ", "_") + "/Data"):
                 os.mkdir(cavename.replace(" ", "_") + "/Data")
+
             if not os.path.exists(cavename.replace(" ", "_") + "/Legends"):
                 os.mkdir(cavename.replace(" ", "_") + "/Legends")
+
             if not os.path.exists(cavename.replace(" ", "_") + "/Outputs"):
                 os.mkdir(cavename.replace(" ", "_") + "/Outputs")
                 # Add outputs.txt file
@@ -436,6 +456,7 @@ def convert_tro(fle_tro_fnme, fle_tro_encoding=None, fle_th_fnme=None, cavename=
         lines = fle_tro.readlines()
         # change the encoding
         lines = convert_text(lines)
+
     except UnicodeDecodeError:
         # find the line where there is the error
         # initiate the line number
@@ -448,6 +469,7 @@ def convert_tro(fle_tro_fnme, fle_tro_encoding=None, fle_th_fnme=None, cavename=
                 lineNumber += 1
                 # read the next line
                 line = fle_tro.readline()
+
         except UnicodeDecodeError:
             log.error(f"Special or accentuated character not supporter line {Colors.ENDC}{lineNumber}{Colors.ERROR}, correct the input file")
             global_data.error_count += 1
@@ -462,6 +484,7 @@ def convert_tro(fle_tro_fnme, fle_tro_encoding=None, fle_th_fnme=None, cavename=
     if fle_th_fnme is None:
         fle_th_fnme = cavename.replace(" ", "_") + ".th"
         log.info(fle_th_fnme)
+
     if fle_th_fnme[-3:] != ".th":
         fle_th_fnme = fle_th_fnme + ".th"
 
@@ -475,6 +498,7 @@ def convert_tro(fle_tro_fnme, fle_tro_encoding=None, fle_th_fnme=None, cavename=
     # open the .th file
     if istructure:
         fle_th = open(cavename.replace(" ", "_") + "/Data/" + fle_th_fnme, "w")  # noqa: SIM115
+
     else:
         fle_th = open(fle_th_fnme, "w")  # noqa: SIM115
 
@@ -490,6 +514,7 @@ def convert_tro(fle_tro_fnme, fle_tro_encoding=None, fle_th_fnme=None, cavename=
     for line in lines:
         if "Param" in line:
             iline.append(i)
+
         i += 1  # noqa: SIM113
 
     for j in iline:
@@ -516,6 +541,7 @@ def convert_tro(fle_tro_fnme, fle_tro_encoding=None, fle_th_fnme=None, cavename=
 
     if thlang == "fr":
         log.info(f"Fichier Therion {Colors.ENDC}{fle_th_fnme}{Colors.INFO} écrit !")
+
     elif thlang == "en":
         log.info(f"Therion file {Colors.ENDC}{fle_th_fnme}{Colors.INFO} written!")
 

@@ -143,6 +143,7 @@ def writecenterlineheader(file, entrance, settings, comments, data, coordsyst, c
                     " extern/proj4/nad/epsg dans le dossier source de Therion \n"
                 )
                 file.write("\t\t# Si les coordonnées de l'entrée sont connues, copier dans la centerline correspondante et décommenter les 2 lignes suivantes : \n")
+
             elif thlang == "en":
                 file.write(
                     "\t\t# If your are not in the french Lambert system, "
@@ -151,11 +152,13 @@ def writecenterlineheader(file, entrance, settings, comments, data, coordsyst, c
                     " source distribution \n"
                 )
                 file.write("\t\t# If the entrance coordinates are known, uncomment and copy in the corresponding centerline the next 2 lines: \n")
+
         if coordsyst != None:
             file.write(
                 '\t\tcs %s\n\t\tfix %s %s %s %s\n\t\tstation %s "%s" entrance\n\n'  # noqa: UP031
                 % (coordsyst, entrance, coordinates[0], coordinates[1], coordinates[2], entrance, cavename)
             )  # [Correction Alex 2026 11 19]  # noqa: RUF100, UP031
+
         else:
             file.write(
                 '\t\t#cs %s\n\t\t#fix %s %s %s %s\n\t\t#station %s "%s" entrance\n\n'  # noqa: UP031
@@ -166,25 +169,29 @@ def writecenterlineheader(file, entrance, settings, comments, data, coordsyst, c
     if "Topof" not in settings:
         settings[1:1] = " "
         typem = "Topof"
+
     if "Prof" in settings or "Deniv" in settings:
         settings[4:4] = " "
     # next line used to debug
     # file.write(u'\t' + str(settings) + u'\n')
     # write the survey characteristics
-    file.write("\t\tdate %s\n" % str(settings[9]))  # noqa: UP031
+    file.write(f"\t\tdate {str(settings[9])}\n")  # noqa: RUF010
     if icomments:
         if thlang == "fr":
             file.write('\t\t# Si date est utilisé, commenter la ligne "declination", la date sera utilisée pour la calculer\n')
+
         elif thlang == "en":
             file.write('\t\t# If date is used, comment the ligne "declination", the date will be use to compute it\n')
+
     if str(settings[9]) == "":
         file.write("\t\tdeclination %s %s \n" % (str(settings[5]), angleU[settings[2]]))  # noqa: UP031
+
     else:
         file.write("\t\t# declination %s %s \n" % (str(settings[5]), angleU[settings[2]]))  # noqa: UP031
 
     # file.write(u'\t\t\tteam "G.S. Vulcain" \n')
     file.write('\t\t# team "%s" \n' % club)  # noqa: UP031
-    file.write("\t\t# explo-date %s\n" % str(settings[9]))  # noqa: UP031
+    file.write("\t\t# explo-date %s\n" % str(settings[9]).replace(" ", "."))  # noqa: UP031
     # file.write(u'\t\t\texplo-team "G.S. Vulcain" \n')
     if club.count(" ") >= 2:
         _club = club.replace(" ", "/", 1)

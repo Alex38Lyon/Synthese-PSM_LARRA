@@ -53,7 +53,7 @@ from pathlib import Path
 import pandas as pd
 
 # pd.set_option('future.no_silent_downcasting', True)
-from datetime import datetime
+from datetime import datetime, date
 from collections import defaultdict
 from copy import deepcopy
 from alive_progress import alive_bar  # https://github.com/rsalmei/alive-progress
@@ -283,12 +283,15 @@ def mak_to_th_file(ENTRY_FILE):
     if len(Datums) > 1:
         log.critical(f"Several different Datums found in {Colors.ENDC}{shortCurentFile}{Colors.CRITICAL}, case not handled! : {Colors.ENDC}{Datums}")
         sys.exit()
+
     elif not Datums:
         log.critical(f"no datum found in mak file : {Colors.ENDC}{shortCurentFile}")
         sys.exit()
+
     elif not datFiles:
         log.critical(f"No dat file found in mak file : {Colors.ENDC}{shortCurentFile}")
         sys.exit()
+
     elif not fixPoints:
         log.critical(f"No fix points found in mak file : {Colors.ENDC}{shortCurentFile}")
         sys.exit()
@@ -1388,14 +1391,29 @@ def tro_to_th_files(ENTRY_FILE, centerlines=[], entrance="", fileTitle="", coord
         Path(fileName).parent.mkdir(parents=True, exist_ok=True)
 
         with open(str(fileName), "w+", encoding="utf-8") as f:
+            DATE_PATTERN = re.compile(
+                r"^([ \t]*date[ \t]+)"
+                r"(\d{4})[ \t]+(\d{1,2})[ \t]+(\d{1,2})"
+                r"(?=[ \t]*(?:#.*)?(?:\r?\n)?$)",
+                re.IGNORECASE,
+            )
+
             for line in cl["lines"]:
-                log.debug(line)
+                match = DATE_PATTERN.match(line)
+                if match:
+                    prefix, year, month, day = match.groups()
+                    y, m, d = int(year), int(month), int(day)
+                    date(y, m, d)
+                    line = prefix + f"{y:04d}.{m:02d}.{d:02d}" + line[match.end() :]
+
+                log.debug(f"line : {Colors.ENDC}{line}")
                 f.write(f"{line}\n")
 
             f.write("\n\n#############################################################################################")
             f.write(f"\n# Originals data file : {args.file}")
             if globalData.error_count == 0:
                 f.write(f"\n# Conversion with pyCreateTh version {globalData.Version}, the {datetime.now().strftime('%Y.%m.%d %H:%M:%S')}, without error")  # noqa: DTZ005
+
             else:
                 f.write(
                     f"\n# Conversion with pyCreateTh version {globalData.Version}, the {datetime.now().strftime('%Y.%m.%d %H:%M:%S')}, with {globalData.error_count} error(s)"  # noqa: DTZ005
@@ -1434,8 +1452,8 @@ def tro_to_th_files(ENTRY_FILE, centerlines=[], entrance="", fileTitle="", coord
         if not StatCreateFolder:
             totMapsPlan += f"\t{plan}MP-{currentSurveyName}-Plan-tot@{currentSurveyName}\n\t{plan}break\n"
             totMapsExtended += f"\t{extended}MC-{currentSurveyName}-Extended-tot@{currentSurveyName}\n\t{extended}break\n"
-        surveyCount += 1  # noqa: SIM113
 
+        surveyCount += 1  # noqa: SIM113
         totdata += f"\tinput Data/{currentSurveyName}/{currentSurveyName}-tot.th\n"
 
         _destination = fileName[:-3] + "\\Sources"
@@ -1696,8 +1714,9 @@ def dat_to_th_files(ENTRY_FILE, fixPoints=[], crs_wkt="", CONFIG_PATH="", totRea
                 date_convertie = f"{int(annee):04d} {int(mois):02d} {int(jour):02d}"
                 section_data["SURVEY_DATE"] = date_convertie
                 if section_data["SURVEY_DATE"] == None or section_data["SURVEY_DATE"] == "":
-                    section_data["SURVEY_DATE"] = "2000 01 01"
+                    section_data["SURVEY_DATE"] = "2000.01.01"
                     log.warning(f"Survey {Colors.ENDC}{section_data['SURVEY_NAME']}{Colors.WARNING} with no date, add default date 2000 01 01 ")
+
                 if len(date_parts) > 1:
                     section_data["COMMENT"] = date_parts[1].strip()
 
@@ -1765,6 +1784,7 @@ def dat_to_th_files(ENTRY_FILE, fixPoints=[], crs_wkt="", CONFIG_PATH="", totRea
             f"Read dat file: {Colors.ENDC}{shortCurentFile}{Colors.INFO} with {Colors.ENDC}{len(data)}{Colors.GREEN}{Colors.INFO} survey(s) and merged {Colors.ENDC}{val2}"
         )
         bar(val2)
+
     else:
         log.info(f"Read dat file: {Colors.ENDC}{shortCurentFile}{Colors.INFO} with {Colors.ENDC}{len(data)}{Colors.INFO} survey(s)")
 
@@ -1777,6 +1797,7 @@ def dat_to_th_files(ENTRY_FILE, fixPoints=[], crs_wkt="", CONFIG_PATH="", totRea
         folderDest = os.path.dirname(ENTRY_FILE) + "\\" + SurveyTitle
         if os.path.isdir(folderDest):
             SurveyTitle = sanitize_filename(os.path.basename(ENTRY_FILE[:-4]))
+
     else:
         SurveyTitle = sanitize_filename(os.path.basename(ENTRY_FILE[:-4]))
 
@@ -1899,6 +1920,7 @@ def dat_to_th_files(ENTRY_FILE, fixPoints=[], crs_wkt="", CONFIG_PATH="", totRea
 
         if "grads" in compass:
             _compass = "grads"
+
         else:
             _compass = "degree"
 
@@ -1914,7 +1936,7 @@ def dat_to_th_files(ENTRY_FILE, fixPoints=[], crs_wkt="", CONFIG_PATH="", totRea
                     # SURVEY_NAME = sanitize_filename(_line['SURVEY_NAME']),
                     SURVEY_NAME=f"{currentSurveyName}",
                     SURVEY_TITLE=_line["SURVEY_NAME"].replace("_", " "),
-                    SURVEY_DATE=_line["SURVEY_DATE"],
+                    SURVEY_DATE=_line["SURVEY_DATE"].replace(" ", "."),
                     SURVEY_TEAM=_line["SURVEY_TEAM"],
                     FORMAT=_line["FORMAT"],
                     COMPASS=compass,
@@ -1926,7 +1948,7 @@ def dat_to_th_files(ENTRY_FILE, fixPoints=[], crs_wkt="", CONFIG_PATH="", totRea
                     DATA=formated_station_list(dfDATA, dataFormat, length, shortCurentFile),
                     COMMENT=sanitize_filename(_line["SURVEY_NAME"] + " " + _line["COMMENT"]).replace('"', "'").replace("_", " "),
                     FIX_POINTS=fixPoint,
-                    EXPLO_DATE=discovery,
+                    EXPLO_DATE=discovery.replace(" ", "."),
                     EXPLO_TEAM=f"{_line['SURVEY_TEAM']} # '????'",
                     SOURCE="\n".join("# " + line for line in _line["SOURCE"].splitlines()),
                 )
@@ -2344,7 +2366,6 @@ if __name__ == "__main__":
         DestFile = SrcFile[:-4] + ".th"
 
         source_content, val, encodage = load_text_file_utf8(SrcFile, os.path.basename(SrcFile))
-
         entrance, fileTitle, coordinates, coordsyst, fle_th_fnme = convert_tro(
             fle_tro_fnme=SrcFile,
             fle_tro_encoding=encodage,
@@ -2411,6 +2432,7 @@ if __name__ == "__main__":
                 file.write("\n# Originals data file : {args.file}")
                 if globalData.error_count == 0:
                     file.write(f"\n# Conversion with pyCreateTh version {globalData.Version}, the {datetime.now().strftime('%Y.%m.%d %H:%M:%S')}, without error")  # noqa: DTZ005
+
                 else:
                     file.write(
                         f"\n# Conversion with pyCreateTh version {globalData.Version}, the {datetime.now().strftime('%Y.%m.%d %H:%M:%S')}, with {globalData.error_count} error(s)"  # noqa: DTZ005

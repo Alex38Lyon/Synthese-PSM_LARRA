@@ -748,6 +748,10 @@ def create_th_folders(ENTRY_FILE, PROJECTION="all", TARGET="None", FORMAT="th2",
     survey = loader.get_survey_by_id(survey_list[0])
 
     if not survey:
+        log.debug(f"ENTRY_FILE : {Colors.ENDC}{ENTRY_FILE}")
+        log.debug(f"survey_list[0] : {Colors.ENDC}{survey_list[0]}")
+        log.debug(f"loader : {Colors.ENDC}{loader}")
+        log.debug(f"survey : {Colors.ENDC}{survey}")
         raise NoSurveysFoundException("No survey found with that selector")
 
     if UPDATE:

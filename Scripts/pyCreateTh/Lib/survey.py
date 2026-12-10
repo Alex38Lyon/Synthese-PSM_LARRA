@@ -101,7 +101,7 @@ class Survey:
                 scrap.data = data[:]
                 data = []
                 continue
-            
+
             # Exempt drawing
             match = drawnexemptplanre.match(line)
             if match:
@@ -209,33 +209,35 @@ class SurveyLoader:
         if "@" in therion_id:
             parts = therion_id.split("@")
             id = list(reversed(parts[1].split("."))) + [parts[0]]
+
         else:
             id = list(reversed(therion_id.split(".")))
+
         key = ".".join(id)
+
         if key in self.surveys:
             return self.surveys[key]
+
         else:
-            potential_key = [k for k in self.surveys.keys() if k.endswith(".{}".format(key))]
+            potential_key = [k for k in self.surveys.keys() if k.endswith(".{}".format(key))]  # noqa: SIM118, UP032
             if len(potential_key) == 1:
                 return self.surveys[potential_key[0]]
-            potential_keys = [k for k in self.surveys.keys() if key in k]
+
+            potential_keys = [k for k in self.surveys.keys() if key in k]  # noqa: SIM118
+
             if len(potential_keys) == 1:
                 return self.surveys[potential_keys[0]]
+
             elif len(potential_keys) > 1:
                 raise MultipleSurveyFoundException("Multiple surveys were found with that key:\n\t{}".format("\n\t".join(potential_keys)))
+
         return None
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Parse a survey")
-    parser.add_argument(
-        "survey_file",
-        help='The survey file (*.th) to work from. e.g. "data/system_migovec.th"',
-    )
-    parser.add_argument(
-        "survey_selector",
-        help='The selector for the survey to produce a scrap for.  e.g. "roundpond@vrtnarija.vrtnarija_vilinska.system_migovec"',
-    )
+    parser.add_argument("survey_file", help='The survey file (*.th) to work from. e.g. "data/system_migovec.th"')
+    parser.add_argument("survey_selector", help='The selector for the survey to produce a scrap for.  e.g. "roundpond@vrtnarija.vrtnarija_vilinska.system_migovec"')
     args = parser.parse_args()
 
     entrypoint = abspath(args.survey_file)
