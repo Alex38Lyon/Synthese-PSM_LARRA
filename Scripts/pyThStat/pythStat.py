@@ -106,16 +106,15 @@ def construction_tables(cursor):
         log.info(f"{Colors.UNDERLINE}Phase 2:{Colors.ENDC}{Colors.INFO} Création des nouvelles tables, indexation")
 
         Current_Serie_ID, Next_Station_ID = sql_init_table(cursor)
-        conn.commit()
+        # conn.commit()
 
         shot_equates_station(cursor)
         issue_shot(cursor)
         duplicate_shot(cursor)
-
         result, results = sql_init_table_suite(cursor)
-        conn.commit()
-
+        # conn.commit()
         marquage_visee_station_habillage(cursor)
+        conn.commit()
 
         # print(result)
         if len(result) == 0:
@@ -138,53 +137,52 @@ def construction_tables(cursor):
         )  # type: ignore
 
         results = sql_liste_entree(cursor)
-        for row in results:  # type: ignore
-            # if row[0]==28548:
-            #     print("debug point")
+        with alive_bar(len(results), title=f"{Colors.YELLOW}Progression{Colors.ENDC}", length=20) as bar:  # type: ignore
+            for row in results:  # type: ignore
+                cursor.execute(
+                    """
+                            INSERT INTO _SERIE (  
+                                    SERIE_DEP_ID,
+                                    STATION_DEP_ID, 
+                                    SERIE_ARR_ID , 
+                                    STATION_ARR_ID, 
+                                    SERIE_NBRE_SHOT, 
+                                    SERIE_LENGHT,
+                                    SERIE_LENGHT_SURFACE,
+                                    SERIE_LENGHT_DUPLICATE,
+                                    DIRECTION, 
+                                    STATION_ENT_ID,
+                                    RESEAU_ID) 
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (0, row[0], 0, row[0], -1, 0, 0, 0, 0, row[0], 0),
+                )
+                Current_Serie_ID = cursor.lastrowid
 
-            cursor.execute(
-                """
-                        INSERT INTO _SERIE (  
-                                SERIE_DEP_ID,
-                                STATION_DEP_ID, 
-                                SERIE_ARR_ID , 
-                                STATION_ARR_ID, 
-                                SERIE_NBRE_SHOT, 
-                                SERIE_LENGHT,
-                                SERIE_LENGHT_SURFACE,
-                                SERIE_LENGHT_DUPLICATE,
-                                DIRECTION, 
-                                STATION_ENT_ID,
-                                RESEAU_ID) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (0, row[0], 0, row[0], -1, 0, 0, 0, 0, row[0], 0),
-            )
-            Current_Serie_ID = cursor.lastrowid
+                cursor.execute(
+                    """
+                            UPDATE _JONCTION SET  
+                                    SERIE_ID = ?,
+                                    SERIE_ENT = ?,
+                                    STATION_ENT = ?,
+                                    SERIE_JONC = ?,
+                                    STATION_JONC = ?,
+                                    STATION_TYPE = ?,
+                                    SERIE_RANG = ?,
+                                    ENTREE_ID = ?,  
+                                    RESEAU_ID = ?
+                            WHERE STATION_ID = ? 
+                            """,
+                    (Current_Serie_ID, 0, row[0], 0, 0, "ent", 0, row[0], 0, row[0]),
+                )
 
-            cursor.execute(
-                """
-                        UPDATE _JONCTION SET  
-                                SERIE_ID = ?,
-                                SERIE_ENT = ?,
-                                STATION_ENT = ?,
-                                SERIE_JONC = ?,
-                                STATION_JONC = ?,
-                                STATION_TYPE = ?,
-                                SERIE_RANG = ?,
-                                ENTREE_ID = ?,  
-                                RESEAU_ID = ?
-                        WHERE STATION_ID = ? 
-                        """,
-                (Current_Serie_ID, 0, row[0], 0, 0, "ent", 0, row[0], 0, row[0]),
-            )
-
-            cursor.execute(f"""
-                           UPDATE _VISEE_FLAG SET 
-                                SERIE_ID = {Current_Serie_ID}, 
-                                ENTREE_ID = {row[0]},
-                                RESEAU_ID = {0}
-                            WHERE SHOT_ID = {Current_Serie_ID}
-                            """)
+                cursor.execute(f"""
+                            UPDATE _VISEE_FLAG SET 
+                                    SERIE_ID = {Current_Serie_ID}, 
+                                    ENTREE_ID = {row[0]},
+                                    RESEAU_ID = {0}
+                                WHERE SHOT_ID = {Current_Serie_ID}
+                                """)
+                bar()
         conn.commit()
 
         # print(f"Création Série: {Current_Serie_ID} depuis la station d'entrée Station_ID: {row[0]}")
@@ -250,7 +248,7 @@ def construction_tables(cursor):
                                 # Entrée sans départ et sans d'arrivée : fin de la série
                                 cursor.execute(f"UPDATE _SERIE SET SERIE_NBRE_SHOT = 0  WHERE SERIE_ID = {Current_Serie_ID};")
                                 cursor.execute(f"UPDATE _JONCTION SET SERIE_ENT = -1  WHERE STATION_ID = {Current_Station_ID};")
-                                conn.commit()
+                                # conn.commit()
                                 Next_Station_ID = Next_Station_ID_1
 
                             elif len(Next_Station_ID_1) == 1 and len(Next_Station_ID_2) == 0:  # type: ignore
@@ -258,14 +256,14 @@ def construction_tables(cursor):
                                 Next_Station_ID = Next_Station_ID_1
                                 Direction = 1
                                 cursor.execute(f"UPDATE _SERIE SET DIRECTION = 1  WHERE SERIE_ID = {Current_Serie_ID};")
-                                conn.commit()
+                                # conn.commit()
 
                             elif len(Next_Station_ID_1) == 0 and len(Next_Station_ID_2) == 1:  # type: ignore
                                 # Une arrivée pas de départ
                                 Next_Station_ID = Next_Station_ID_2
                                 Direction = -1
                                 cursor.execute(f"UPDATE _SERIE SET DIRECTION = -1  WHERE SERIE_ID = {Current_Serie_ID};")
-                                conn.commit()
+                                # conn.commit()
 
                             else:
                                 # A gérer nouvelles séries
@@ -283,7 +281,7 @@ def construction_tables(cursor):
                             # cursor.execute(f"UPDATE _SERIE SET STATION_DEP_ID = {Current_Station_ID}  WHERE SERIE_ID = {Current_Serie_ID};") # type: ignore
                             # cursor.execute(f"UPDATE _SERIE SET SERIE_NBRE_SHOT = 0  WHERE SERIE_ID = {Current_Serie_ID};") # type: ignore
                             cursor.execute(f"DELETE FROM _SERIE WHERE SERIE_ID = {Current_Serie_ID};")
-                            conn.commit()  # type: ignore
+                            # conn.commit()  # type: ignore
                             Fin_Serie = True
 
                         elif len(Next_Station_ID) == 1:  # type: ignore
@@ -300,6 +298,7 @@ def construction_tables(cursor):
 
                 resultsOld = results
                 results = sql_serie_vides(cursor)  # type: ignore
+
                 # New_Serie_IDOld = New_Serie_ID
                 New_Serie_ID = cursor.lastrowid  # type: ignore
                 if resultsOld == results:
@@ -323,6 +322,7 @@ def construction_tables(cursor):
         orphelines_shot(cursor)
         jonction_reseau(cursor)
         name_reseau(cursor)
+        conn.commit()
 
         if compteur > 0:
             globalDat.warning_count += 1
@@ -333,7 +333,10 @@ def construction_tables(cursor):
         #     print(f"{Colors.GREEN}{Colors.BOLD}Phase 4: Fin du remplissage des tables voir {imported_database}{Colors.ENDC}")
 
     except sqlite3.Error as e:
+        detail = traceback.format_exc()
         messageErreur(f"Erreur lors de l'exécution d'une de la fonction construction_tables, code:{Colors.ENDC} {e}")
+        log.debug(detail)
+        conn.commit()
 
 
 #####################################################################################################################################
@@ -388,7 +391,7 @@ def orphelines_shot(cursor):
                 cursor.execute("INSERT INTO _RESEAU (STATION_JONC, ENT_1, ENT_2) VALUES (?, ?, ?)", (row[8], row[7], row[11]))
                 # print (f"{Colors.BLUE}\t Jonction des entrées à la Station_ID: {row[8]} entre: {row[7]} et: {row[11]}{Colors.ENDC}")
 
-            conn.commit()
+            # conn.commit()
 
     except sqlite3.Error as e:
         messageErreur(f"Erreur lors de l'exécution de la requête orphelines_shot code:{Colors.ENDC} {e}")
@@ -405,7 +408,7 @@ def jonction_reseau(cursor):
         for row in doublons:
             cursor.execute(f"DELETE FROM _RESEAU WHERE _RESEAU.ID = {row[0]}")
 
-        conn.commit()
+        # conn.commit()
 
         index_reseau = 0
 
@@ -417,7 +420,7 @@ def jonction_reseau(cursor):
 
             cursor.execute(f"UPDATE _RESEAU SET RESEAU_ID = {index_reseau}  WHERE _RESEAU.ENT_1 = {entrees[0][0]} ")
             cursor.execute(f"UPDATE _RESEAU SET RESEAU_ID = {index_reseau}  WHERE _RESEAU.ENT_2 = {entrees[0][0]} ")
-            conn.commit()
+            # conn.commit()
 
             liste_entrees_reseau = []
             liste_entrees_reseau.append(entrees[0][0])
@@ -436,14 +439,14 @@ def jonction_reseau(cursor):
                             cursor.execute(f"UPDATE _RESEAU SET RESEAU_ID = {index_reseau}  WHERE _RESEAU.ENT_1 = {row2[0]} ")
                             cursor.execute(f"UPDATE _RESEAU SET RESEAU_ID = {index_reseau}  WHERE _RESEAU.ENT_2 = {row2[0]} ")
                             liste_entrees_reseau.append(row2[0])
-                    conn.commit()
+                    # conn.commit()
 
                 nbre_entree_reseau = len(liste_entrees_reseau)
                 for row2 in liste_entrees_reseau:
                     cursor.execute(f"UPDATE _JONCTION SET RESEAU_ID = {index_reseau}  WHERE _JONCTION.ENTREE_ID = {row2} ")
                     cursor.execute(f"UPDATE _SERIE SET RESEAU_ID = {index_reseau}  WHERE _SERIE.STATION_ENT_ID = {row2} ")
                     cursor.execute(f"UPDATE _VISEE_FLAG SET RESEAU_ID = {index_reseau}  WHERE _VISEE_FLAG.ENTREE_ID = {row2} ")
-                conn.commit()
+                # conn.commit()
 
             log.info(
                 f"Réseau: {Colors.ENDC}{index_reseau}{Colors.INFO}, entrées jonctionnées: {Colors.ENDC}{len(liste_entrees_reseau)}{Colors.INFO}, {Colors.ENDC}{liste_entrees_reseau}"
@@ -480,7 +483,7 @@ def name_reseau(cursor):
             log.debug(f"{Colors.BLUE}Premier commun : {Colors.ENDC}{premier_commun}")
 
             cursor.execute("UPDATE _RESEAU SET RESEAU_SURVEY_ID = ?, RESEAU_NAME = ? WHERE RESEAU_ID = ?", (premier_commun[0], premier_commun[2], row[1]))
-            conn.commit()
+            # conn.commit()
 
     except sqlite3.Error as e:
         messageErreur(f"Erreur lors de l'exécution de la fonction name_RESEAU, code:{Colors.ENDC} {e}")
@@ -494,27 +497,29 @@ def shot_equates_station(cursor):
     try:
         equate = sql_recherche_equates(cursor)
         log.info(f"Jonction de SHOT equates, nbre: {Colors.ENDC}{len(equate)}")
-        for row in equate:
-            sous_valeurs = row[0].split(",")
-            # print(f": {sous_valeurs[0]} = ", end="")
-            for val in range(1, len(sous_valeurs)):
-                # print(f"{sous_valeurs[val]},", end=" ")
-                cursor.execute(f"SELECT SHOT.ID FROM SHOT WHERE SHOT.FROM_ID = {sous_valeurs[val]}")
-                filtre = cursor.fetchall()
 
-                for row in filtre:
-                    cursor.execute(f"UPDATE SHOT SET FROM_ID = {sous_valeurs[0]} WHERE ID = {row[0]};")
+        with alive_bar(len(equate), title=f"{Colors.YELLOW}Progression{Colors.ENDC}", length=20) as bar:
+            for row in equate:
+                sous_valeurs = row[0].split(",")
 
-                cursor.execute(f"SELECT SHOT.ID FROM SHOT WHERE SHOT.TO_ID = {sous_valeurs[val]}")
-                filtre = cursor.fetchall()
+                for val in range(1, len(sous_valeurs)):
+                    cursor.execute(f"SELECT SHOT.ID FROM SHOT WHERE SHOT.FROM_ID = {sous_valeurs[val]}")
+                    filtre = cursor.fetchall()
 
-                for row in filtre:
-                    cursor.execute(f"UPDATE SHOT SET TO_ID = {sous_valeurs[0]} WHERE ID = {row[0]};")
+                    for row in filtre:
+                        cursor.execute(f"UPDATE SHOT SET FROM_ID = {sous_valeurs[0]} WHERE ID = {row[0]};")
 
-                cursor.execute("UPDATE _JONCTION SET STATION_TYPE = ? WHERE id = ?", ("equ", sous_valeurs[val]))
-                cursor.execute("UPDATE _JONCTION SET STATION_JONC = ? WHERE id = ?", (sous_valeurs[0], sous_valeurs[val]))
-            # print("  ", end="")
-        conn.commit()
+                    cursor.execute(f"SELECT SHOT.ID FROM SHOT WHERE SHOT.TO_ID = {sous_valeurs[val]}")
+                    filtre = cursor.fetchall()
+
+                    for row in filtre:
+                        cursor.execute(f"UPDATE SHOT SET TO_ID = {sous_valeurs[0]} WHERE ID = {row[0]};")
+
+                    cursor.execute("UPDATE _JONCTION SET STATION_TYPE = ? WHERE id = ?", ("equ", sous_valeurs[val]))
+                    cursor.execute("UPDATE _JONCTION SET STATION_JONC = ? WHERE id = ?", (sous_valeurs[0], sous_valeurs[val]))
+                bar()
+
+        # conn.commit()
 
     except sqlite3.Error as e:
         messageErreur(f"Erreur lors de l'exécution de la requête 8 (sql_8_equates) code:{Colors.ENDC} {e}")
@@ -568,7 +573,7 @@ def duplicate_shot(cursor):
                     + f"{Colors.WARNING}, and : {Colors.ENDC}{sql_shot_full_name(shot_flag2[0][0], cursor)}"
                 )
 
-            conn.commit()
+            # conn.commit()
 
         if len(duplicate) > 0:
             log.info(f"Table des SHOT, visées dupliquées traités, nbre: {Colors.ENDC}{len(duplicate)}")
@@ -590,7 +595,7 @@ def issue_shot(cursor):
         for row in issue:
             cursor.execute(f"DELETE FROM SHOT WHERE ID = {row[0]}")
             # cursor.execute(f"UPDATE SHOT SET LENGTH = 0.01 WHERE ID = {row[0]}")
-        conn.commit()
+        # conn.commit()
 
         if len(issue) > 0:
             globalDat.warning_count += 1
@@ -611,11 +616,14 @@ def marquage_visee_station_habillage(cursor):
     try:
         filtre = sql_station_filtre(cursor)
         log.info(f"Marquage des visées et des stations d'habillage, nbre: {Colors.ENDC}{len(filtre)}")
-        for row in filtre:
-            cursor.execute(f"UPDATE _JONCTION SET STATION_TYPE = 'hab' WHERE STATION_ID = {row[0]}")
-            cursor.execute(f"UPDATE _VISEE_FLAG SET SERIE_ID = -1 WHERE SHOT_ID = {row[1]}")
 
-        conn.commit()
+        with alive_bar(len(filtre), title=f"{Colors.YELLOW}Progression{Colors.ENDC}", length=20) as bar:
+            for row in filtre:
+                cursor.execute(f"UPDATE _JONCTION SET STATION_TYPE = 'hab' WHERE STATION_ID = {row[0]}")
+                cursor.execute(f"UPDATE _VISEE_FLAG SET SERIE_ID = -1 WHERE SHOT_ID = {row[1]}")
+                bar()
+
+        # conn.commit()
 
     except sqlite3.Error as e:
         messageErreur(f"Erreur lors de l'exécution de la requête (marquage_station_habillage):{Colors.ENDC} {e}")
@@ -731,7 +739,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                             """)
 
                 # print(f"Suivi serie inverse {_Current_Serie_ID}  Station_ID: {_Current_Station_ID} Nre: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}, Next station: {_Next_Station_ID}")
-                conn.commit()
+                # conn.commit()
                 depart = sql_station_depart(_Current_Station_ID, cursor)
 
                 if len(depart) >= 1:  # type: ignore
@@ -773,7 +781,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                            WHERE SHOT_ID = {_Current_Shot}
                         """)
 
-            conn.commit()
+            # conn.commit()
 
             if _Current_Nre_Shot > 1:
                 globalDat.avt_compteur = globalDat.avt_compteur + _Current_Nre_Shot - 1
@@ -855,7 +863,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                             WHERE SHOT_ID = {_Current_Shot}
                                 """)
 
-                conn.commit()
+                # conn.commit()
                 # print(f"Suivi serie directe {_Current_Serie_ID}  Station_ID: {_Current_Station_ID} Nre: {_Current_Nre_Shot} Next station: {_Next_Station_ID}")
 
                 arrivee = sql_station_arrivee(_Current_Station_ID, cursor)
@@ -896,7 +904,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                             WHERE SHOT_ID = {_Current_Shot}
                             """)
 
-            conn.commit()
+            # conn.commit()
 
             if _Current_Nre_Shot > 1:
                 globalDat.avt_compteur = globalDat.avt_compteur + _Current_Nre_Shot - 1
@@ -968,7 +976,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                         (_Current_Serie_ID, _Current_Station_ID, -1, Depart[0], -1, 0.0, 0.0, 0.0, 1, _STATION_ENT_ID),
                     )
-                    conn.commit()
+                    # conn.commit()
                     # print(f"Création Série directe: {cursor.lastrowid} depuis la station: {_Current_Station_ID} vers {Depart[0]} ")
 
                 elif _DIRECTION == -1:
@@ -988,7 +996,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                         (-1, Depart[0], _Current_Serie_ID, _Current_Station_ID, -1, 0.0, 0.0, 0.0, -1, _STATION_ENT_ID),
                     )
-                    conn.commit()
+                    # conn.commit()
 
                     # print(f"Création Série inv.: {cursor.lastrowid} depuis {Depart[0]} vers la station: {_Current_Station_ID}")
 
@@ -1023,7 +1031,7 @@ def test_jonction(station, serie, entree, cursor):
                         f"Jonction à la Station_ID: {Colors.ENDC}{row[0]:>6}{Colors.INFO} entre les entrées {Colors.ENDC}{entree:>6}{Colors.INFO} et {Colors.ENDC}{retour[0][0]:>6}{Colors.YELLOW}"
                     )
                     cursor.execute("INSERT INTO _RESEAU ( STATION_JONC, ENT_1, ENT_2) VALUES (?, ?, ?)", (row[0], entree, retour[0][0]))
-                    conn.commit()
+                    # conn.commit()
                 # if _serie[0][0] != serie and (_serie[0][0] != None):
                 # print (f"\033[34m\tJonction à la Station_ID: {row[0]} entre les series {serie} et {_serie[0][0]}{Colors.ENDC}")
 
@@ -1229,7 +1237,6 @@ def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
 
         ###################### Mise à jour ######################
         output_file_ligne_md.append("\n\n--------------\n")
-
         output_file_ligne_md.extend(
             [
                 "### Mise à jour\n",
@@ -1278,6 +1285,7 @@ def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
 
         if compteur > 0:  # type: ignore
             output_file_ligne_csv.append(f"Attention, {compteur} station(s) non comptabilisée(s) et raccordée(s)\n\n")
+
         else:
             output_file_ligne_csv.append("Toutes les stations sont comptabilisées et raccordées\n\n")
 
@@ -1382,7 +1390,7 @@ def rose(graph_name, bins=72):
     plt.savefig(graph_name + ".pdf")
     plt.savefig(graph_name + ".png")
     # Close the graph
-    plt.close(plt.figure(1))
+    plt.close("all")
 
 
 #####################################################################################################################################
@@ -1415,7 +1423,7 @@ def shot_lengths_histogram(graph_name, bins=72, log=None):
     # save
     plt.savefig(graph_name + ".pdf")
     plt.savefig(graph_name + ".png")
-    plt.close(plt.figure(1))
+    plt.close("all")
 
 
 #####################################################################################################################################
@@ -1523,7 +1531,6 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
         ax1.legend(loc="best")
         # Save the histogram
         fig.savefig(graph_name + "_Reseau.pdf")
-        plt.close(plt.figure(1))
 
         # plot the cumulative histogram since the first survey
         ax2.set_xlabel("Année")
@@ -1531,7 +1538,7 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
         ax2.legend(loc="best")
         # Save the cumulative histogram
         fig2.savefig(graph_name + "Cum_Reseau.pdf")
-        plt.close(plt.figure(1))
+        plt.close("all")
 
     else:
         # somme = pd.DataFrame(columns = ['Year', 'Longueur'])
@@ -1562,7 +1569,6 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
         # Save the histogram
         plt.savefig(graph_name + ".pdf")
         plt.savefig(graph_name + ".png")
-        plt.close(plt.figure(1))
 
         # plot the cumulative histogram since the first survey
         plt.bar(somme["Year"], np.cumsum(somme["Longueur"].fillna(0)) / 1000, width=0.5)
@@ -1572,7 +1578,7 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
         # Save the cumulative histogram
         plt.savefig(graph_name + "_Cum.pdf")
         plt.savefig(graph_name + "_Cum.png")
-        plt.close(plt.figure(1))
+        plt.close("all")
 
 
 #####################################################################################################################################
@@ -1753,11 +1759,11 @@ def bilan_reseaux(cursor):
                 reseau = sql_reseau(row, cursor)
 
                 maps_length = sql_maps_length(reseau[0][1], cursor)
-                if maps_length is not None:
-                    maps_length_pcent = maps_length[0][3] / result_length * 100
+                if result_length and result_length > 0 and maps_length and maps_length[0] and maps_length[0][3] is not None:
+                    maps_length_pcent = maps_length[0][3] / result_length * 100  # type: ignore
 
                 else:
-                    maps_length_pcent = 0.0
+                    maps_length_pcent = 0
 
                 _reseau = ", ".join(str(item[0]).strip() for item in reseau if item[0] is not None and str(item[0]).strip())
 
@@ -2187,13 +2193,19 @@ if __name__ == "__main__":
     if not args.file:  # Si aucun fichier n'est fourni en ligne de commande, ouvrir une fenêtre Tkinter pour sélectionner un fichier
         # input_file = "rabbit.sql"                        # Erreur car pas de point fix ou d'entrée python
         # input_file_name = inputs_path + input_file
+        try:
+            root = tk.Tk()
+            root.withdraw()  # Cacher la fenêtre principale de Tkinter
+            input_file_name = filedialog.askopenfilename(
+                title="Sélectionnez le fichier SQL", filetypes=(("Fichiers SQL", "*.sql"), ("Tous les fichiers", "*.*"))
+            )
 
-        root = tk.Tk()
-        root.withdraw()  # Cacher la fenêtre principale de Tkinter
-        input_file_name = filedialog.askopenfilename(title="Sélectionnez le fichier SQL", filetypes=(("Fichiers SQL", "*.sql"), ("Tous les fichiers", "*.*")))
+            if not input_file_name:
+                print(f"{Colors.ERROR}Aucun fichier sélectionné. Le programme va se terminer.")
+                sys.exit()
 
-        if not input_file_name:
-            print(f"{Colors.ERROR}Aucun fichier sélectionné. Le programme va se terminer.")
+        except tk.TclError:
+            print(f"{Colors.ERROR}Fenêtre de sélection Tkinter non disponible, donner le chemin du fichier sql. Le programme va se terminer.")
             sys.exit()
 
         outputs_path = os.path.dirname(input_file_name) + "/"
@@ -2219,19 +2231,16 @@ if __name__ == "__main__":
             else:
                 print("\n" * 100)
 
-    # outputfolder = outputs_path + "Stats_" + input_file[:-4] + "_" + maintenant.strftime("%Y-%m-%d") + "/"
-    outputfolder = outputs_path + input_file[:-4] + "_Stats" + "/"
-
-    if not os.path.exists(outputfolder):
-        os.makedirs(outputfolder)
-
-    output_file_name_log = outputfolder + input_file[:-4] + "_log.log"
-    output_file_name = outputfolder + input_file[:-4] + "_stats"
-    output_file_name_rose = outputfolder + input_file[:-4] + "_rose"
-    output_file_name_histo = outputfolder + input_file[:-4] + "_histo"
-    output_file_name_year = outputfolder + input_file[:-4] + "_year"
-    output_file_name_readme = outputfolder + input_file[:-4] + "_readme"
-    imported_database = outputfolder + input_file[:-4] + "_stats.db"
+    input_basename = os.path.splitext(os.path.basename(input_file))[0]
+    outputfolder = os.path.join(outputs_path, input_basename + "_Stats") + os.sep
+    os.makedirs(outputfolder, exist_ok=True)
+    output_file_name_log = os.path.join(outputfolder, input_basename + "_log.log")
+    output_file_name = os.path.join(outputfolder, input_basename + "_stats")
+    output_file_name_rose = os.path.join(outputfolder, input_basename + "_rose")
+    output_file_name_histo = os.path.join(outputfolder, input_basename + "_histo")
+    output_file_name_year = os.path.join(outputfolder, input_basename + "_year")
+    output_file_name_readme = os.path.join(outputfolder, input_basename + "_readme")
+    imported_database = os.path.join(outputfolder, input_basename + "_stats.db")
     output_file_md = os.path.join(os.path.dirname(input_file_name), globalDat.outputFilename)
 
     log = setup_logger(output_file_name_log, globalDat.debug_log)

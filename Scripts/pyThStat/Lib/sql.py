@@ -614,7 +614,7 @@ def sql_liste_entree_reseau(row, cursor):
 #####################################################################################################################################
 def sql_altitude_min_reseau(row, cursor, entree=False):
     if row == "NULL":
-        filtre = "WHERE _JONCTION.RESEAU_ID = NULL"
+        filtre = "WHERE _JONCTION.RESEAU_ID IS NULL"
 
     elif row == "None":
         filtre = ""
@@ -647,7 +647,7 @@ def sql_altitude_min_reseau(row, cursor, entree=False):
 #####################################################################################################################################
 def sql_altitude_max_reseau(row, cursor, entree=False):
     if row == "NULL":
-        filtre = "WHERE _JONCTION.RESEAU_ID = NULL"
+        filtre = "WHERE _JONCTION.RESEAU_ID IS NULL"
 
     elif row == "None":
         filtre = ""
@@ -738,8 +738,7 @@ def sql_liste_free_reseau(cursor, code="NULL"):
 #                 Requête totaux des réseaux                                                                                        #
 #####################################################################################################################################
 def sql_liste_totaux_reseau(cursor, code="NULL"):
-
-    if code == "NULL" or code == "dpl" or code == "srf":
+    if code == "NULL":
         filtre = "WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG is not 'srf' AND SHOT_FLAG.FLAG is not 'dpl'"
 
     elif code == "dpl":

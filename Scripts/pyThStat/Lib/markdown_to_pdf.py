@@ -652,7 +652,6 @@ def html_to_pdf(
         # source afin de faciliter l'accès aux images locales.
         with NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".html", prefix="_markdown_pdf_", dir=base_dir, delete=False) as temp:
             temp.write(html_content)
-
             temporary_html = Path(temp.name)
 
         log.debug("Initialisation de Chromium...")
