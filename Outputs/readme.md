@@ -8,7 +8,7 @@
 - Développement topographie dupliqués : 	`23 215,96 (m)`  
 - Développement topographie de surface :	`1 297,88 (m)`  
 - *Soit un grand total de :*            	**`369 811,78 (m)`**  
-Mise à jour :                           	`10 12 2026`  
+Mise à jour :                           	`11 12 2026`  
 Toutes les stations sont comptabilisées et raccordées
 
 
@@ -16,7 +16,7 @@ Toutes les stations sont comptabilisées et raccordées
 ### Développement total par réseau
 |  Réseau  |  Entrée(s)  |  Nbre  |  Dev. (m)  |  Prof. (m)  |  Dupl. (m)  |  Surf. (m) |  Visées  |  ID Stat.  |  Alt. min (m)  |  ID Stat.  |  Alt. max (m)  |  Avt. dessin (%)  |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
-|  | **Totaux** | **206** | **345 739,11** | **2 016,00** | **345 739,11** | **345 739,11** | **132012** | **ILLA13B** | **318,00** | **AN634** | **2 334,00** | **35%** |
+|  | **Totaux** | **206** | **345 739,11** | **2 016,00** | **23 215,96** | **1 297,88** | **46096** | **ILLA13B** | **318,00** | **AN634** | **2 334,00** | **35%** |
 | Complexe Arrestelia | Arresteliako ziloa, Perte d'Eruso, Odita lezia | 3 | 61 230,74 | 866,87 | 0,00 | 0,00 | 6345 | LAR_d_15/16 | 568,13 | ERUSO | 1 435,00 | 0% |
 | Complexe PSM GdP | C104 Gouffre des quinquas, C2 Gouffre des quinquas, C226 Sima grande, C50 Gouffre des Pré-Hus, D9 Gouffre de la tête sauvage, Puits Lépineux, M31 Gouffre du Pourtet, M413 Gouffre des partages | 8 | 48 226,13 | 1 113,08 | 7 349,51 | 1,81 | 6017 | GDP1333/16 | 1 010,92 | AN532 | 2 124,00 | 116% |
 | Complexe PSM GdP | Tunnel de la Verna, Xendako ziloa | 2 | 8 676,45 | 548,79 | 1 618,14 | 0,00 | 1063 | _d_VER_f_VE.49C | 966,47 | _d_XEN_f_XX2 | 1 515,26 | 647% |
@@ -259,6 +259,38 @@ Toutes les stations sont comptabilisées et raccordées
 
 
 --------------
+
+### Détail du développement des 12 derniers mois
+| Date | Explo | Nom | Visées | Dev. (m) | Dupl. (m) | Surf. (m) |
+|---|---|---|---|---|---|---|
+| 2026-06-26           | 2026-06-26           | AN326 Explo 010      | 23                   | 68,35                | 4,58                 | 0,00 |
+| 2026-07-25           | 2026-07-25           | ILAMINA Explo 107    | 92                   | 95,07                | 0,00                 | 0,00 |
+| 2026-08-03           | 2026-08-03           | AN594-26-01 AN594-26-02 | 21                   | 60,50                | 0,00                 | 0,00 |
+| 2026-08-03           | 2026-08-03           | ILAMINA Explo 108    | 220                  | 176,94               | 38,78                | 0,00 |
+| 2026-08-03           | 2026-08-03           | Grotte de l'Ours - Perdida del Becerro Explo 050 | 14                   | 56,00                | 0,00                 | 0,00 |
+| 2026-08-04           | 2026-08-04           | ILAMINA Explo 109    | 658                  | 537,47               | 12,09                | 0,00 |
+| 2026-08-04           | 2026-08-04           | Grotte de l'Ours - Perdida del Becerro Explo 051 | 71                   | 291,20               | 0,00                 | 0,00 |
+| 2026-08-05           | 2026-08-05           | ILAMINA Explo 110    | 972                  | 810,75               | 41,17                | 0,00 |
+| 2026-08-06           | 2026-08-06           | ILAMINA Explo 111    | 83                   | 80,85                | 0,00                 | 0,00 |
+| 2026-08-06           | 1977-01-01           | GL102 - Gouffre du Lonné Peyret - Shunt Embarcadère | 188                  | 257,03               | 0,00                 | 0,00 |
+| 2026-08-07           | 2026-08-07           | SPT-26-01            | 8                    | 38,50                | 39,20                | 0,00 |
+| 2026-08-09           | 2026-08-09           | ILAMINA Explo 112    | 299                  | 119,21               | 17,24                | 0,00 |
+| 2026-08-09           | 2026-08-09           | Sima Eskilzarra LAK 4 Explo 001 | 22                   | 84,57                | 42,20                | 0,00 |
+| 2026-08-10           | 2026-08-10           | AN53-26-01           | 32                   | 195,68               | 32,46                | 0,00 |
+| 2026-08-10           | 2026-08-10           | AN53-26-02           | 12                   | 0,00                 | 41,14                | 0,00 |
+| 2026-08-10           | 2026-08-10           | AN720-26-01          | 9                    | 69,44                | 0,00                 | 0,00 |
+| 2026-08-10           | 2026-08-10           | ILAMINA Explo 113    | 763                  | 486,47               | 0,00                 | 0,00 |
+| 2026-08-11           | 2026-08-11           | AN720-26-02          | 6                    | 15,73                | 0,00                 | 0,00 |
+| 2026-08-11           | 2026-08-11           | ILAMINA Explo 114    | 1071                 | 544,76               | 0,00                 | 0,00 |
+| 2026-08-12           | 2026-08-12           | AN326 Explo 011      | 8                    | 14,22                | 2,43                 | 0,00 |
+| 2026-08-12           | 2026-08-12           | AN514-26-01          | 21                   | 185,72               | 74,56                | 0,00 |
+| 2026-08-12           | 2026-08-12           | ILAMINA Explo 115    | 648                  | 333,59               | 0,00                 | 0,00 |
+| 2026-10-03           | 2026-10-03           | AN326 Explo 012      | 14                   | 21,64                | 16,82                | 0,00 |
+| 2026-11-09           | 1976-01-01           | Arphidia amonts suite | 427                  | 81,15                | 0,00                 | 0,00 |
+|                      |                      |  *Totaux*            | *5682*               | *4 624,84*           | *362,67*             | *0,00* |
+
+
+--------------
 ### Graphiques
 
 
@@ -282,9 +314,10 @@ Toutes les stations sont comptabilisées et raccordées
 ### Mise à jour
 |                   |      |
 | :---------------- | :--- |
+| Produit par le script pyThStat.py       Version | 2026.12.11 |
 |       Fichier source | ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA.sql |
 |       Dossier destination | ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA_Stats |
-|       Date | 2026-12-10 23h03m31s |
-| Durée calcul |02 (m) 58 (s) sans erreur |
+|       Date | 2026-12-11 17h31m15s |
+| Durée calcul |03 (m) 25 (s) sans erreur |
 
 --------------

@@ -7041,7 +7041,7 @@ insert into SURVEY values (3522, 3227, 'Explo_29_2016_02_27', 'Explo_29_2016_02_
  insert into CENTRELINE values (3523, 3522, NULL, NULL, NULL, 0.00, 0.00, 0.00);
  insert into SURVEY values (3524, 3522, 'Explo_29_2016_02_27', 'Explo_29_2016_02_27.Explo_29_2016_02_27.Arphidia.Synthese-PSM_LARRA', 'Arphidia amont');
  insert into CENTRELINE values (3525, 3524, NULL, NULL, NULL, 0.00, 0.00, 0.00);
- insert into CENTRELINE values (3526, 3524, NULL, '2016-02-27', NULL, 407.22, 0.00, 0.00);
+ insert into CENTRELINE values (3526, 3524, NULL, '2016-02-27', '1976-01-01', 407.22, 0.00, 0.00);
  insert into PERSON values (27, 'Joël', 'Danflous');
 insert into TOPO values (27, 3526);
  insert into PERSON values (28, 'Serge', 'Puisais');
@@ -7125,7 +7125,7 @@ insert into SCRAPS values (3528, 3522, 'SP-arphidia_amont_01', 1, 12.35261, 0.02
  insert into CENTRELINE values (3824, 3823, NULL, NULL, NULL, 0.00, 0.00, 0.00);
  insert into SURVEY values (3825, 3823, 'Explo_30_2026_11_09', 'Explo_30_2026_11_09.Explo_30_2026_11_09.Arphidia.Synthese-PSM_LARRA', 'Arphidia amonts suite');
  insert into CENTRELINE values (3826, 3825, NULL, NULL, NULL, 0.00, 0.00, 0.00);
- insert into CENTRELINE values (3827, 3825, NULL, '2026-11-09', NULL, 81.15, 0.00, 0.00);
+ insert into CENTRELINE values (3827, 3825, NULL, '2026-11-09', '1976-01-01', 81.15, 0.00, 0.00);
  insert into PERSON values (30, 'Christian', 'Girault');
 insert into TOPO values (30, 3827);
  insert into PERSON values (31, 'Alexandre', 'Pont');
