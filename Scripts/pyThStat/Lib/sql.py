@@ -760,3 +760,418 @@ def sql_liste_totaux_reseau(cursor, code="NULL"):
             {filtre}
         """)
     return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                 Détection des départs depuis une station (visée directe)                                                          #
+#####################################################################################################################################
+def sql_departs_from_station(cursor, station):
+    cursor.execute(f"""
+                    -- Requête 6: Détection des départs depuis une station (visée directe)
+                    SELECT 
+                        SHOT.TO_ID as TO_ID_RESULT, 
+                        --_JONCTION.STATION_TYPE, 
+                        SHOT.LENGTH, 
+                        CASE 
+                            WHEN SHOT_FLAG.FLAG  = 'srf' THEN SHOT.LENGTH
+                            ELSE 0
+                        END AS LENGTH_SRF,	
+                        CASE 
+                            WHEN SHOT_FLAG.FLAG  = 'dpl' THEN SHOT.LENGTH
+                            ELSE 0
+                        END AS LENGTH_DPL,
+                        SHOT.ID	
+                        -- SHOT_FLAG.FLAG as Type_Flag 
+                    FROM SHOT  
+                    --JOIN _JONCTION ON SHOT.TO_ID = _JONCTION.STATION_ID
+                    LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                    WHERE SHOT.FROM_ID =  {station} -- AND _JONCTION.STATION_TYPE IS NULL
+                    -- AND ( SELECT SHOT.TO_ID FROM SHOT WHERE SHOT.FROM_ID = TO_ID_RESULT)
+                    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                 Détection des arrivées depuis une station (Visée inverse)                                                         #
+#####################################################################################################################################
+def sql_arrivees_from_station(cursor, station):
+    cursor.execute(f"""
+                    -- Requête 7: Détection des arrivées depuis une station (Visée inverse)
+                    SELECT 
+                        SHOT.FROM_ID as FROM_ID_RESULT, 
+                        --_JONCTION.STATION_TYPE, 
+                        SHOT.LENGTH, 
+                        CASE 
+                            WHEN SHOT_FLAG.FLAG  = 'srf' THEN SHOT.LENGTH 
+                            ELSE 0
+                        END AS LENGTH_SRF,	
+                        CASE 
+                            WHEN SHOT_FLAG.FLAG  = 'dpl' THEN SHOT.LENGTH
+                            ELSE 0
+                        END AS LENGTH_DPL,
+                        SHOT.ID	
+                        -- SHOT_FLAG.FLAG  
+                    FROM SHOT 
+                    --JOIN _JONCTION ON SHOT.FROM_ID = _JONCTION.STATION_ID
+                    LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                    WHERE SHOT.TO_ID = {station} --AND _JONCTION.STATION_TYPE IS NULL
+                    --AND ( SELECT _JONCTION.STATION_TYPE FROM _JONCTION WHERE SHOT.TO_ID = FROM_ID_RESULT 
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                 Détail des explorations des 12 derniers mois                                                                      #
+#####################################################################################################################################
+def sql_detail_annee(cursor):
+    cursor.execute("""
+                SELECT 
+                    -- Détail des 12 derniers mois	
+                    MAX(CENTRELINE.TOPO_DATE) AS TOPO_DATE,
+                    COALESCE(
+                        MAX(CENTRELINE.EXPLO_DATE),
+                        MAX(CENTRELINE.TOPO_DATE)
+                    ) AS EXPLO_DATE,
+                    SURVEY.TITLE,
+                    (SELECT COUNT(*)
+                    FROM STATION
+                    WHERE STATION.SURVEY_ID = SURVEY.ID) AS NB_SHOTS,
+                    SUM(CENTRELINE.LENGTH) AS LENGTH,
+                    SUM(CENTRELINE.DUPLICATE_LENGTH) AS DUPLICATE_LENGTH,
+                    SUM(CENTRELINE.SURFACE_LENGTH) AS SURFACE_LENGTH
+                FROM CENTRELINE
+                JOIN SURVEY ON CENTRELINE.SURVEY_ID = SURVEY.ID
+                WHERE DATE(CENTRELINE.TOPO_DATE)
+                    BETWEEN DATE('now', '-12 months') AND DATE('now')
+                GROUP BY CENTRELINE.SURVEY_ID
+                ORDER BY TOPO_DATE;
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Visées orphelines                                                                                                  #
+#####################################################################################################################################
+def sql_visses_orphelines(cursor):
+    cursor.execute("""
+                    -- Visées orphelines
+                    SELECT 
+                        _VISEE_FLAG.SHOT_ID,
+                        _VISEE_FLAG.SERIE_ID,
+                        _VISEE_FLAG.ENTREE_ID,
+                        SHOT_FLAG.FLAG,
+                        SHOT.FROM_ID,
+                        -- STATION_FROM.NAME,
+                        JONCTION_FROM.SERIE_ID,
+                        JONCTION_FROM.STATION_TYPE,
+                        JONCTION_FROM.ENTREE_ID,
+                        SHOT.TO_ID,
+                        -- STATION_TO.NAME,
+                        JONCTION_TO.SERIE_ID,
+                        JONCTION_TO.STATION_TYPE,
+                        JONCTION_TO.ENTREE_ID,
+                        SHOT.LENGTH
+                        --sum (SHOT.LENGTH)
+                    FROM _VISEE_FLAG
+                    JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
+                    LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                    JOIN STATION AS STATION_FROM ON SHOT.FROM_ID = STATION_FROM.ID
+                    JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
+                    JOIN _JONCTION AS JONCTION_FROM ON SHOT.FROM_ID = JONCTION_FROM.ID
+                    JOIN _JONCTION AS JONCTION_TO ON SHOT.TO_ID = JONCTION_TO.ID
+                    WHERE _VISEE_FLAG.SERIE_ID is NULL and  JONCTION_TO.SERIE_ID is not null and JONCTION_FROM.SERIE_ID is not null
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#               Recherche des doublons dans les jonctions réseau                                                                    #
+#####################################################################################################################################
+def sql_doublons_jonctions_reseau(cursor):
+    cursor.execute("""
+                    --Recherche des doublons dans les jonctions réseau
+                    SELECT   
+                        ID
+                        --GROUP_CONCAT(_RESEAU.ID) as DUPP_SHOT 
+                    FROM _RESEAU 
+                    GROUP BY _RESEAU.ENT_1, _RESEAU.ENT_2, _RESEAU.STATION_JONC
+                    HAVING COUNT(_RESEAU.ENT_1)>1 AND COUNT(_RESEAU.ENT_2)>1 AND COUNT(_RESEAU.STATION_JONC)>1 
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#               Liste des entrée dans la table _RESEAU                                                                              #
+#####################################################################################################################################
+def sql_liste_entrees_reseau(cursor):
+    cursor.execute("""
+                    -- Liste des entrée dans la table _RESEAU 
+                    SELECT 
+                        _RESEAU.ENT_1 AS ENT,
+                        _RESEAU.RESEAU_ID,
+                        STATION.NAME,
+                        STATION.Z
+                    FROM _RESEAU 
+                    JOIN STATION ON _RESEAU.ENT_1 = STATION.ID 
+                    WHERE _RESEAU.RESEAU_ID IS NULL
+                    UNION --ALL
+                    SELECT 
+                        _RESEAU.ENT_2 AS ENT,
+                        _RESEAU.RESEAU_ID,
+                        STATION.NAME,
+                        STATION.Z
+                    FROM _RESEAU
+                    JOIN STATION ON _RESEAU.ENT_2 = STATION.ID 
+                    WHERE _RESEAU.RESEAU_ID IS NULL
+                    ORDER BY STATION.Z DESC 
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Recherche entrée jonctionnées                                                                                      #
+#####################################################################################################################################
+def sql_recherche_entrees_jonction(cursor, row):
+    cursor.execute(f"""
+        -- Recherche entrée jonctionnées
+        SELECT _RESEAU.ENT_1 FROM _RESEAU WHERE _RESEAU.ENT_2 = {row} -- AND _RESEAU.RESEAU_ID IS NULL
+        UNION 
+        SELECT _RESEAU.ENT_2 FROM _RESEAU WHERE _RESEAU.ENT_1 = {row} -- AND _RESEAU.RESEAU_ID IS NULL
+        """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Recherche nom réseau                                                                                               #
+#####################################################################################################################################
+def sql_recherche_nom_reseau(cursor):
+    cursor.execute("""
+        SELECT
+            _RESEAU.ID AS _ID,
+            _RESEAU.RESEAU_ID AS _RESEAU_ID,
+            _RESEAU.ENT_1,
+            _RESEAU.ENT_2,
+            STATION_ENT_1.NAME  AS S1_NAME,
+            STATION_ENT_2.NAME  AS S2_NAME,
+            SURVEY_ENT_1.NAME AS SURVEY_NAME_ENT_1,
+            SURVEY_ENT_1.FULL_NAME AS SURVEY_FULL_NAME_ENT_1,
+            SURVEY_ENT_1.ID AS SURVEY_ID_ENT_1,
+            SURVEY_ENT_1.TITLE AS SURVEY_TITLE_NAME_ENT_1,
+            SURVEY_ENT_2.NAME AS SURVEY_NAME_ENT_2,
+            SURVEY_ENT_2.FULL_NAME AS SURVEY_FULL_NAME_ENT_2,
+            SURVEY_ENT_2.ID AS SURVEY_ID_ENT_2,
+            SURVEY_ENT_2.TITLE AS SURVEY_TITLE_NAME_ENT_2
+        FROM _RESEAU AS _RESEAU
+        INNER JOIN STATION AS STATION_ENT_1 ON _RESEAU.ENT_1      = STATION_ENT_1.ID
+        LEFT  JOIN STATION AS STATION_ENT_2 ON _RESEAU.ENT_2      = STATION_ENT_2.ID
+        INNER JOIN SURVEY  AS SURVEY_ENT_1  ON STATION_ENT_1.SURVEY_ID = SURVEY_ENT_1.ID
+        INNER JOIN SURVEY  AS SURVEY_ENT_2  ON STATION_ENT_2.SURVEY_ID = SURVEY_ENT_2.ID
+        ORDER BY _RESEAU_ID;
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Requête 8, recherche des equates                                                                                   #
+#####################################################################################################################################
+def sql_recherche_equates(cursor):
+    cursor.execute("""
+                    -- Requête 8, recherche des equates --
+                    SELECT   
+                        -- STATION.ID,
+                        -- STATION.NAME,
+                        GROUP_CONCAT(STATION.ID) as ID_Group 
+                        -- GROUP_CONCAT(STATION.X) as X_Group,
+                        -- GROUP_CONCAT(STATION.Y) as Y_Group,
+                        -- GROUP_CONCAT(STATION.Z) as Z_Group, 
+                        -- COUNT(STATION.X) AS Qte_X, 
+                        -- COUNT(STATION.Y) AS Qte_Y, 
+                        -- COUNT(STATION.Z) AS Qte_Z
+                    FROM STATION 
+                    WHERE STATION.NAME <> '.' AND STATION.NAME <> '-'
+                    -- INNER JOIN STATION AS STATION_Bis ON STATION.X = STATION_Bis.X AND STATION.Y = STATION_Bis.Y AND STATION.Z = STATION_Bis.Z
+                    --WHERE  STATION.X = STATION_BIS.X
+                    GROUP BY STATION.X, STATION.Y, STATION.Z
+                    HAVING COUNT(STATION.X)>1 AND COUNT(STATION.Y)>1 AND COUNT(STATION.Y)>1
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Requête 10, recherche des doublons de visées                                                                       #
+#####################################################################################################################################
+def sql_recherche_doublons(cursor):
+    cursor.execute("""
+                -- Requête 10, recherche des doublons de visées --
+                SELECT   
+                    SHOT.FROM_ID,
+                    SHOT.TO_ID, 
+                    SHOT.LENGTH,
+                    -- SHOT.BEARING, 
+                    -- SHOT.GRADIENT, 
+                    GROUP_CONCAT(SHOT.ID) as DUPP_SHOT 
+                FROM SHOT 
+                GROUP BY SHOT.FROM_ID, SHOT.TO_ID --, SHOT.BEARING, SHOT.GRADIENT, SHOT.LENGTH
+                HAVING COUNT(SHOT.FROM_ID)>1 AND COUNT(SHOT.TO_ID)>1 --AND COUNT(SHOT.BEARING)>1 AND COUNT(SHOT.GRADIENT)>1 AND COUNT(SHOT.LENGTH)>1
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Recherche le flag d'une visée                                                                                      #
+#####################################################################################################################################
+def sql_shot_flag(cursor, sous_valeurs):
+    cursor.execute(f"""
+                SELECT 
+                    SHOT.ID, 
+                    SHOT_FLAG.FLAG,
+                    round(SHOT.LENGTH, 2) 
+                FROM SHOT 
+                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+                WHERE  SHOT.ID = {int(sous_valeurs)}
+            """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Recherche des visées en erreur                                                                                     #
+#####################################################################################################################################
+def sql_shot_issues(cursor):
+    cursor.execute("""
+                    SELECT   
+                        SHOT.ID
+                        --SHOT.FROM_ID,
+                        --SHOT.TO_ID, 
+                        --SHOT.LENGTH 
+                    FROM SHOT 
+                    WHERE SHOT.FROM_ID =  SHOT.TO_ID AND SHOT.LENGTH = 0
+                """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Filtre pour marquer les stations d'habillage                                                                       #
+#####################################################################################################################################
+def sql_station_filtre(cursor):
+    cursor.execute("""
+                    SELECT 
+                        STATION.ID AS STATION_ID,
+                        SHOT.ID	AS SHOT_ID
+                    FROM STATION 
+                    JOIN SHOT ON SHOT.TO_ID = STATION.ID
+                    WHERE STATION.NAME = '.' or STATION.NAME = '-'
+                    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                 Bilan topo par années                                                                                             #
+#####################################################################################################################################
+def sql_bilan_annee(cursor):
+    cursor.execute("""
+        select strftime('%Y', TOPO_DATE) as annee
+        from CENTRELINE 
+        Where TOPO_DATE is not NULL
+        order by TOPO_DATE
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                 topo sans année                                                                                                   #
+#####################################################################################################################################
+def sql_bilan_sans_annee(cursor):
+    cursor.execute("""
+        select 
+            COALESCE( sum(LENGTH), 0), 
+            COALESCE (sum(DUPLICATE_LENGTH), 0),
+            COALESCE( sum(SURFACE_LENGTH), 0) 
+        from CENTRELINE 
+        where TOPO_DATE IS NULL 
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                 bilan annee                                                                                                       #
+#####################################################################################################################################
+def sql_bilan_total_annee(cursor, annee):
+    cursor.execute(f"""
+        select 
+            COALESCE (sum(LENGTH), 0), 
+            COALESCE (sum(DUPLICATE_LENGTH), 0), 
+            COALESCE (sum(SURFACE_LENGTH), 0)
+        from CENTRELINE 
+        where TOPO_DATE between '{annee}-01-01' and '{annee}-12-31';
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#                Bilan table _VISEE_FLAG By entrées                                                                                 #
+#####################################################################################################################################
+def sql_bilan_table_visee_flag(cursor):
+    cursor.execute("""
+        -- Bilan table _VISEE_FLAG By entrées
+        select 
+            ENTREE_ID
+            --STATION.NAME
+        FROM _VISEE_FLAG	
+        JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
+        WHERE SERIE_ID >0
+        GROUP BY _VISEE_FLAG.ENTREE_ID
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#               Survey ID                                                                                                           #
+#####################################################################################################################################
+def sql_survey_id(cursor):
+    cursor.execute("""
+        SELECT
+            SURVEY.ID
+            -- SURVEY.PARENT_ID
+        FROM SURVEY
+        WHERE SURVEY.PARENT_ID =='1';
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#               Bilan table _VISEE_FLAG By entrées                                                                                  #
+#####################################################################################################################################
+def sql_entrees_uniques(cursor):
+    cursor.execute("""
+        -- Bilan table _VISEE_FLAG By entrées
+        select 
+            ENTREE_ID,
+            STATION.NAME,
+            STATION.SURVEY_ID,
+            SURVEY.NAME AS Survey_Name,
+            SURVEY.TITLE AS Survey_Title 
+        FROM _VISEE_FLAG	
+        JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
+        JOIN SURVEY ON STATION.SURVEY_ID = SURVEY.ID
+        WHERE RESEAU_ID ==0 or RESEAU_ID is null and SERIE_ID >0
+        GROUP BY _VISEE_FLAG.ENTREE_ID
+    """)
+    return cursor.fetchall()
+
+
+#####################################################################################################################################
+#               Total des lengths                                                                                                   #
+#####################################################################################################################################
+def sql_total_length(cursor, row, flag_type="is null"):
+    cursor.execute(f"""
+        select 
+            COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
+            count(_VISEE_FLAG.ID) as count,
+            STATION_TO.NAME as To_Name	
+        from _VISEE_FLAG 
+        JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
+        JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
+        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
+        WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG {flag_type} and _VISEE_FLAG.ENTREE_ID ={row[0]}
+    """)
+    return cursor.fetchall()

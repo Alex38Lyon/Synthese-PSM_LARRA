@@ -12,11 +12,6 @@
 !#       Résultat : fichiers dans le dossier crée du fichier source                                                                     #
 !########################################################################################################################################
 
-To do :
-    - Ajouter un tableau de détail de l'année dans le rapport de sortie
-    - Supprimer colonne 'avancement dessin'
-
-
 """
 
 import argparse
@@ -37,31 +32,8 @@ from alive_progress import alive_bar  # https://github.com/rsalmei/alive-progres
 
 import Lib.global_data as globalDat
 from Lib import markdown_to_pdf
-from Lib.general_fonctions import Colors, cle_tri, colored_help, format_french_number, messageErreur, safe_relpath, setup_logger, valeur_numerique
-from Lib.sql import (
-    sql_altitude_max_reseau,
-    sql_altitude_min_reseau,
-    sql_base_name,
-    sql_centerline_length,
-    sql_init_table,
-    sql_init_table_suite,
-    sql_liste_entree,
-    sql_liste_entree_reseau,
-    sql_liste_free_reseau,
-    sql_liste_reseau,
-    sql_liste_totaux_reseau,
-    sql_maps_length,
-    sql_optimisation,
-    sql_parents_survey,
-    sql_reseau,
-    sql_result_length,
-    sql_result_length_dpl,
-    sql_result_length_srf,
-    sql_serie_vides,
-    sql_shot_full_name,
-    sql_station_arrivee,
-    sql_station_depart,
-)
+from Lib.general_fonctions import *
+from Lib.sql import *
 
 
 #####################################################################################################################################
@@ -368,39 +340,8 @@ def construction_tables(cursor):
 #         Création des séries entres les visées orphelines -> visées d'une visées entre 2 points marqués                            #
 #####################################################################################################################################
 def orphelines_shot(cursor):
-
     try:
-        cursor.execute("""
-                        -- Visées orphelines
-                        SELECT 
-                            _VISEE_FLAG.SHOT_ID,
-                            _VISEE_FLAG.SERIE_ID,
-                            _VISEE_FLAG.ENTREE_ID,
-                            SHOT_FLAG.FLAG,
-                            SHOT.FROM_ID,
-                            -- STATION_FROM.NAME,
-                            JONCTION_FROM.SERIE_ID,
-                            JONCTION_FROM.STATION_TYPE,
-                            JONCTION_FROM.ENTREE_ID,
-                            SHOT.TO_ID,
-                            -- STATION_TO.NAME,
-                            JONCTION_TO.SERIE_ID,
-                            JONCTION_TO.STATION_TYPE,
-                            JONCTION_TO.ENTREE_ID,
-                            SHOT.LENGTH
-                            --sum (SHOT.LENGTH)
-                        FROM _VISEE_FLAG
-                        JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        JOIN STATION AS STATION_FROM ON SHOT.FROM_ID = STATION_FROM.ID
-                        JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                        JOIN _JONCTION AS JONCTION_FROM ON SHOT.FROM_ID = JONCTION_FROM.ID
-                        JOIN _JONCTION AS JONCTION_TO ON SHOT.TO_ID = JONCTION_TO.ID
-                        WHERE _VISEE_FLAG.SERIE_ID is NULL and  JONCTION_TO.SERIE_ID is not null and JONCTION_FROM.SERIE_ID is not null
-                    """)
-        conn.commit()
-        orphelines = cursor.fetchall()
-
+        orphelines = sql_visses_orphelines(cursor)
         log.info(f"Intégrations des visées orphelines (entre 2 stations existantes), nbre: {Colors.ENDC}{len(orphelines)}")
 
         for row in orphelines:
@@ -410,8 +351,10 @@ def orphelines_shot(cursor):
 
             if row[3] == "dpl":
                 _SERIE_LENGHT_DUPLICATE = row[12]
+
             elif row[3] == "srf":
                 _SERIE_LENGHT_SURFACE = row[12]
+
             else:
                 _SERIE_LENGHT = row[12]
 
@@ -455,53 +398,20 @@ def orphelines_shot(cursor):
 #         Fonction pour joindre les reseaux                                                                                         #
 #####################################################################################################################################
 def jonction_reseau(cursor):
-
     try:
-        cursor.execute("""
-                        --Recherche des doublons dans les jonctions réseau
-                        SELECT   
-                            ID
-                            --GROUP_CONCAT(_RESEAU.ID) as DUPP_SHOT 
-                        FROM _RESEAU 
-                        GROUP BY _RESEAU.ENT_1, _RESEAU.ENT_2, _RESEAU.STATION_JONC
-                        HAVING COUNT(_RESEAU.ENT_1)>1 AND COUNT(_RESEAU.ENT_2)>1 AND COUNT(_RESEAU.STATION_JONC)>1 
-                    """)
-        conn.commit()
-        doublons = cursor.fetchall()
+        doublons = sql_doublons_jonctions_reseau(cursor)
 
         # print(f"Table des RESEAUX doublons nbre: {len(doublons)}")
         for row in doublons:
             cursor.execute(f"DELETE FROM _RESEAU WHERE _RESEAU.ID = {row[0]}")
+
         conn.commit()
 
         index_reseau = 0
 
         while True:
             index_reseau += 1
-            cursor.execute("""
-                            -- Liste des entrée dans la table _RESEAU 
-                            SELECT 
-                                _RESEAU.ENT_1 AS ENT,
-                                _RESEAU.RESEAU_ID,
-                                STATION.NAME,
-                                STATION.Z
-                            FROM _RESEAU 
-                            JOIN STATION ON _RESEAU.ENT_1 = STATION.ID 
-                            WHERE _RESEAU.RESEAU_ID IS NULL
-                            UNION --ALL
-                            SELECT 
-                                _RESEAU.ENT_2 AS ENT,
-                                _RESEAU.RESEAU_ID,
-                                STATION.NAME,
-                                STATION.Z
-                            FROM _RESEAU
-                            JOIN STATION ON _RESEAU.ENT_2 = STATION.ID 
-                            WHERE _RESEAU.RESEAU_ID IS NULL
-                            ORDER BY STATION.Z DESC 
-                        """)
-            conn.commit()
-            entrees = cursor.fetchall()
-
+            entrees = sql_liste_entrees_reseau(cursor)
             if len(entrees) == 0:
                 break  # Sortie boucle while si plus d'entrées à traiter...
 
@@ -518,13 +428,7 @@ def jonction_reseau(cursor):
             while nbre_entree_reseau_old != nbre_entree_reseau:
                 nbre_entree_reseau_old = nbre_entree_reseau
                 for row in liste_entrees_reseau:
-                    cursor.execute(f"""
-                        -- Recherche entrée jonctionnées
-                        SELECT _RESEAU.ENT_1 FROM _RESEAU WHERE _RESEAU.ENT_2 = {row} -- AND _RESEAU.RESEAU_ID IS NULL
-                        UNION 
-                        SELECT _RESEAU.ENT_2 FROM _RESEAU WHERE _RESEAU.ENT_1 = {row} -- AND _RESEAU.RESEAU_ID IS NULL
-                        """)
-                    jonction = cursor.fetchall()
+                    jonction = sql_recherche_entrees_jonction(cursor, row)
 
                     for row2 in jonction:  # type: ignore
                         if row2[0] not in liste_entrees_reseau:
@@ -533,6 +437,7 @@ def jonction_reseau(cursor):
                             cursor.execute(f"UPDATE _RESEAU SET RESEAU_ID = {index_reseau}  WHERE _RESEAU.ENT_2 = {row2[0]} ")
                             liste_entrees_reseau.append(row2[0])
                     conn.commit()
+
                 nbre_entree_reseau = len(liste_entrees_reseau)
                 for row2 in liste_entrees_reseau:
                     cursor.execute(f"UPDATE _JONCTION SET RESEAU_ID = {index_reseau}  WHERE _JONCTION.ENTREE_ID = {row2} ")
@@ -552,35 +457,8 @@ def jonction_reseau(cursor):
 #         Fonction pour nommer les réseaux d'après les survey name                                                                                        #
 #####################################################################################################################################
 def name_reseau(cursor):
-
     try:
-        cursor.execute("""
-            SELECT
-                _RESEAU.ID AS _ID,
-                _RESEAU.RESEAU_ID AS _RESEAU_ID,
-                _RESEAU.ENT_1,
-                _RESEAU.ENT_2,
-                STATION_ENT_1.NAME  AS S1_NAME,
-                STATION_ENT_2.NAME  AS S2_NAME,
-                SURVEY_ENT_1.NAME AS SURVEY_NAME_ENT_1,
-                SURVEY_ENT_1.FULL_NAME AS SURVEY_FULL_NAME_ENT_1,
-                SURVEY_ENT_1.ID AS SURVEY_ID_ENT_1,
-                SURVEY_ENT_1.TITLE AS SURVEY_TITLE_NAME_ENT_1,
-                SURVEY_ENT_2.NAME AS SURVEY_NAME_ENT_2,
-                SURVEY_ENT_2.FULL_NAME AS SURVEY_FULL_NAME_ENT_2,
-                SURVEY_ENT_2.ID AS SURVEY_ID_ENT_2,
-                SURVEY_ENT_2.TITLE AS SURVEY_TITLE_NAME_ENT_2
-            FROM _RESEAU AS _RESEAU
-            INNER JOIN STATION AS STATION_ENT_1 ON _RESEAU.ENT_1      = STATION_ENT_1.ID
-            LEFT  JOIN STATION AS STATION_ENT_2 ON _RESEAU.ENT_2      = STATION_ENT_2.ID
-            INNER JOIN SURVEY  AS SURVEY_ENT_1  ON STATION_ENT_1.SURVEY_ID = SURVEY_ENT_1.ID
-            INNER JOIN SURVEY  AS SURVEY_ENT_2  ON STATION_ENT_2.SURVEY_ID = SURVEY_ENT_2.ID
-            ORDER BY _RESEAU_ID;
-        """)
-
-        conn.commit()
-        name_reseau = cursor.fetchall()
-
+        name_reseau = sql_recherche_nom_reseau(cursor)
         for row in name_reseau:
             log.debug(
                 f"{Colors.BLUE}Réseau ID {Colors.ENDC}{row[0]}{Colors.BLUE}, ENT_1 full name : {Colors.ENDC}{row[7]}{Colors.BLUE}, Survey ID {Colors.ENDC}{row[8]}{Colors.BLUE}, ENT_2 full name : {Colors.ENDC}{row[11]}{Colors.BLUE}, Survey ID {Colors.ENDC}{row[12]}{Colors.BLUE}"
@@ -613,29 +491,8 @@ def name_reseau(cursor):
 #####################################################################################################################################
 def shot_equates_station(cursor):
     # Requête 8: recherche des equates
-
     try:
-        cursor.execute("""
-                        -- Requête 8, recherche des equates --
-                        SELECT   
-                            -- STATION.ID,
-                            -- STATION.NAME,
-                            GROUP_CONCAT(STATION.ID) as ID_Group 
-                            -- GROUP_CONCAT(STATION.X) as X_Group,
-                            -- GROUP_CONCAT(STATION.Y) as Y_Group,
-                            -- GROUP_CONCAT(STATION.Z) as Z_Group, 
-                            -- COUNT(STATION.X) AS Qte_X, 
-                            -- COUNT(STATION.Y) AS Qte_Y, 
-                            -- COUNT(STATION.Z) AS Qte_Z
-                        FROM STATION 
-                        WHERE STATION.NAME <> '.' AND STATION.NAME <> '-'
-                        -- INNER JOIN STATION AS STATION_Bis ON STATION.X = STATION_Bis.X AND STATION.Y = STATION_Bis.Y AND STATION.Z = STATION_Bis.Z
-                        --WHERE  STATION.X = STATION_BIS.X
-                        GROUP BY STATION.X, STATION.Y, STATION.Z
-                        HAVING COUNT(STATION.X)>1 AND COUNT(STATION.Y)>1 AND COUNT(STATION.Y)>1
-                    """)
-        equate = cursor.fetchall()
-
+        equate = sql_recherche_equates(cursor)
         log.info(f"Jonction de SHOT equates, nbre: {Colors.ENDC}{len(equate)}")
         for row in equate:
             sous_valeurs = row[0].split(",")
@@ -659,10 +516,6 @@ def shot_equates_station(cursor):
             # print("  ", end="")
         conn.commit()
 
-        # print("")
-
-        # if len(equate) == 0 : print(f"Aucun 'equate'")
-
     except sqlite3.Error as e:
         messageErreur(f"Erreur lors de l'exécution de la requête 8 (sql_8_equates) code:{Colors.ENDC} {e}")
 
@@ -672,51 +525,14 @@ def shot_equates_station(cursor):
 #####################################################################################################################################
 def duplicate_shot(cursor):
     # Requête 10, recherche des doublons de visées
-
     try:
-        cursor.execute("""
-                    -- Requête 10, recherche des doublons de visées --
-                    SELECT   
-                        SHOT.FROM_ID,
-                        SHOT.TO_ID, 
-                        SHOT.LENGTH,
-                        -- SHOT.BEARING, 
-                        -- SHOT.GRADIENT, 
-                        GROUP_CONCAT(SHOT.ID) as DUPP_SHOT 
-                    FROM SHOT 
-                    GROUP BY SHOT.FROM_ID, SHOT.TO_ID --, SHOT.BEARING, SHOT.GRADIENT, SHOT.LENGTH
-                    HAVING COUNT(SHOT.FROM_ID)>1 AND COUNT(SHOT.TO_ID)>1 --AND COUNT(SHOT.BEARING)>1 AND COUNT(SHOT.GRADIENT)>1 AND COUNT(SHOT.LENGTH)>1
-                    """)
-        duplicate = cursor.fetchall()
-
+        duplicate = sql_recherche_doublons(cursor)
         _total_length_err = 0.0
 
         for row in duplicate:
             sous_valeurs = row[3].split(",")
-            cursor.execute(f"""
-                        SELECT 
-                            SHOT.ID, 
-                            SHOT_FLAG.FLAG,
-                            round(SHOT.LENGTH, 2) 
-                        FROM SHOT 
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        WHERE  SHOT.ID = {int(sous_valeurs[0])}
-                    """)
-            shot_flag = cursor.fetchall()
-            # print("\t " + str(shot_flag))
-
-            cursor.execute(f"""
-                        SELECT 
-                            SHOT.ID, 
-                            SHOT_FLAG.FLAG,
-                            round(SHOT.LENGTH, 2) 
-                        FROM SHOT 
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        WHERE  SHOT.ID = {int(sous_valeurs[1])}
-                    """)
-            shot_flag2 = cursor.fetchall()
-            # print("\t " + str(shot_flag2))
-            # _total_length += int(row[2])
+            shot_flag = sql_shot_flag(cursor, sous_valeurs[0])
+            shot_flag2 = sql_shot_flag(cursor, sous_valeurs[1])
 
             if shot_flag[0][1] is None and shot_flag2[0][1] == "dpl":
                 cursor.execute("SELECT COUNT(*) AS nombre_enregistrements FROM STATION")
@@ -754,10 +570,6 @@ def duplicate_shot(cursor):
 
             conn.commit()
 
-            # for val in range (1, len(sous_valeurs)) :
-            #     cursor.execute(f"DELETE FROM SHOT WHERE SHOT.ID = {sous_valeurs[val]}")
-            #     filtre = cursor.fetchall()
-
         if len(duplicate) > 0:
             log.info(f"Table des SHOT, visées dupliquées traités, nbre: {Colors.ENDC}{len(duplicate)}")
             # print(f"Visées dupliqués supprimés {duplicate}")
@@ -773,19 +585,8 @@ def duplicate_shot(cursor):
 #         Fonction pour supprimer les visées en de longueur null sur elle même (même départ et arrivée et longueur nulle            #
 #####################################################################################################################################
 def issue_shot(cursor):
-
     try:
-        cursor.execute("""
-                        SELECT   
-                            SHOT.ID
-                            --SHOT.FROM_ID,
-                            --SHOT.TO_ID, 
-                            --SHOT.LENGTH 
-                        FROM SHOT 
-                        WHERE SHOT.FROM_ID =  SHOT.TO_ID AND SHOT.LENGTH = 0
-                    """)
-        issue = cursor.fetchall()
-
+        issue = sql_shot_issues(cursor)
         for row in issue:
             cursor.execute(f"DELETE FROM SHOT WHERE ID = {row[0]}")
             # cursor.execute(f"UPDATE SHOT SET LENGTH = 0.01 WHERE ID = {row[0]}")
@@ -795,6 +596,7 @@ def issue_shot(cursor):
             globalDat.warning_count += 1
             log.warning(f"Table des SHOT, visée(s) bloquante(s), même départ et arrivée, longueur nulle supprimée(s), nbre: {Colors.ENDC}{len(issue)}")
             # print(f"Visée(s) bloquante(s) supprimée(s) {issue}")
+
         else:
             log.info("Table des SHOT, aucune visée bloquante")
 
@@ -806,22 +608,13 @@ def issue_shot(cursor):
 #         Fonction pour marquer les stations d'habillage                                                                            #
 #####################################################################################################################################
 def marquage_visee_station_habillage(cursor):
-
     try:
-        cursor.execute("""
-                       SELECT 
-                            STATION.ID AS STATION_ID,
-                            SHOT.ID	AS SHOT_ID
-                        FROM STATION 
-                        JOIN SHOT ON SHOT.TO_ID = STATION.ID
-                        WHERE STATION.NAME = '.' or STATION.NAME = '-'
-                       """)
-
-        filtre = cursor.fetchall()
+        filtre = sql_station_filtre(cursor)
         log.info(f"Marquage des visées et des stations d'habillage, nbre: {Colors.ENDC}{len(filtre)}")
         for row in filtre:
             cursor.execute(f"UPDATE _JONCTION SET STATION_TYPE = 'hab' WHERE STATION_ID = {row[0]}")
             cursor.execute(f"UPDATE _VISEE_FLAG SET SERIE_ID = -1 WHERE SHOT_ID = {row[1]}")
+
         conn.commit()
 
     except sqlite3.Error as e:
@@ -832,14 +625,9 @@ def marquage_visee_station_habillage(cursor):
 #         Fonction pour suivre une série jusqu'au prochain départ ou une jonction                                                   #
 #####################################################################################################################################
 def suivi_serie(_Current_Serie_ID, bar, cursor):
-
     try:
         cursor.execute(f"SELECT * FROM _SERIE WHERE SERIE_ID = {_Current_Serie_ID}")
         _Serie = cursor.fetchall()
-
-        # if _Current_Serie_ID == 2 or _Current_Serie_ID == 3:
-        #         print("Debug, a suivre")
-
         _Current_Next_Station = 0
         _Current_Shot = 0
         _Current_Nre_Shot = int(_Serie[0][5])  # type: ignore
@@ -860,12 +648,14 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                 cursor.execute(f"UPDATE _SERIE SET SERIE_NBRE_SHOT = 0  WHERE SERIE_ID = {_Current_Serie_ID};")
                 conn.commit()
                 return
+
             elif len(Next_Station_ID_1) == 1 and len(Next_Station_ID_2) == 0:  # type: ignore
                 # Un départ pas d'arrivée
                 # Next_Station_ID = Next_Station_ID_1
                 # Direction = 1
                 cursor.execute(f"UPDATE _SERIE SET DIRECTION = 1  WHERE SERIE_ID = {_Current_Serie_ID};")
                 conn.commit()
+
             elif len(Next_Station_ID_1) == 0 and len(Next_Station_ID_2) == 1:  # type: ignore
                 # Une arrivée pas de départ
                 # Next_Station_ID = Next_Station_ID_2
@@ -873,6 +663,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                 # Direction = -1
                 cursor.execute(f"UPDATE _SERIE SET DIRECTION = -1  WHERE SERIE_ID = {_Current_Serie_ID};")
                 conn.commit()
+
             else:
                 # A gérer nouvelles séries
                 # nouvelles_series(_Current_Station_ID, _Current_Station_ID_Old, _Current_Serie_ID, 1, _Current_Ent) # type: ignore
@@ -891,6 +682,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
             if len(_Next_Station_ID) > 1:  # type: ignore
                 while int(_Next_Station_ID[_ID_Suite][0]) != int(_Serie[0][2]):  # type: ignore
                     _ID_Suite += 1
+
                     if _ID_Suite >= len(_Next_Station_ID):  # type: ignore
                         # print(f"\033[34mA vérifier, pas de suite trouvée à la serie inverse: {_Current_Serie_ID} station:{_Current_Station_ID}, shot: {_Current_Shot}{Colors.ENDC}")
                         # globalDat.error_count  += 1
@@ -995,11 +787,13 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                 nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
                 if len(depart) >= 1:  # type: ignore
                     nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
+
             else:
                 nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
                 # print (f"Fin de la série inverse: {_Current_Serie_ID} station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
                 if len(depart) >= 1:  # type: ignore
                     nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
+
         elif _Direction == 1:
             _Current_Station_ID = int(_Serie[0][2])
             _Next_Station_ID = sql_station_depart(_Current_Station_ID, cursor)
@@ -1011,6 +805,7 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
             if len(_Next_Station_ID) > 1:  # type: ignore
                 while int(_Next_Station_ID[_ID_Suite][0]) != int(_Serie[0][4]):  # type: ignore
                     _ID_Suite += 1
+
                     if _ID_Suite >= len(_Next_Station_ID):  # type: ignore
                         # print(f"\033[34mA vérifier, pas de suite trouvée à la serie directe: {_Current_Serie_ID}, Station: {_Current_Station_ID}, shot: {_Current_Shot}{Colors.ENDC}")
                         # globalDat.error_count  += 1
@@ -1112,11 +907,14 @@ def suivi_serie(_Current_Serie_ID, bar, cursor):
                 # fin de la série
                 # print (f"Fin de la série directe: {_Current_Serie_ID} (pas de suite) à la station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
                 nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
+
                 if len(arrivee) >= 1:  # type: ignore
                     nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
+
             else:
                 nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, 1, _Current_Ent, cursor)  # type: ignore
                 # print (f"Fin de la série directe: {_Current_Serie_ID} station: {_Current_Station_ID}, nbre de shot: {_Current_Nre_Shot}, long: {_Current_Serie_Lenght:.2f}")
+
                 if len(arrivee) >= 1:  # type: ignore
                     nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_ID, -1, _Current_Ent, cursor)  # type: ignore
 
@@ -1137,27 +935,15 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
     try:
         if _DIRECTION == 1:
             _Next_Station = sql_station_depart(_Current_Station_ID, cursor)
-            # cursor.execute(f"""
-            #     SELECT SHOT.TO_ID as TO_ID_RESULT
-            #     FROM SHOT
-            #     WHERE SHOT.FROM_ID = {_Current_Station_ID}
-            #     -- AND ( SELECT SHOT.TO_ID FROM SHOT WHERE SHOT.FROM_ID = TO_ID_RESULT)
-            #     """)
-            # _Next_Station = cursor.fetchall()
+
         elif _DIRECTION == -1:
             _Next_Station = sql_station_arrivee(_Current_Station_ID, cursor)
-            # cursor.execute(f"""
-            #     SELECT SHOT.FROM_ID as FROM_ID_RESULT
-            #     FROM SHOT
-            #     WHERE SHOT.TO_ID = {_Current_Station_ID}
-            #     -- AND ( SELECT SHOT.FROM_ID FROM SHOT WHERE SHOT.TO_ID = FROM_ID_RESULT )
-            #     """)
-            # _Next_Station = cursor.fetchall()
 
         if _Next_Station is None:  # type: ignore
             globalDat.warning_count += 1
             log.warning(f"Pas de série crées à la station: {Colors.ENDC}{_Current_Station_ID}")
             return
+
         #  boucle sur liste _Next_Station
         for Depart in _Next_Station:  # type: ignore
             if _Current_Old_Station != Depart[0]:  # type: ignore
@@ -1184,6 +970,7 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
                     )
                     conn.commit()
                     # print(f"Création Série directe: {cursor.lastrowid} depuis la station: {_Current_Station_ID} vers {Depart[0]} ")
+
                 elif _DIRECTION == -1:
                     cursor.execute(
                         """
@@ -1216,58 +1003,11 @@ def nouvelles_series(_Current_Station_ID, _Current_Old_Station, _Current_Serie_I
 #####################################################################################################################################
 def test_jonction(station, serie, entree, cursor):
     try:
-        cursor.execute(f"""
-                        -- Requête 6: Détection des départs depuis une station (visée directe)
-                        SELECT 
-                            SHOT.TO_ID as TO_ID_RESULT, 
-                            --_JONCTION.STATION_TYPE, 
-                            SHOT.LENGTH, 
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'srf' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_SRF,	
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'dpl' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_DPL,
-                            SHOT.ID	
-                            -- SHOT_FLAG.FLAG as Type_Flag 
-                        FROM SHOT  
-                        --JOIN _JONCTION ON SHOT.TO_ID = _JONCTION.STATION_ID
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        WHERE SHOT.FROM_ID =  {station} -- AND _JONCTION.STATION_TYPE IS NULL
-                        -- AND ( SELECT SHOT.TO_ID FROM SHOT WHERE SHOT.FROM_ID = TO_ID_RESULT)
-                        """)
-        depart = cursor.fetchall()
-
-        cursor.execute(f"""
-                        -- Requête 7: Détection des arrivées depuis une station (Visée inverse)
-                        SELECT 
-                            SHOT.FROM_ID as FROM_ID_RESULT, 
-                            --_JONCTION.STATION_TYPE, 
-                            SHOT.LENGTH, 
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'srf' THEN SHOT.LENGTH 
-                                ELSE 0
-                            END AS LENGTH_SRF,	
-                            CASE 
-                                WHEN SHOT_FLAG.FLAG  = 'dpl' THEN SHOT.LENGTH
-                                ELSE 0
-                            END AS LENGTH_DPL,
-                            SHOT.ID	
-                            -- SHOT_FLAG.FLAG  
-                        FROM SHOT 
-                        --JOIN _JONCTION ON SHOT.FROM_ID = _JONCTION.STATION_ID
-                        LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                        WHERE SHOT.TO_ID = {station} --AND _JONCTION.STATION_TYPE IS NULL
-                        --AND ( SELECT _JONCTION.STATION_TYPE FROM _JONCTION WHERE SHOT.TO_ID = FROM_ID_RESULT 
-                    """)
-        arrivee = cursor.fetchall()
-
+        depart = sql_departs_from_station(cursor, station)
+        arrivee = sql_arrivees_from_station(cursor, station)
         total = arrivee + depart  # type: ignore
         for row in total:  # type: ignore
             cursor.execute(f"SELECT _JONCTION.STATION_TYPE FROM _JONCTION WHERE _JONCTION.STATION_ID = {row[0]}")
-
             retour = cursor.fetchall()
             val = str(retour[0])
 
@@ -1301,6 +1041,7 @@ def test_jonction(station, serie, entree, cursor):
             retour = cursor.fetchall()
             cursor.execute(f"SELECT _JONCTION.SERIE_ID FROM _JONCTION WHERE _JONCTION.STATION_ID = {station}")
             _serie = cursor.fetchall()
+
             # print (f"Jonction à proximité de la Station_ID: {row[0]}, retour: {str(val)}, serie {serie} - {_serie[0][0]},  entrée {entree} - {retour[0][0]}")
             if retour[0][0] != entree:
                 log.info(
@@ -1346,11 +1087,10 @@ def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
         compteur = int(_compteur[0][0])
         results2 = bilan_reseaux(cursor)
         results3 = bilan_annee(cursor)
+        results4 = detail_annee(cursor)
         rose(output_file_name_rose)
         shot_lengths_histogram(output_file_name_histo)
-
         base_name = sql_base_name(cursor)
-
         findetraitement = datetime.now()  # noqa: DTZ005
 
         duree = findetraitement - maintenant
@@ -1448,6 +1188,21 @@ def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
                     formatted_row = [str(v) for v in _row]
                     output_file_ligne_md.append("| " + " | ".join(formatted_row) + " |\n")
 
+        ###################### Détail du développement des 12 derniers mois  ######################
+        if results4[0][0] != None:  # type: ignore
+            output_file_ligne_md.append("\n\n--------------\n")
+            output_file_ligne_md.append("\n### Détail du développement des 12 derniers mois\n")
+            headers = ["Date", "Explo", "Nom", "Visées", "Dev. (m)", "Dupl. (m)", "Surf. (m)"]
+
+            output_file_ligne_md.append("| " + " | ".join(headers) + " |\n")
+            output_file_ligne_md.append("|" + "|".join(["---"] * len(headers)) + "|\n")
+
+            for row in results4[1:]:  # type: ignore
+                # if row[4].strip() != "0.00" or row[5].strip() != "0.00" or row[6].strip() != "0.00":
+                # _row = [format_french_number(v) if idx in (4, 5, 6) else str(v) for idx, v in enumerate(row)]
+                # formatted_row = [str(v) for v in _row]
+                output_file_ligne_md.append("| " + " | ".join(row) + " |\n")
+
         ###################### Graphiques ######################
         output_file_ligne_md.append("\n\n--------------\n")
         output_file_ligne_md.append(
@@ -1481,7 +1236,7 @@ def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
                 "|                   |      |\n",
                 "| :---------------- | :--- |\n",
                 # f"| {titre[2].strip()[2:].replace(':', '|')} |\n",
-                # f"| {titre[3].strip()[2:].replace(':', '|')} |\n",
+                f"| Produit par le script pyThStat.py {titre[3].strip()[2:].replace(':', '|')} |\n",
                 f"| {titre[4].strip()[2:].replace(':', '|')} |\n",
                 f"| {titre[5].strip()[2:].replace(':', '|')} |\n",
                 f"| {titre[6].strip()[2:].replace(':', '|')} |\n",
@@ -1496,6 +1251,7 @@ def calcul_stats(output_file_csv, output_file_md, cursor, filename="None"):
         else:
             for index, row in enumerate(globalDat.message_error_list, start=1):
                 output_file_ligne_md.append(f"| Erreur {index} | {row} |\n")
+
             output_file_ligne_md.append("| Durée calcul |" + duree_formatee + " avec erreur(s): " + str(globalDat.error_count) + " |\n")
 
         output_file_ligne_md.append("\n--------------\n")
@@ -1683,6 +1439,7 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
         Sy = []
         Yr = []
         Lg = []
+
         # Loop on the systems and the years
         for system in systems:
             for date in range(rangeyear[0], rangeyear[1] + 1):
@@ -1700,6 +1457,7 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
                 Yr.append(int(date))
                 Lg.append(junk.to_numpy()[0][0])
                 # print(junk)
+
         somme = pd.DataFrame(list(zip(Sy, Yr, Lg)), columns=["System", "Year", "Longueur"])
         print(max(somme["Longueur"]))
 
@@ -1795,10 +1553,12 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
 
         # plot the histogram since the first survey
         plt.bar(somme["Year"], somme["Longueur"], width=0.5)
+
         # plot mean
         plt.axhline(y=somme["Longueur"].mean(), color="red", linestyle="--", label="Moy. annuelle")
         plt.xlabel("Année")
         plt.ylabel("Longueur topographiée (m)")
+
         # Save the histogram
         plt.savefig(graph_name + ".pdf")
         plt.savefig(graph_name + ".png")
@@ -1808,6 +1568,7 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
         plt.bar(somme["Year"], np.cumsum(somme["Longueur"].fillna(0)) / 1000, width=0.5)
         plt.xlabel("Année")
         plt.ylabel("Longueur topographiée cumulée (km)")
+
         # Save the cumulative histogram
         plt.savefig(graph_name + "_Cum.pdf")
         plt.savefig(graph_name + "_Cum.png")
@@ -1820,15 +1581,7 @@ def plot_explo_years(graph_name, rangeyear=[1959, datetime.now().year], systems=
 def bilan_annee(cursor):
     try:
         retour = []
-
-        cursor.execute("""
-            select strftime('%Y', TOPO_DATE) as annee
-            from CENTRELINE 
-            Where TOPO_DATE is not NULL
-            order by TOPO_DATE
-        """)
-        result = cursor.fetchall()
-
+        result = sql_bilan_annee(cursor)
         entetes = ["Année", "Dev.(m)", "Cumul (m)", "Dupl.(m)", "Cumul (m)", "Surf.(m)", "Cumul (m)"]
         cumul = 0.0
         cumul_dpl = 0.0
@@ -1838,17 +1591,7 @@ def bilan_annee(cursor):
             entetes[i] = entetes[i].ljust(globalDat._largeurCol)
 
         retour.append(entetes)
-
-        # topo sans année
-        cursor.execute("""
-            select 
-                COALESCE( sum(LENGTH), 0), 
-                COALESCE (sum(DUPLICATE_LENGTH), 0),
-                COALESCE( sum(SURFACE_LENGTH), 0) 
-            from CENTRELINE 
-            where TOPO_DATE IS NULL 
-        """)
-        bilan_annee = cursor.fetchall()
+        bilan_annee = sql_bilan_sans_annee(cursor)
 
         if (len(bilan_annee) >= 1) and ((float(bilan_annee[0][0]) > 0.0) or (float(bilan_annee[0][1]) > 0.0) or (float(bilan_annee[0][2]) > 0.0)):
             ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
@@ -1875,16 +1618,7 @@ def bilan_annee(cursor):
         plot_explo_years(output_file_name_year, [debut, fin])
 
         for annee in range(debut, fin + 1, 1):
-            cursor.execute(f"""
-                select 
-                    COALESCE (sum(LENGTH), 0), 
-                    COALESCE (sum(DUPLICATE_LENGTH), 0), 
-                    COALESCE (sum(SURFACE_LENGTH), 0)
-                from CENTRELINE 
-                where TOPO_DATE between '{annee}-01-01' and '{annee}-12-31';
-            """)
-            bilan_annee = cursor.fetchall()
-
+            bilan_annee = sql_bilan_total_annee(cursor, annee)
             ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
             cumul += bilan_annee[0][0]
             cumul_dpl += bilan_annee[0][1]
@@ -1910,6 +1644,71 @@ def bilan_annee(cursor):
 
     except Exception as e:  # noqa: BLE001
         messageErreur(f"Exécution de sql_bilan_annee:{Colors.ENDC} {e}")
+
+    return None
+
+
+#####################################################################################################################################
+#                 Détail topo des 12 derniers mois                                                                                  #
+#####################################################################################################################################
+def detail_annee(cursor):
+    try:
+        retour = []
+
+        result = sql_detail_annee(cursor)
+        entetes = ["Date", "Explo", "Nom", "Visées", "Dev. (m)", "Dupl. (m)", "Surf. (m)"]
+        shots = 0
+        cumul = 0.0
+        cumul_dpl = 0.0
+        cumul_srf = 0.0
+
+        for i in range(6):
+            entetes[i] = entetes[i].ljust(globalDat._largeurCol)
+
+        retour.append(entetes)
+
+        if len(result) >= 1:
+            for line in result:
+                ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
+                shots += line[3]
+                cumul += line[4]
+                cumul_dpl += line[5]
+                cumul_srf += line[6]
+                ligne[0] = str(f"{line[0]}")
+                ligne[1] = str(f"{line[1]}")
+                ligne[2] = str(f"{line[2]}")
+                ligne[3] = str(f"{line[3]}")
+                ligne[4] = str(f"{format_french_number(line[4])}")
+                ligne[5] = str(f"{format_french_number(line[5])}")
+                ligne[6] = str(f"{format_french_number(line[6])}")
+
+                for i in range(6):
+                    ligne[i] = ligne[i].ljust(globalDat._largeurCol)
+
+                retour.append(ligne)
+
+            ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - "]
+            ligne[0] = " "
+            ligne[1] = " "
+            ligne[2] = " *Totaux* "
+            ligne[3] = str(f"*{shots}*")
+            ligne[4] = str(f"*{format_french_number(cumul)}*")
+            ligne[5] = str(f"*{format_french_number(cumul_dpl)}*")
+            ligne[6] = str(f"*{format_french_number(cumul_srf)}*")
+
+            for i in range(6):
+                ligne[i] = ligne[i].ljust(globalDat._largeurCol)
+
+            retour.append(ligne)
+
+        return retour  # type: ignore
+
+    except sqlite3.Error as e:
+        messageErreur(f"Exécution de la requête (detail_annee):{Colors.ENDC} {e}")
+        return None
+
+    except Exception as e:  # noqa: BLE001
+        messageErreur(f"Exécution de detail_annee:{Colors.ENDC} {e}")
 
     return None
 
@@ -2022,6 +1821,7 @@ def bilan_reseaux(cursor):
             _result_srf = result_srf[0][0]
 
         result_count = sql_liste_free_reseau(cursor, "None")
+
         if result_count[0][0] is None:
             _result_count = 0.0
 
@@ -2088,28 +1888,10 @@ def bilan_reseaux(cursor):
         result_length_srf = float(_result_length_srf[0][0])
         result_shot += int(_result_length_srf[0][1])
 
-        cursor.execute("""
-            -- Bilan table _VISEE_FLAG By entrées
-            select 
-                ENTREE_ID
-                --STATION.NAME
-            FROM _VISEE_FLAG	
-            JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
-            WHERE SERIE_ID >0
-            GROUP BY _VISEE_FLAG.ENTREE_ID
-        """)
-        _result_entrees = cursor.fetchall()
-
+        _result_entrees = sql_bilan_table_visee_flag(cursor)
         _total_entrees_topo = len(_result_entrees)
 
-        cursor.execute("""
-            SELECT
-                SURVEY.ID
-                -- SURVEY.PARENT_ID
-            FROM SURVEY
-            WHERE SURVEY.PARENT_ID =='1';
-        """)
-        ID = cursor.fetchall()
+        ID = sql_survey_id(cursor)
         maps_length = sql_maps_length(ID[0][0], cursor)
 
         if maps_length is not None:
@@ -2154,27 +1936,12 @@ def bilan_reseaux(cursor):
         ###############################################################################################################
         #  Liste des entrées uniques
         ###############################################################################################################
-        cursor.execute("""
-            -- Bilan table _VISEE_FLAG By entrées
-            select 
-                ENTREE_ID,
-                STATION.NAME,
-                STATION.SURVEY_ID,
-                SURVEY.NAME AS Survey_Name,
-                SURVEY.TITLE AS Survey_Title 
-            FROM _VISEE_FLAG	
-            JOIN STATION ON _VISEE_FLAG.ENTREE_ID = STATION.ID
-            JOIN SURVEY ON STATION.SURVEY_ID = SURVEY.ID
-            WHERE RESEAU_ID ==0 or RESEAU_ID is null and SERIE_ID >0
-            GROUP BY _VISEE_FLAG.ENTREE_ID
-        """)
-        result = cursor.fetchall()
+        result = sql_entrees_uniques(cursor)
 
         for row in result:
             ligne = [" - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - ", " - "]
             result_shot = 0
             survey = []
-
             survey = sql_parents_survey(row[2], cursor)
 
             if len(survey) == 0:  # type: ignore
@@ -2187,51 +1954,15 @@ def bilan_reseaux(cursor):
                 print(survey)
                 _survey = survey[len(survey) - 1][2]  # type: ignore
 
-            cursor.execute(f"""
-                select 
-                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                    count(_VISEE_FLAG.ID) as count,
-                    STATION_TO.NAME as To_Name	
-                from _VISEE_FLAG 
-                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG is null and _VISEE_FLAG.ENTREE_ID ={row[0]}
-            """)
-            _result_length = cursor.fetchall()
-
+            _result_length = sql_total_length(cursor, row)
             result_length = float(_result_length[0][0])
             result_shot = int(_result_length[0][1])
 
-            cursor.execute(f"""
-                select 
-                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                    count(_VISEE_FLAG.ID) as count,
-                    STATION_TO.NAME as To_Name	
-                from _VISEE_FLAG 
-                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='dpl' and _VISEE_FLAG.ENTREE_ID ={row[0]}
-            """)
-            _result_length_dpl = cursor.fetchall()
-
+            _result_length_dpl = sql_total_length(cursor, row, "='dpl'")
             result_length_dpl = float(_result_length_dpl[0][0])
             result_shot += int(_result_length_dpl[0][1])
 
-            cursor.execute(f"""
-                select 
-                    COALESCE(round(sum(SHOT.length), 2), 0) as ttl,
-                    count(_VISEE_FLAG.ID) as count,
-                    STATION_TO.NAME as To_Name	
-                from _VISEE_FLAG 
-                JOIN SHOT ON SHOT.ID = _VISEE_FLAG.SHOT_ID
-                JOIN STATION AS STATION_TO ON SHOT.TO_ID = STATION_TO.ID
-                LEFT JOIN SHOT_FLAG ON SHOT.ID = SHOT_FLAG.SHOT_ID
-                WHERE To_Name!='.' AND To_Name!='-' AND SHOT_FLAG.FLAG ='srf' and _VISEE_FLAG.ENTREE_ID ={row[0]}
-            """)
-            _result_length_srf = cursor.fetchall()
-
+            _result_length_srf = sql_total_length(cursor, row, "='srf'")
             result_length_srf = float(_result_length_srf[0][0])
             result_shot += int(_result_length_srf[0][1])
 
@@ -2501,7 +2232,6 @@ if __name__ == "__main__":
     output_file_name_year = outputfolder + input_file[:-4] + "_year"
     output_file_name_readme = outputfolder + input_file[:-4] + "_readme"
     imported_database = outputfolder + input_file[:-4] + "_stats.db"
-
     output_file_md = os.path.join(os.path.dirname(input_file_name), globalDat.outputFilename)
 
     log = setup_logger(output_file_name_log, globalDat.debug_log)
