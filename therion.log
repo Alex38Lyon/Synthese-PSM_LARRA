@@ -100,7 +100,7 @@ processing survey data ...
 ####################### cavern log file ########################
  1> Survex 1.4.4
  2> Copyright © 1990-2021 Olly Betts
- 3> /tmp/th3774/data.svx:27849: warning: Unused fixed point “26236”
+ 3> /tmp/th3938/data.svx:27849: warning: Unused fixed point “26236”
  4> 
  5> Survey contains 73143 survey stations, joined by 73309 legs.
  6> There are 362 loops.
@@ -1236,7 +1236,7 @@ S  1489.05 SP-Z510_Fond_01@Z510_Fond.Z510.Synthese-PSM_LARRA ()
 ########## end of export maps & scraps selection ###############
 writing Outputs/Synthese-PSM_LARRA-Plan_LT.pdf ...
 ####################### metapost log file ########################
-This is MetaPost, version 2.02 (TeX Live 2023/Debian) (kpathsea version 6.3.5)  10 DEC 2026 22:59
+This is MetaPost, version 2.02 (TeX Live 2023/Debian) (kpathsea version 6.3.5)  11 DEC 2026 17:24
 **data.mp
 (/usr/share/texlive/texmf-dist/metapost/base/mpost.mp
 (/usr/share/texlive/texmf-dist/metapost/base/plain.mp
@@ -1470,7 +1470,7 @@ Here is how much of MetaPost's memory you used:
 converting scraps ... done
 making map ... done
 ######################## pdftex log file #########################
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdftex 2026.12.10)  10 DEC 2026 22:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdftex 2026.12.11)  11 DEC 2026 17:24
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1518,7 +1518,7 @@ average distortion: 0.54%
 done
 writing Outputs/Synthese-PSM_LARRA-Surveys.html ... done
 writing Outputs/Synthese-PSM_LARRA-Cave-list.txt ... done
-compilation time: 154 sec
+compilation time: 272 sec
 
 
 ######################### loop errors ##########################
