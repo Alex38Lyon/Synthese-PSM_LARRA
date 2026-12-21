@@ -71,6 +71,11 @@ pyThtoMergin (in process)
 
 Script to export files too a MerginMaps project 
 
+pyThWall (in process)
+--------
+
+Script to generate wall in th2 file from xvi (NOK for now !) 
+
 	
 
 	   

@@ -78,5 +78,11 @@ pyThtoMergin (développement en cours)
 
 Script pour exporter automatiquement des fichiers vers un projet MerginMaps 
 
+pyThWall (développement en cours)
+--------
+
+Script pour créer automatiquement les parois pour d'un dessin th2 (NOK, à date !° 
+
+
 	
 

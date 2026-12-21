@@ -23,5 +23,6 @@
 **/Temp_mergin/
 **/Temp_qgis/
 **/Temp_stat/
+**/Temp_wall/
 **/__pycache__/
 **/__pycache__.**/.ruff_cache/
