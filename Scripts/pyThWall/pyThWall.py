@@ -55,6 +55,7 @@ except ImportError:
     nn = None
 
 import Lib.global_data as globalDat
+from Lib.debug import *
 from Lib.general import *
 from Lib.generate import *
 from Lib.train import *
@@ -787,6 +788,9 @@ def diagnose_pipeline(
         if n_wall >= 2:
             splay_u = np.asarray([(s.ux, s.uy) for s in splays], dtype=np.float64)
             splay_n = np.stack([-splay_u[:, 1], splay_u[:, 0]], axis=1)
+            if globalDat.debug_log:
+                plot_xvi_data(data, splay_u, splay_n)
+
             gt_t_local = targets["target_tangents"]
             gt_t_global = gt_t_local[:, 0:1] * splay_u + gt_t_local[:, 1:2] * splay_n
             gt_t_global /= np.linalg.norm(gt_t_global, axis=1, keepdims=True) + 1e-9

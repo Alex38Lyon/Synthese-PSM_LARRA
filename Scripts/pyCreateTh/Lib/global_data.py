@@ -6,10 +6,10 @@ global_data.py for pyCreateTh.py
 !#############################################################################################!
 """
 
-Version = "2026.12.10"
+Version = "2026.12.22"
 
 #################################################################################################
-debug_log = True  # Mode debug des messages
+debug_log = False  # Mode debug des messages
 error_count = 0  # Compteur d'erreurs
 
 ## [Survey_Data]  default values

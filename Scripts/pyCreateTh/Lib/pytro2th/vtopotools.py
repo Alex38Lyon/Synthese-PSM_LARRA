@@ -2,7 +2,7 @@
 
 # Copyright (c) 2020 Xavier Robert <xavier.robert@ird.fr>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Modifié Alex 2025 07 01
+# Modifié Alex 2026 12 22
 
 """
 Functions to work on vtopo data to be able to write them in the Therion format
@@ -80,26 +80,30 @@ def read_vtopo_header(lines):
     coordinates = ["0.0", "0.0", "0.0"]
 
     for line in lines:
-        if "Version" in line:
+        if line.startswith("Version"):
             versionfle = line[1].replace("\n", "").rstrip("\n\r").split(" ")
-        if "Trou" in line:
+
+        if line.startswith("Trou"):
             # read Trou
             (cavename, xcoord, ycoord, alt, coordtro) = line[5:].replace("\n", "").rstrip("\n\r").split(",")
             xcoord = "{:.2f}".format(float(xcoord) * 1000)  # noqa: UP032
             ycoord = "{:.2f}".format(float(ycoord) * 1000)  # noqa: UP032
             alt = "{:.2f}".format(float(alt) * 1)  # noqa: UP032
             coordinates = [xcoord, ycoord, alt]
+
         # read club
-        if "Club" in line:
+        if line.startswith("Club"):
             club = line[5:].replace("\n", "")
+
         # read entrance name
-        if "Entree" in line:
+        if line.startswith("Entree"):
             entrance = line[7:].replace("\n", "")
 
     if coordtro in coord_dict:  # noqa: SIM401
         # Rewrite the coordinate system to be read by Therion
         # French Lambert system. To find number of your system, see extern/proj4/nad/epsg file in the therion source distribution. You can add you own lines/systems
         coordsyst = coord_dict[coordtro]
+
     else:
         coordsyst = None
 

@@ -11,7 +11,7 @@ import re
 Version = "2026.12.21"
 
 log_file = "pyThWall_log.log"
-debug_log = False
+debug_log = True
 error_count = 0
 _LIGNE = 126
 
