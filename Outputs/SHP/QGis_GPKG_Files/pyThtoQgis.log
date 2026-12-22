@@ -4649,3 +4649,189 @@ Attributes: _SCRAP_ID=80170, _TYPE=border, _SCRAP=SP-Explo_01_1982_01_01_01, _CL
 2026-12-11 17:31:14,675 - WARNING -  Any intersection issue
 Attributes: _SCRAP_ID=81008, _TYPE=border, _SCRAP=SP-Explo_09_1994_08_01_01, _CLIP=on, _TAGS=2048, _SUBTYPE=visible, _SCALE=4, _TEXT=None
 2026-12-11 17:31:14,675 - WARNING - ══════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:26:29,849 - INFO - ╔═══════════════════════════════════════════════════════════════════════════════════════════════════╗
+2026-12-22 12:26:29,849 - INFO - ║ Script to generate QGis (.gpkg) files from Therion (.shp) files with auto-correction if possible  ║
+2026-12-22 12:26:29,850 - INFO - ║        original written by X. Robert, ISTerre : October 2022                                      ║
+2026-12-22 12:26:29,850 - INFO - ║        updated by : alexandre.pont@yahoo.fr                                                       ║
+2026-12-22 12:26:29,850 - INFO - ║        version : 2026.10.26                                                                       ║
+2026-12-22 12:26:29,850 - INFO - ║        mode : commande line mode                                                                  ║
+2026-12-22 12:26:29,850 - INFO - ║        input folder :  ~/Synthese-PSM_LARRA/Outputs/SHP                                           ║
+2026-12-22 12:26:29,850 - INFO - ║        output folder : ~/Outputs/SHP/QGis_GPKG_Files                                              ║
+2026-12-22 12:26:29,851 - INFO - ║        log file      : ~/SHP/QGis_GPKG_Files/pyThtoQgis.log                                       ║
+2026-12-22 12:26:29,851 - INFO - ╚═══════════════════════════════════════════════════════════════════════════════════════════════════╝
+2026-12-22 12:26:29,851 - INFO - Step 1 : test files and convert to GPKG format in the folder: ~/Outputs/SHP/QGis_GPKG_Files          
+2026-12-22 12:26:29,851 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:26:29,851 - INFO - Process with file (1/7): points2d.shp
+2026-12-22 12:26:29,851 - INFO - Bilan file : ~/Outputs/SHP/points2d.shp 
+2026-12-22 12:26:32,751 - INFO - All geometry are valid, nbr : 19690
+2026-12-22 12:26:32,752 - INFO - Geometric types :
+2026-12-22 12:26:32,752 - INFO - 	POINT : 19690
+2026-12-22 12:26:32,752 - INFO - Bounding box :
+2026-12-22 12:26:32,752 - INFO - 	xmin = 675380.792	xmax = 688038.566
+2026-12-22 12:26:32,752 - INFO - 	ymin = 4752180.972	ymax = 4763951.350
+2026-12-22 12:26:32,752 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:26:32,758 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:32,761 - INFO - SHP file conversion : points2d.shp with 19690 objets
+2026-12-22 12:26:35,981 - INFO - GPKG conversion completed file : points2d, 19690 converted objects
+2026-12-22 12:26:35,982 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/points2d.gpkg 
+2026-12-22 12:26:38,844 - INFO - All geometry are valid, nbr : 19690
+2026-12-22 12:26:38,850 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:38,852 - INFO - Conversion of 19690 features in file ~/Outputs/SHP/QGis_GPKG_Filespoints2d.gpkg without issue  
+2026-12-22 12:26:38,852 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:26:38,852 - INFO - Process with file (2/7): lines2d.shp
+2026-12-22 12:26:38,852 - INFO - Bilan file : ~/Outputs/SHP/lines2d.shp 
+2026-12-22 12:26:42,267 - INFO - All geometry are valid, nbr : 42268
+2026-12-22 12:26:42,267 - WARNING - Warning geometries : 1252
+2026-12-22 12:26:42,268 - WARNING - 		Too few points : 1252
+2026-12-22 12:26:42,268 - INFO - Geometric types :
+2026-12-22 12:26:42,268 - INFO - 	LINESTRING : 42268
+2026-12-22 12:26:42,268 - INFO - Bounding box :
+2026-12-22 12:26:42,268 - INFO - 	xmin = 675378.352	xmax = 688036.426
+2026-12-22 12:26:42,268 - INFO - 	ymin = 4752172.718	ymax = 4763957.369
+2026-12-22 12:26:42,268 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:26:42,272 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:42,274 - INFO - SHP file conversion : lines2d.shp with 42268 objets
+2026-12-22 12:26:46,886 - INFO - GPKG conversion completed file : lines2d_fixed, 42268 converted objects
+2026-12-22 12:26:46,886 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/lines2d_fixed.gpkg 
+2026-12-22 12:26:50,249 - INFO - All geometry are valid, nbr : 42268
+2026-12-22 12:26:50,253 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:50,256 - INFO - Conversion of 42268 features in file ~/Outputs/SHP/QGis_GPKG_Fileslines2d_fixed.gpkg without issue  
+2026-12-22 12:26:50,256 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:26:50,256 - INFO - Process with file (3/7): outline2d.shp
+2026-12-22 12:26:50,256 - INFO - Bilan file : ~/Outputs/SHP/outline2d.shp 
+2026-12-22 12:26:50,398 - INFO - All geometry are valid, nbr : 562
+2026-12-22 12:26:50,399 - WARNING - Warning geometries : 368
+2026-12-22 12:26:50,399 - WARNING - 		Unknown error (1) : 368
+2026-12-22 12:26:50,399 - INFO - Geometric types :
+2026-12-22 12:26:50,399 - INFO - 	POLYGON : 562
+2026-12-22 12:26:50,399 - INFO - Bounding box :
+2026-12-22 12:26:50,399 - INFO - 	xmin = 675391.286	xmax = 688036.426
+2026-12-22 12:26:50,399 - INFO - 	ymin = 4752178.646	ymax = 4763953.204
+2026-12-22 12:26:50,399 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:26:50,399 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:50,400 - INFO - SHP file conversion : outline2d.shp with 562 objets
+2026-12-22 12:26:50,601 - INFO - GPKG conversion completed file : outline2d, 562 converted objects
+2026-12-22 12:26:50,601 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/outline2d.gpkg 
+2026-12-22 12:26:50,704 - INFO - All geometry are valid, nbr : 562
+2026-12-22 12:26:50,705 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:50,705 - INFO - Conversion of 562 features in file ~/Outputs/SHP/QGis_GPKG_Filesoutline2d.gpkg without issue  
+2026-12-22 12:26:50,705 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:26:50,705 - INFO - Process with file (4/7): areas2d.shp
+2026-12-22 12:26:50,706 - INFO - Bilan file : ~/Outputs/SHP/areas2d.shp 
+2026-12-22 12:26:50,772 - INFO - All geometry are valid, nbr : 628
+2026-12-22 12:26:50,772 - INFO - Geometric types :
+2026-12-22 12:26:50,772 - INFO - 	POLYGON : 628
+2026-12-22 12:26:50,772 - INFO - Bounding box :
+2026-12-22 12:26:50,772 - INFO - 	xmin = 675378.352	xmax = 688025.040
+2026-12-22 12:26:50,772 - INFO - 	ymin = 4752619.338	ymax = 4763957.369
+2026-12-22 12:26:50,772 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:26:50,772 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:50,773 - INFO - SHP file conversion : areas2d.shp with 628 objets
+2026-12-22 12:26:50,875 - INFO - GPKG conversion completed file : areas2d_fixed, 628 converted objects
+2026-12-22 12:26:50,875 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/areas2d_fixed.gpkg 
+2026-12-22 12:26:50,945 - INFO - All geometry are valid, nbr : 628
+2026-12-22 12:26:50,946 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:50,946 - INFO - Conversion of 628 features in file ~/Outputs/SHP/QGis_GPKG_Filesareas2d_fixed.gpkg without issue  
+2026-12-22 12:26:50,946 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:26:50,946 - INFO - Process with file (5/7): walls3d.shp
+2026-12-22 12:26:50,947 - INFO - Bilan file : ~/Outputs/SHP/walls3d.shp 
+2026-12-22 12:26:53,951 - INFO - All geometry are valid, nbr : 569
+2026-12-22 12:26:53,951 - WARNING - Warning geometries : 569
+2026-12-22 12:26:53,952 - WARNING - 		Not supported : 569
+2026-12-22 12:26:53,952 - INFO - Geometric types :
+2026-12-22 12:26:53,952 - INFO - 	GEOMETRYCOLLECTION : 569
+2026-12-22 12:26:53,952 - INFO - Bounding box :
+2026-12-22 12:26:53,952 - INFO - 	xmin = 675391.286	xmax = 688036.426
+2026-12-22 12:26:53,952 - INFO - 	ymin = 4752178.646	ymax = 4763953.204
+2026-12-22 12:26:53,952 - INFO - Dimensions, Z present : True	M present : False
+2026-12-22 12:26:53,952 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:26:53,953 - INFO - SHP file conversion : walls3d.shp with 569 objets
+2026-12-22 12:27:02,009 - INFO - GPKG conversion completed file : walls3d, 569 converted objects
+2026-12-22 12:27:02,009 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/walls3d.gpkg 
+2026-12-22 12:27:02,335 - INFO - All geometry are valid, nbr : 569
+2026-12-22 12:27:02,335 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:27:02,336 - INFO - Conversion of 569 features in file ~/Outputs/SHP/QGis_GPKG_Fileswalls3d.gpkg without issue  
+2026-12-22 12:27:02,336 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:27:02,336 - INFO - Process with file (6/7): stations3d.shp
+2026-12-22 12:27:02,336 - INFO - Bilan file : ~/Outputs/SHP/stations3d.shp 
+2026-12-22 12:27:10,145 - INFO - All geometry are valid, nbr : 73232
+2026-12-22 12:27:10,145 - INFO - Geometric types :
+2026-12-22 12:27:10,145 - INFO - 	POINT : 73232
+2026-12-22 12:27:10,145 - INFO - Bounding box :
+2026-12-22 12:27:10,145 - INFO - 	xmin = 674000.800	xmax = 688034.880
+2026-12-22 12:27:10,145 - INFO - 	ymin = 4752186.580	ymax = 4763951.350
+2026-12-22 12:27:10,145 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:27:10,157 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:27:10,162 - INFO - SHP file conversion : stations3d.shp with 73232 objets
+2026-12-22 12:27:19,183 - INFO - GPKG conversion completed file : stations3d, 73232 converted objects
+2026-12-22 12:27:19,184 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/stations3d.gpkg 
+2026-12-22 12:27:26,937 - INFO - All geometry are valid, nbr : 73232
+2026-12-22 12:27:26,948 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:27:26,951 - INFO - Conversion of 73232 features in file ~/Outputs/SHP/QGis_GPKG_Filesstations3d.gpkg without issue  
+2026-12-22 12:27:26,952 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:27:26,952 - INFO - Process with file (7/7): shots3d.shp
+2026-12-22 12:27:26,952 - INFO - Bilan file : ~/Outputs/SHP/shots3d.shp 
+2026-12-22 12:27:33,691 - INFO - All geometry are valid, nbr : 71666
+2026-12-22 12:27:33,691 - WARNING - Warning geometries : 4348
+2026-12-22 12:27:33,691 - WARNING - 		Too few points : 4348
+2026-12-22 12:27:33,691 - INFO - Geometric types :
+2026-12-22 12:27:33,691 - INFO - 	LINESTRING : 71666
+2026-12-22 12:27:33,691 - INFO - Bounding box :
+2026-12-22 12:27:33,692 - INFO - 	xmin = 674000.800	xmax = 688034.880
+2026-12-22 12:27:33,692 - INFO - 	ymin = 4752186.580	ymax = 4763951.350
+2026-12-22 12:27:33,692 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:27:33,700 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:27:33,704 - INFO - SHP file conversion : shots3d.shp with 71666 objets
+2026-12-22 12:27:42,676 - INFO - GPKG conversion completed file : shots3d, 71666 converted objects
+2026-12-22 12:27:42,676 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/shots3d.gpkg 
+2026-12-22 12:27:49,550 - INFO - All geometry are valid, nbr : 71666
+2026-12-22 12:27:49,559 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:27:49,562 - INFO - Conversion of 71666 features in file ~/Outputs/SHP/QGis_GPKG_Filesshots3d.gpkg without issue  
+2026-12-22 12:27:49,563 - INFO - Step 2 : adapte drawing files (cut it) for QGis in the folder: ~/Outputs/SHP/QGis_GPKG_Files         
+2026-12-22 12:27:49,563 - INFO - Clipping file : ~/SHP/QGis_GPKG_Files/lines2d_fixed.gpkg to file : ~/SHP/QGis_GPKG_Files/lines2dMasked.gpkg
+on 6245: 2026-12-22 12:27:52,117 - WARNING - Any intersection issue
+         Attributes: _SCRAP_ID=36503, _TYPE=contour, _SCRAP=SP-AP7_Aval_01, _CLIP=on, _TAGS=6144, _SUBTYPE=None, _SCALE=4, _TEXT=None
+on 36929: 2026-12-22 12:28:03,921 - WARNING - Any intersection issue
+          Attributes: _SCRAP_ID=80386, _TYPE=border, _SCRAP=SP-Explo_01_1982_01_01_01, _CLIP=on, _TAGS=2048, _SUBTYPE=visible, _SCALE=4, _TEXT=None
+on 37646: 2026-12-22 12:28:04,199 - WARNING - Any intersection issue
+          Attributes: _SCRAP_ID=81224, _TYPE=border, _SCRAP=SP-Explo_09_1994_08_01_01, _CLIP=on, _TAGS=2048, _SUBTYPE=visible, _SCALE=4, _TEXT=None
+2026-12-22 12:28:05,756 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/lines2dMasked.gpkg 
+2026-12-22 12:28:09,147 - INFO - All geometry are valid, nbr : 42265
+2026-12-22 12:28:09,147 - INFO - Geometric types :
+2026-12-22 12:28:09,147 - INFO - 	LINESTRING : 40490
+2026-12-22 12:28:09,147 - INFO - 	POINT : 1252
+2026-12-22 12:28:09,147 - INFO - 	GEOMETRYCOLLECTION : 9
+2026-12-22 12:28:09,147 - INFO - 	MULTILINESTRING : 511
+2026-12-22 12:28:09,147 - INFO - 	MULTIPOINT : 3
+2026-12-22 12:28:09,147 - INFO - Bounding box :
+2026-12-22 12:28:09,147 - INFO - 	xmin = 675391.286	xmax = 688036.426
+2026-12-22 12:28:09,147 - INFO - 	ymin = 4752172.718	ymax = 4763953.204
+2026-12-22 12:28:09,147 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:28:09,151 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:28:09,153 - WARNING - 3 deleted geometries need to be verified in lines2dMasked.gpkg file
+2026-12-22 12:28:09,161 - INFO - Clipping file : ~/SHP/QGis_GPKG_Files/areas2d_fixed.gpkg to file : ~/SHP/QGis_GPKG_Files/areas2dMasked.gpkg
+2026-12-22 12:28:09,790 - INFO - Bilan file : ~/SHP/QGis_GPKG_Files/areas2dMasked.gpkg 
+2026-12-22 12:28:09,864 - INFO - All geometry are valid, nbr : 628
+2026-12-22 12:28:09,864 - INFO - Geometric types :
+2026-12-22 12:28:09,864 - INFO - 	POLYGON : 594
+2026-12-22 12:28:09,864 - INFO - 	MULTIPOLYGON : 34
+2026-12-22 12:28:09,864 - INFO - Bounding box :
+2026-12-22 12:28:09,864 - INFO - 	xmin = 675391.286	xmax = 688024.210
+2026-12-22 12:28:09,864 - INFO - 	ymin = 4752619.338	ymax = 4763953.204
+2026-12-22 12:28:09,864 - INFO - Dimensions, Z present : True	M present : True
+2026-12-22 12:28:09,865 - INFO - ─────────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-22 12:28:09,865 - INFO - 628 clipped geometries in areas2d_fixed.gpkg file
+2026-12-22 12:28:09,866 - INFO - Step 3 : final summary                                                                               
+2026-12-22 12:28:09,866 - INFO - Execution completed in 100.03 s
+2026-12-22 12:28:09,866 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:28:09,866 - INFO - Execution completed without errors
+2026-12-22 12:28:09,867 - INFO - ═════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:28:09,867 - WARNING - ══════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-22 12:28:09,867 - WARNING - Execution completed with 3 warning
+2026-12-22 12:28:09,867 - WARNING -  Any intersection issue
+Attributes: _SCRAP_ID=36503, _TYPE=contour, _SCRAP=SP-AP7_Aval_01, _CLIP=on, _TAGS=6144, _SUBTYPE=None, _SCALE=4, _TEXT=None
+2026-12-22 12:28:09,867 - WARNING -  Any intersection issue
+Attributes: _SCRAP_ID=80386, _TYPE=border, _SCRAP=SP-Explo_01_1982_01_01_01, _CLIP=on, _TAGS=2048, _SUBTYPE=visible, _SCALE=4, _TEXT=None
+2026-12-22 12:28:09,867 - WARNING -  Any intersection issue
+Attributes: _SCRAP_ID=81224, _TYPE=border, _SCRAP=SP-Explo_09_1994_08_01_01, _CLIP=on, _TAGS=2048, _SUBTYPE=visible, _SCALE=4, _TEXT=None
+2026-12-22 12:28:09,867 - WARNING - ══════════════════════════════════════════════════════════════════════════════════════════════════

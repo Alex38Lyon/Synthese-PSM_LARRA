@@ -6574,3 +6574,93 @@ on 35452: 2026-12-11 17:33:03,688 - INFO - Jonction à la Station_ID:  46745 ent
 2026-12-11 17:34:41,983 - INFO - PDF créé avec succès : ~/Outputs/DB_Synthese-PSM_LARRA_Stats/DB_Synthese-PSM_LARRA_readme.pdf (242803 octets)
 2026-12-11 17:34:41,983 - WARNING - Execution terminée avec 4 warning, vérifier le log
 2026-12-11 17:34:41,984 - INFO - Execution terminée sans erreur en 03(m)26(s)
+2026-12-22 12:28:11,065 - INFO - ╔════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+2026-12-22 12:28:11,065 - INFO - ║ Calcul des statistiques par entrées d'une BD Therion                                                               ║
+2026-12-22 12:28:11,065 - INFO - ║       Script pyThStat.py par : alexandre_pont@yahoo.fr                                                             ║
+2026-12-22 12:28:11,065 - INFO - ║       Version : 2026.12.11                                                                                         ║
+2026-12-22 12:28:11,065 - INFO - ║       Fichier source : ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA.sql                                      ║
+2026-12-22 12:28:11,065 - INFO - ║       Dossier destination : ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA_Stats                               ║
+2026-12-22 12:28:11,065 - INFO - ║       Date : 2026-12-22 12h28m11s                                                                                  ║
+2026-12-22 12:28:11,065 - INFO - ║       Mode : sync                                                                                                  ║
+2026-12-22 12:28:11,065 - INFO - ╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+2026-12-22 12:28:11,066 - INFO - Phase 1: Importation de la base de données Therion ~/Synthese-PSM_LARRA/Outputs/DB_Synthese-PSM_LARRA.sql dans: ~/Outputs/DB_Synthese-PSM_LARRA_Stats/DB_Synthese-PSM_LARRA_stats.db
+2026-12-22 12:28:12,274 - INFO - Phase 2: Création des nouvelles tables, indexation
+2026-12-22 12:28:12,392 - INFO - Jonction de SHOT equates, nbre: 2630
+2026-12-22 12:29:01,775 - WARNING - Table des SHOT, visée(s) bloquante(s), même départ et arrivée, longueur nulle supprimée(s), nbre: 1701
+2026-12-22 12:29:01,918 - WARNING - Table des SHOT, visées en double à traiter à la source : [(1607, None, 2.77)], [(1617, None, 2.77)], station crée : 73233, long. en double : 2.77 m
+Full name : AA0 AA1 @ Explo_01_2023_08_09.Explo_01_2023_08_09.AN326-Sima_del_Liron.Synthese-PSM_LARRA, and : AA0 isu @ Explo_02_2024_06_21.Explo_02_2024_06_21.AN326-Sima_del_Liron.Synthese-PSM_LARRA
+2026-12-22 12:29:02,039 - WARNING - Table des SHOT, visées en double à traiter à la source : [(9639, 'dpl', 8.76)], [(14499, 'dpl', 8.73)], station crée : 73236, long. en double : 11.50 m
+Full name : FHX19 FHX20 @ Explo_64_2004_08_06.Explo_64_2004_08_06.Complexe_Anialarra.Synthese-PSM_LARRA, and : FHX19 isu @ Explo_301_2015_08_16.Explo_301_2015_08_16.Complexe_Anialarra.Synthese-PSM_LARRA
+2026-12-22 12:29:02,180 - WARNING - Table des SHOT, visées en double à traiter à la source : [(36740, None, 3.15)], [(36741, None, 3.2)], station crée : 73239, long. en double : 14.70 m
+Full name : FL471.15 FL471.16 @ Explo_110_2026_08_05.Explo_110_2026_08_05.Complexe_BU56_Ilamina.Synthese-PSM_LARRA, and : FL471.15 isu @ Explo_110_2026_08_05.Explo_110_2026_08_05.Complexe_BU56_Ilamina.Synthese-PSM_LARRA
+2026-12-22 12:29:02,388 - INFO - Table des SHOT, visées dupliquées traités, nbre: 24
+2026-12-22 12:29:02,480 - INFO - Création de l'index des tables principales et optimisation de la mémoire
+2026-12-22 12:29:02,532 - INFO - Marquage des visées et des stations d'habillage, nbre: 23783
+2026-12-22 12:29:52,780 - INFO - Phase 3: Remplissage des tables d'après les 69965 entrée(s)
+2026-12-22 12:29:52,782 - INFO - Table des STATION entrée et fix, nbre: 206
+2026-12-22 12:29:52,792 - INFO - Phase 4: Remplissage des tables d'après les séries vides jonctionnées aux 206 entrée(s)
+on 1483: 2026-12-22 12:29:53,117 - INFO - Jonction à la Station_ID:  54243 entre les entrées  54449 et  54235
+on 2372: 2026-12-22 12:29:53,276 - INFO - Jonction à la Station_ID:  64500 entre les entrées  64520 et  64500
+on 2427: 2026-12-22 12:29:53,291 - INFO - Jonction à la Station_ID:  71691 entre les entrées  71799 et  71691
+on 2451: 2026-12-22 12:29:53,293 - INFO - Jonction à la Station_ID:  71696 entre les entrées  71711 et  71799
+on 2457: 2026-12-22 12:29:53,294 - INFO - Jonction à la Station_ID:  72158 entre les entrées  72168 et  72158
+on 2551: 2026-12-22 12:29:53,318 - INFO - Jonction à la Station_ID:  72081 entre les entrées  72100 et  72076
+on 3460: 2026-12-22 12:29:53,515 - INFO - Jonction à la Station_ID:    229 entre les entrées    218 et    834
+on 3488: 2026-12-22 12:29:53,524 - INFO - Jonction à la Station_ID:   3703 entre les entrées   3633 et   3703
+on 5330: 2026-12-22 12:29:53,883 - INFO - Jonction à la Station_ID:   3598 entre les entrées   3632 et   3589
+on 6620: 2026-12-22 12:29:54,126 - INFO - Jonction à la Station_ID:   3567 entre les entrées   3514 et   3589
+on 9559: 2026-12-22 12:29:54,746 - INFO - Jonction à la Station_ID:   3356 entre les entrées   3366 et   3405
+on 10059: 2026-12-22 12:29:54,873 - INFO - Jonction à la Station_ID:  53001 entre les entrées  54091 et  53012
+on 10087: 2026-12-22 12:29:54,898 - INFO - Jonction à la Station_ID:  54749 entre les entrées  54091 et  54714
+on 10743: 2026-12-22 12:29:55,020 - INFO - Jonction à la Station_ID:  44782 entre les entrées  42964 et  44303
+on 12572: 2026-12-22 12:29:55,384 - INFO - Jonction à la Station_ID:  18463 entre les entrées  17317 et  19368
+on 13202: 2026-12-22 12:29:55,534 - INFO - Jonction à la Station_ID:  52304 entre les entrées  53012 et  52268
+on 13677: 2026-12-22 12:29:55,612 - INFO - Jonction à la Station_ID:   8863 entre les entrées  10724 et   8727
+on 16233: 2026-12-22 12:29:56,119 - INFO - Jonction à la Station_ID:  11881 entre les entrées  10724 et  12809
+on 17416: 2026-12-22 12:29:56,326 - INFO - Jonction à la Station_ID:   9159 entre les entrées  14674 et  10724
+on 17416: 2026-12-22 12:29:56,326 - INFO - Jonction à la Station_ID:   9159 entre les entrées  14674 et  10724
+on 17470: 2026-12-22 12:29:56,343 - INFO - Jonction à la Station_ID:   9369 entre les entrées   9706 et   9188
+on 18548: 2026-12-22 12:29:56,579 - INFO - Jonction à la Station_ID:  12599 entre les entrées  10724 et  14674
+on 18549: 2026-12-22 12:29:56,580 - INFO - Jonction à la Station_ID:   9160 entre les entrées  10724 et  14674
+on 18549: 2026-12-22 12:29:56,581 - INFO - Jonction à la Station_ID:  12599 entre les entrées  10724 et  14674
+on 19644: 2026-12-22 12:29:56,763 - INFO - Jonction à la Station_ID:  12593 entre les entrées  14674 et   9188
+on 19718: 2026-12-22 12:29:56,785 - INFO - Jonction à la Station_ID:  17044 entre les entrées  16596 et  10724
+on 21754: 2026-12-22 12:29:57,181 - INFO - Jonction à la Station_ID:  15392 entre les entrées   8727 et   9188
+on 22292: 2026-12-22 12:29:57,302 - INFO - Jonction à la Station_ID:  51985 entre les entrées  54091 et  53997
+on 23654: 2026-12-22 12:29:57,558 - INFO - Jonction à la Station_ID:  15433 entre les entrées   9188 et   8727
+on 23735: 2026-12-22 12:29:57,577 - INFO - Jonction à la Station_ID:  15379 entre les entrées   8727 et   9188
+on 23740: 2026-12-22 12:29:57,578 - INFO - Jonction à la Station_ID:   9299 entre les entrées   8727 et  14674
+on 23742: 2026-12-22 12:29:57,580 - INFO - Jonction à la Station_ID:   9656 entre les entrées  14674 et  11160
+on 25644: 2026-12-22 12:29:57,969 - INFO - Jonction à la Station_ID:  16064 entre les entrées  15487 et  14674
+on 26408: 2026-12-22 12:29:58,145 - INFO - Jonction à la Station_ID:  16081 entre les entrées  10724 et  14674
+on 26654: 2026-12-22 12:29:58,208 - INFO - Jonction à la Station_ID:  55174 entre les entrées  55855 et  55041
+on 28128: 2026-12-22 12:29:58,482 - INFO - Jonction à la Station_ID:  17371 entre les entrées  17497 et  17317
+on 29079: 2026-12-22 12:29:58,653 - INFO - Jonction à la Station_ID:   9344 entre les entrées  16611 et   9188
+on 29320: 2026-12-22 12:29:58,720 - INFO - Jonction à la Station_ID:  49570 entre les entrées  54449 et  48536
+on 30806: 2026-12-22 12:29:59,019 - INFO - Jonction à la Station_ID:  49722 entre les entrées  53012 et  54449
+on 31832: 2026-12-22 12:29:59,215 - INFO - Jonction à la Station_ID:  16305 entre les entrées  15487 et  10724
+on 32725: 2026-12-22 12:29:59,398 - INFO - Jonction à la Station_ID:  25090 entre les entrées  27284 et  24559
+on 35538: 2026-12-22 12:29:59,956 - INFO - Jonction à la Station_ID:  46799 entre les entrées  47348 et  46466
+2026-12-22 12:30:02,647 - INFO - Intégrations des visées orphelines (entre 2 stations existantes), nbre: 365
+2026-12-22 12:30:02,776 - INFO - Réseau: 1, entrées jonctionnées: 10, [11160, 14674, 8727, 9188, 10724, 15487, 9706, 16611, 12809, 16596]
+2026-12-22 12:30:02,801 - INFO - Réseau: 2, entrées jonctionnées: 2, [3405, 3366]
+2026-12-22 12:30:02,902 - INFO - Réseau: 3, entrées jonctionnées: 8, [48536, 54449, 53012, 54235, 52268, 54091, 53997, 54714]
+2026-12-22 12:30:02,939 - INFO - Réseau: 4, entrées jonctionnées: 3, [3514, 3589, 3632]
+2026-12-22 12:30:02,963 - INFO - Réseau: 5, entrées jonctionnées: 2, [64520, 64500]
+2026-12-22 12:30:02,987 - INFO - Réseau: 6, entrées jonctionnées: 2, [3633, 3703]
+2026-12-22 12:30:03,017 - INFO - Réseau: 7, entrées jonctionnées: 2, [24559, 27284]
+2026-12-22 12:30:03,042 - INFO - Réseau: 8, entrées jonctionnées: 2, [834, 218]
+2026-12-22 12:30:03,066 - INFO - Réseau: 9, entrées jonctionnées: 2, [72168, 72158]
+2026-12-22 12:30:03,102 - INFO - Réseau: 10, entrées jonctionnées: 3, [71799, 71691, 71711]
+2026-12-22 12:30:03,126 - INFO - Réseau: 11, entrées jonctionnées: 2, [72076, 72100]
+2026-12-22 12:30:03,151 - INFO - Réseau: 12, entrées jonctionnées: 2, [42964, 44303]
+2026-12-22 12:30:03,177 - INFO - Réseau: 13, entrées jonctionnées: 2, [46466, 47348]
+2026-12-22 12:30:03,202 - INFO - Réseau: 14, entrées jonctionnées: 2, [55041, 55855]
+2026-12-22 12:30:03,243 - INFO - Réseau: 15, entrées jonctionnées: 3, [17497, 17317, 19368]
+2026-12-22 12:30:03,487 - INFO - Phase 5: Écriture des statistiques dans le fichier: ~/Synthese-PSM_LARRA/Outputs/readme.md
+2026-12-22 12:30:03,487 - INFO - Table des CENTRELINE, longueur: [(345727.57, 23215.96, 1297.88)]
+2026-12-22 12:31:01,868 - INFO - Table des STATION entrée et fix, nbre: 206
+2026-12-22 12:31:39,676 - INFO - Phase 5: Fin de traitement en 03 (m) 28 (s), résultats enregistrés dans ~/Outputs/DB_Synthese-PSM_LARRA_Stats/DB_Synthese-PSM_LARRA_stats
+2026-12-22 12:31:40,649 - INFO - PDF créé avec succès : ~/Outputs/DB_Synthese-PSM_LARRA_Stats/DB_Synthese-PSM_LARRA_readme.pdf (231438 octets)
+2026-12-22 12:31:40,650 - WARNING - Execution terminée avec 4 warning, vérifier le log
+2026-12-22 12:31:40,650 - INFO - Execution terminée sans erreur en 03(m)29(s)
